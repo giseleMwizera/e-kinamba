@@ -58,8 +58,9 @@ Full concept & discovery questionnaire summarised in the first session; see
    `RadioListTile groupValue/onChanged` — migrate to `RadioGroup`.
 
 ## Notes
-- Project is **not** a git repo yet. `.gitignore` is in place; run `git init`
-  when ready.
+- Git repo initialised and pushed to **https://github.com/giseleMwizera/e-kinamba**
+  (branch `main`, initial commit `6544014`). Build artifacts and `.idea/` are
+  gitignored.
 - Two dev PHP servers may be left running from this session: `127.0.0.1:8099`
   (API) and `127.0.0.1:8100` (admin). Kill with `pkill -f "127.0.0.1:8099"` etc.
 - No `vendor/` — backend uses a hand-written autoloader, no Composer.
