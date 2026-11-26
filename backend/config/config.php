@@ -1,0 +1,50 @@
+<?php
+/**
+ * E-KINAMBA — application configuration.
+ *
+ * Defaults target the local MAMP / MariaDB setup. To override locally
+ * without touching this file, create config/config.local.php returning
+ * an array that is merged over these values.
+ */
+
+$config = [
+    'app' => [
+        'name'     => 'E-KINAMBA',
+        'env'      => 'local',            // local | production
+        'debug'    => true,
+        'base_url' => 'http://localhost:8888/ekinamba/backend/public',
+        'timezone' => 'Africa/Kigali',
+    ],
+
+    'db' => [
+        'host'    => '127.0.0.1',
+        'port'    => 3306,
+        'name'    => 'ekinamba',
+        'user'    => 'root',
+        'pass'    => 'root',
+        'charset' => 'utf8mb4',
+    ],
+
+    'auth' => [
+        'token_ttl_days' => 30,           // bearer token lifetime
+    ],
+
+    'booking' => [
+        'reference_prefix' => 'EK',
+        'default_collection_fee' => 3000, // RWF, per the concept note
+    ],
+
+    'storage' => [
+        'uploads_dir' => __DIR__ . '/../storage/uploads',
+    ],
+];
+
+$localFile = __DIR__ . '/config.local.php';
+if (is_file($localFile)) {
+    $local = require $localFile;
+    if (is_array($local)) {
+        $config = array_replace_recursive($config, $local);
+    }
+}
+
+return $config;

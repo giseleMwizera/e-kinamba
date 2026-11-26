@@ -1,0 +1,10 @@
+# E-KINAMBA API — route everything that isn't a real file to index.php
+RewriteEngine On
+
+# Pass the Authorization header through (some Apache builds strip it)
+RewriteCond %{HTTP:Authorization} ^(.+)$
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%1]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [QSA,L]

@@ -1,0 +1,108 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Core\Database;
+
+/**
+ * Booking lifecycle: the 12-state journey plus 'cancelled'.
+ * Encodes the allowed forward transitions and which role may perform them.
+ */
+final class Booking
+{
+    // Ordered lifecycle states.
+    public const STATUSES = [
+        'requested',
+        'payment_confirmed',
+        'driver_assigned',
+        'driver_en_route',
+        'collected',
+        'in_transit',
+        'washing',
+        'inspected',
+        'ready_for_delivery',
+        'returning',
+        'delivered',
+        'completed',
+        'cancelled',
+    ];
+
+    /**
+     * Allowed transitions: from => [to states].
+     * Admin/dispatcher assign drivers; drivers advance the physical journey.
+     */
+    public const TRANSITIONS = [
+        'requested'          => ['payment_confirmed', 'cancelled'],
+        'payment_confirmed'  => ['driver_assigned', 'cancelled'],
+        'driver_assigned'    => ['driver_en_route', 'cancelled'],
+        'driver_en_route'    => ['collected', 'cancelled'],
+        'collected'          => ['in_transit'],
+        'in_transit'         => ['washing'],
+        'washing'            => ['inspected'],
+        'inspected'          => ['ready_for_delivery'],
+        'ready_for_delivery' => ['returning'],
+        'returning'          => ['delivered'],
+        'delivered'          => ['completed'],
+        'completed'          => [],
+        'cancelled'          => [],
+    ];
+
+    public static function canTransition(string $from, string $to): bool
+    {
+        return in_array($to, self::TRANSITIONS[$from] ?? [], true);
+    }
+
+    /** Generate a unique human-readable reference, e.g. EK-2026-000123. */
+    public static function generateReference(): string
+    {
+        $prefix = (string) ek_config('booking.reference_prefix', 'EK');
+        $year   = date('Y');
+        do {
+            $n = str_pad((string) random_int(1, 999999), 6, '0', STR_PAD_LEFT);
+            $ref = "{$prefix}-{$year}-{$n}";
+            $exists = Database::selectOne('SELECT id FROM bookings WHERE reference = ?', [$ref]);
+        } while ($exists);
+        return $ref;
+    }
+
+    /** Load a booking with its related records. */
+    public static function findWithRelations(int $id): ?array
+    {
+        $booking = Database::selectOne(
+            'SELECT b.*, p.name AS package_name, v.make, v.model, v.plate_number,
+                    cu.full_name AS customer_name, cu.phone AS customer_phone,
+                    dr.full_name AS driver_name, dr.phone AS driver_phone,
+                    cw.name AS car_wash_name
+             FROM bookings b
+             JOIN packages p  ON p.id = b.package_id
+             JOIN vehicles v  ON v.id = b.vehicle_id
+             JOIN users cu    ON cu.id = b.customer_id
+             LEFT JOIN users dr ON dr.id = b.driver_id
+             LEFT JOIN car_washes cw ON cw.id = b.car_wash_id
+             WHERE b.id = ?',
+            [$id]
+        );
+        if (!$booking) {
+            return null;
+        }
+
+        $booking['history'] = Database::select(
+            'SELECT status, note, changed_by, created_at
+             FROM booking_status_history WHERE booking_id = ? ORDER BY created_at ASC',
+            [$id]
+        );
+        return $booking;
+    }
+
+    /** Record a status change in the audit trail. */
+    public static function logStatus(int $bookingId, string $status, ?int $changedBy, ?string $note = null): void
+    {
+        Database::insert(
+            'INSERT INTO booking_status_history (booking_id, status, changed_by, note)
+             VALUES (?, ?, ?, ?)',
+            [$bookingId, $status, $changedBy, $note]
+        );
+    }
+}
