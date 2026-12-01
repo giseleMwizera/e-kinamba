@@ -318,7 +318,7 @@ button { cursor: pointer; }
 .hero__content { position: relative; padding-block: calc(var(--nav-h) + 40px) 36px; color: var(--ink); }
 .hero__eyebrow {   /* small cyan line in front */
   padding-left: 16px; border-left: 3px solid var(--accent);
-  font-size: 16px; font-weight: 500; line-height: 1.6; color: var(--text);
+  font-size: 16px; font-weight: 300; line-height: 1.6; color: var(--text);
 }
 .hero__title {
   margin-top: 18px; font-size: clamp(36px, 4vw, 60px); font-weight: 700; line-height: 1.12; letter-spacing: -0.03em; color: var(--ink);
@@ -396,10 +396,11 @@ button { cursor: pointer; }
    About
    ========================================================================== */
 .about__head { max-width: 780px; margin-inline: auto; text-align: center; }   /* same heading as the other sections */
-.about__label { font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
+.about__label { font-size: 14px; font-weight: 300; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
 .about__head .h2 { margin-top: 14px; }
+.about__lead { margin: 16px auto 0; max-width: 620px; font-size: 16px; line-height: 1.75; color: var(--text); }
 
-.about__grid { margin-top: 40px; display: grid; gap: 48px; align-items: center; }
+.about__grid { margin-top: 20px; display: grid; gap: 48px; align-items: center; }
 .about__title { font-size: clamp(28px, 3vw, 42px); font-weight: 600; line-height: 1.15; letter-spacing: -0.025em; color: var(--ink); }
 .about__text { margin-top: 20px; max-width: 36rem; font-size: 16px; line-height: 1.75; color: var(--text); }
 .about__btn {
@@ -437,7 +438,7 @@ button { cursor: pointer; }
 @media (min-width: 1024px) {
   .about__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 72px; }
   /* Car on the left of the column, card tucked under its front corner: the whole section fits one screen */
-  .about__media { padding-bottom: 90px; margin-right: -40px; }
+  .about__media { padding-bottom: 72px; margin-right: -40px; }
   .about__media img { width: 100%; transform: translateX(-9%) scale(1.12); transform-origin: 50% 55%; }   /* bigger car, nudged left so the card leaves its front visible */
   .about__fact { position: absolute; right: 40px; bottom: 0; width: 300px; margin: 0; padding: 26px 28px; }
 }
@@ -446,7 +447,7 @@ button { cursor: pointer; }
    Packages
    ========================================================================== */
 .plans__head { max-width: 780px; margin-inline: auto; text-align: center; }   /* same heading as How it works */
-.plans__label { font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
+.plans__label { font-size: 14px; font-weight: 300; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
 .plans__title { margin-top: 14px; }
 .plans__lead { margin: 16px auto 0; max-width: 620px; font-size: 16px; line-height: 1.75; color: var(--text); }
 
@@ -527,7 +528,7 @@ button { cursor: pointer; }
    How it works
    ========================================================================== */
 .how__head { max-width: 780px; margin-inline: auto; text-align: center; }
-.how__label { font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
+.how__label { font-size: 14px; font-weight: 300; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
 .how__title { margin-top: 14px; }
 .how__lead { margin-top: 16px; margin-inline: auto; max-width: 620px; font-size: 16px; line-height: 1.75; color: var(--text); }
 
@@ -601,7 +602,7 @@ button { cursor: pointer; }
    Contact
    ========================================================================== */
 .contact__head { max-width: 780px; margin-inline: auto; text-align: center; }   /* same heading as the other sections */
-.contact__label { font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
+.contact__label { font-size: 14px; font-weight: 300; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
 .contact__title { margin-top: 14px; }
 .contact__lead { margin: 16px auto 0; max-width: 620px; font-size: 16px; line-height: 1.75; color: var(--text); }
 .contact { margin-top: 56px; display: grid; gap: 48px; align-items: start; }
@@ -816,7 +817,7 @@ button { cursor: pointer; }
   clip-path: polygon(0% 0%, 100% 0%, 100% 74%, 93.85% 79.21%, 87.43% 83.7%, 80.76% 87.51%, 73.88% 90.64%, 66.81% 93.13%, 59.59% 94.99%, 52.25% 96.25%, 44.82% 96.93%, 37.32% 97.04%, 29.8% 96.62%, 22.27% 95.69%, 14.78% 94.26%, 7.34% 92.35%, 0.0% 90.0%);   /* phones: curved bottom edge */
 }
 .auth__side > * { position: relative; }
-.auth__eyebrow { padding-left: 14px; border-left: 3px solid var(--accent); font-size: 14px; font-weight: 500; color: var(--text); }
+.auth__eyebrow { padding-left: 14px; border-left: 3px solid var(--accent); font-size: 14px; font-weight: 300; color: var(--text); }
 .auth__side-title { margin-top: 14px; font-size: clamp(28px, 3vw, 44px); font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; color: var(--ink); }
 .auth__side-title span { color: var(--accent); }
 .auth__car { margin: 0 -12px; }
@@ -991,6 +992,19 @@ button { cursor: pointer; }
 .otp__box:focus { border-color: var(--accent); transform: translateY(-2px); }
 .otp__box.is-filled { border-color: var(--accent); background: #fff; }
 
+/* New password: labels and a live checklist (ticks fill cyan as each rule is met) */
+.reset__field-label { display: block; margin: 4px 0 -4px 20px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.reset__rules { display: grid; gap: 8px; margin: 2px 0 4px 20px; }
+.reset__rules li { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); transition: color 200ms var(--ease); }
+.reset__rules li span {
+  display: grid; place-items: center; width: 20px; height: 20px; flex-shrink: 0; border-radius: 9999px;
+  border: 1.5px solid var(--line); color: transparent;
+  transition: background-color 200ms var(--ease), border-color 200ms var(--ease), color 200ms var(--ease);
+}
+.reset__rules li span svg { width: 12px; height: 12px; }
+.reset__rules li.is-ok { color: var(--ink); }
+.reset__rules li.is-ok span { border-color: var(--accent); background: var(--accent); color: var(--ink); }
+
 @media (prefers-reduced-motion: reduce) {
   .auth__enter { transition: none; }
   .reset__step.from-right, .reset__step.from-left { animation: none; }
@@ -998,5 +1012,5 @@ button { cursor: pointer; }
 
 /* Section headings: the short line under each title stays on one line on wider screens */
 @media (min-width: 1024px) {
-  .how__lead, .plans__lead, .contact__lead { max-width: none; white-space: nowrap; }
+  .about__lead, .how__lead, .plans__lead, .contact__lead { max-width: none; white-space: nowrap; }
 }
