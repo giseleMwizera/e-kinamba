@@ -129,6 +129,15 @@
     var keys = Object.keys(errors);
     if (keys.length) { field(keys[0]).focus(); return; }
 
+    // DESIGN MODE (no API yet): Login with anything typed opens the admin dashboard.
+    // Remove this block when sign in is connected to POST /auth/login.
+    if (mode === 'signin') {
+      submitButton.disabled = true;
+      submitLabel.textContent = 'Logging in…';
+      window.location.href = 'admin/';
+      return;
+    }
+
     if (mode === 'signup' && !data.email) delete data.email;
     data.device_name = 'web';
 
