@@ -13,7 +13,9 @@ foreach (PACKAGES as $p) {
         $popular = $p;
     }
 }
-$tabs = [['map-pin-home', 'Home'], ['calendar', 'Bookings'], ['route', 'Track'], ['chat', 'Help']];
+// Bottom bar, as the mobile apps will have it: a floating rounded bar with four tabs; the open tab's icon
+// sits in a raised cyan circle that lifts the bar's top edge.
+$tabs = [['map-pin-home', 'Home'], ['calendar', 'Bookings'], ['route', 'Track'], ['user', 'Profile']];
 $activeTab = $screen === 'trip' ? 2 : ($screen === 'packages' ? 1 : 0);
 ?>
 <div class="mphone<?= !empty($hero) ? ' mphone--hero' : '' ?><?= !empty($class) ? ' ' . h($class) : '' ?>" aria-hidden="true">
@@ -87,7 +89,11 @@ $activeTab = $screen === 'trip' ? 2 : ($screen === 'packages' ? 1 : 0);
 
       <nav class="mui__tabs">
         <?php foreach ($tabs as $i => [$ic, $label]): ?>
-          <span class="<?= $i === $activeTab ? 'is-on' : '' ?>"><?= icon($ic) ?><small><?= $label ?></small></span>
+          <?php if ($i === $activeTab): ?>
+            <span class="mui__tab is-on"><span class="mui__tab-raise"><?= icon($ic) ?></span></span>
+          <?php else: ?>
+            <span class="mui__tab"><?= icon($ic) ?></span>
+          <?php endif; ?>
         <?php endforeach; ?>
       </nav>
     </div>

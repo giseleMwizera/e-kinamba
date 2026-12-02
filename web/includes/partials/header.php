@@ -44,8 +44,10 @@ $base = $base ?? '';
     </nav>
 
     <div class="site-header__actions">
+      <!-- TEMPORARY: Sign in link so the team can reach sign-in / sign-up / forgot password. Remove later. -->
+      <a href="sign-in.php" class="site-header__signin">Sign in</a>
       <!-- Book pill with a round arrow (the phone number now lives in the hero) -->
-<?php if (empty($hideBook)): ?>
+      <?php if (empty($hideBook)): ?>
       <a href="get-the-app.php" class="site-header__book">Book a pickup <span class="site-header__book-icon"><?= icon('arrow-right') ?></span></a>
       <?php endif; ?>
       <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
@@ -78,6 +80,8 @@ $base = $base ?? '';
           </li>
         <?php endforeach; ?>
       </ul>
+      <!-- TEMPORARY: Sign in link (remove later) -->
+      <div class="mobile-menu__book mobile-menu__signin"><a href="sign-in.php" class="btn btn--ghost btn--block" tabindex="-1">Sign in</a></div>
       <?php if (empty($hideBook)): ?>
         <div class="mobile-menu__book">
           <a href="get-the-app.php" class="btn btn--primary btn--block" tabindex="-1">Book Now</a>

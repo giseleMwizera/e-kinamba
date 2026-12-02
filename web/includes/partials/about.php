@@ -10,7 +10,7 @@ $fromPrice = min(array_column(PACKAGES, 'price'));
     <header class="about__head">
       <p class="about__label">About us</p>
       <h2 class="h2">About E-KINAMBA</h2>
-      <p class="about__lead">A new on-demand car wash for Kigali: we collect your car, get it washed and bring it back.</p>
+      <p class="about__lead">A new on-demand car wash for Kigali, we collect your car, get it washed and bring it back.</p>
     </header>
 
     <div class="about__grid">

@@ -28,14 +28,14 @@
 
 /* ---------- Design tokens ---------- */
 :root {
-  /* Palette: cool white page, deep navy ink, slate text, cyan accent */
-  --bg: #f6fbfd;           /* page */
-  --surface: #ffffff;      /* cards, inputs */
-  --sunken: #e8f1f5;       /* nav pill track, progress track, soft buttons */
-  --ink: #091725;          /* headings, dark buttons */
-  --text: #5b6b79;         /* paragraphs */
-  --muted: #6b7a87;        /* secondary text, "We deliver." */
-  --line: #d7e4e9;         /* hairlines, card borders */
+  /* Palette: one cyan family. Near-white cyan surfaces, the darkest shade of the cyan for ink */
+  --bg: #effbfe;           /* page (near-white cyan) */
+  --surface: #f7fdff;      /* cards, inputs */
+  --sunken: #dff5fa;       /* nav pill track, progress track, soft buttons */
+  --ink: #00262e;          /* headings, dark buttons (darkest cyan) */
+  --text: #3f6169;         /* paragraphs */
+  --muted: #6b8a92;        /* secondary text */
+  --line: #cdeaf2;         /* hairlines, card borders */
   --accent: #00bfe0;       /* cyan: dots, tags, highlighted buttons (text on it is --ink) */
   --accent-hover: #1ccbe9;
   --error: #c62828;
@@ -126,7 +126,7 @@ button { cursor: pointer; }
 .btn--lg { height: 58px; padding-inline: 30px; font-size: 18px; }
 
 .btn--primary { background: var(--ink); color: #fff; }
-.btn--primary:hover { background: #14283b; }
+.btn--primary:hover { background: #0a3a45; }
 .btn--ghost { border-color: var(--line); color: var(--ink); background: transparent; }
 .btn--ghost:hover { border-color: var(--ink); }
 .btn--light { background: var(--accent); color: var(--ink); }
@@ -161,8 +161,8 @@ button { cursor: pointer; }
   backdrop-filter: saturate(200%) blur(22px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 0 0 1px rgba(9, 23, 37, 0.07),
-    0 12px 32px rgba(9, 23, 37, 0.14);
+    0 0 0 1px rgba(0, 38, 46, 0.07),
+    0 12px 32px rgba(0, 38, 46, 0.14);
 }
 .site-header__inner::before {
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 9999px;
@@ -208,7 +208,8 @@ button { cursor: pointer; }
   font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--text);
   transition: color 200ms var(--ease);
 }
-.nav-link:hover, .nav-link.is-active { color: var(--ink); }
+.nav-link:hover { color: var(--ink); }
+.nav-link.is-active { color: var(--accent); }   /* the open link: system cyan, like its underline */
 .nav-link::after {   /* accent underline: grows in under the hovered / current link */
   content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px;
   border-radius: 9999px; background: var(--accent);
@@ -276,7 +277,7 @@ button { cursor: pointer; }
 .mobile-menu {
   position: absolute; left: 12px; right: 12px; top: calc(100% + 8px);
   overflow: hidden; border-radius: 24px; background: var(--surface);
-  box-shadow: 0 0 0 1px rgba(9, 23, 37, 0.06), 0 16px 40px rgba(9, 23, 37, 0.12);
+  box-shadow: 0 0 0 1px rgba(0, 38, 46, 0.06), 0 16px 40px rgba(0, 38, 46, 0.12);
   max-height: 0; opacity: 0; pointer-events: none;
   transition: max-height 300ms var(--ease), opacity 300ms var(--ease);
 }
@@ -290,7 +291,7 @@ button { cursor: pointer; }
 }
 .mobile-menu__list li:last-child .mobile-link { border-bottom: 0; }
 .mobile-menu__list li:has(.mobile-sublist) > .mobile-link { border-bottom: 0; }
-.mobile-link.is-active { color: var(--ink); }
+.mobile-link.is-active { color: var(--accent); }
 .mobile-menu__book { padding: 4px 20px 24px; }
 @media (min-width: 640px) { .mobile-menu__book { padding-inline: 40px; } }
 
@@ -310,9 +311,9 @@ button { cursor: pointer; }
 .hero__slide {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
   opacity: 0; transform: scale(1.1);
-  transition: opacity 1400ms var(--ease);
+  transition: opacity 800ms var(--ease);
 }
-.hero__slide.is-active { opacity: 1; animation: hero-kenburns 7000ms linear both; }
+.hero__slide.is-active { opacity: 1; animation: hero-kenburns 4300ms linear both; }
 @keyframes hero-kenburns { from { transform: scale(1.1); } to { transform: scale(1); } }
 
 .hero__content { position: relative; padding-block: calc(var(--nav-h) + 40px) 36px; color: var(--ink); }
@@ -426,11 +427,11 @@ button { cursor: pointer; }
 .about__fact {
   position: relative; margin: -24px 16px 0; padding: 28px 26px;
   background: var(--accent); color: var(--ink);
-  box-shadow: 0 24px 50px rgba(9, 23, 37, 0.18);
+  box-shadow: 0 24px 50px rgba(0, 38, 46, 0.18);
 }
 .about__fact-big { font-size: clamp(40px, 3.6vw, 56px); font-weight: 800; line-height: 1; letter-spacing: -0.04em; }
 .about__fact-title { margin-top: 10px; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
-.about__fact-text { margin-top: 8px; font-size: 14px; line-height: 1.6; color: rgba(9, 23, 37, 0.85); }
+.about__fact-text { margin-top: 8px; font-size: 14px; line-height: 1.6; color: rgba(0, 38, 46, 0.85); }
 .about__fact-list { margin-top: 16px; display: grid; gap: 10px; }
 .about__fact-list li { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
 .about__fact-list svg { width: 16px; height: 16px; flex-shrink: 0; }
@@ -457,7 +458,7 @@ button { cursor: pointer; }
   position: relative; display: flex; flex-direction: column; padding: 36px 34px 34px;
   border: 1px solid rgba(255, 255, 255, 0.9); border-radius: var(--radius-lg);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.55));
-  box-shadow: 0 1px 2px rgba(9, 23, 37, 0.04), 0 16px 40px rgba(9, 23, 37, 0.06);
+  box-shadow: 0 1px 2px rgba(0, 38, 46, 0.04), 0 16px 40px rgba(0, 38, 46, 0.06);
   transition: margin 300ms var(--ease), padding 300ms var(--ease), background 300ms var(--ease),
               box-shadow 300ms var(--ease), border-color 300ms var(--ease);
 }
@@ -481,7 +482,7 @@ button { cursor: pointer; }
 .plan__features li { display: flex; align-items: center; gap: 14px; font-size: 16px; color: var(--ink); }
 .plan__check {
   display: grid; place-items: center; width: 24px; height: 24px; flex-shrink: 0;
-  border-radius: 9999px; background: #fff; box-shadow: 0 1px 3px rgba(9, 23, 37, 0.12);
+  border-radius: 9999px; background: #fff; box-shadow: 0 1px 3px rgba(0, 38, 46, 0.12);
 }
 .plan__check svg { width: 14px; height: 14px; color: var(--ink); }
 
@@ -500,7 +501,7 @@ button { cursor: pointer; }
 .plans:hover .plan:hover, .plans:focus-within .plan:focus-within {
   background: linear-gradient(180deg, #e9f5fa, #dcedf4);
   border-color: #c4dde8;
-  box-shadow: 0 2px 4px rgba(9, 23, 37, 0.05), 0 24px 56px rgba(9, 23, 37, 0.12);
+  box-shadow: 0 2px 4px rgba(0, 38, 46, 0.05), 0 24px 56px rgba(0, 38, 46, 0.12);
 }
 .plan.is-selected .plan__rule,
 .plans:hover .plan:hover .plan__rule, .plans:focus-within .plan:focus-within .plan__rule { border-top: 2px solid var(--accent); }
@@ -513,7 +514,7 @@ button { cursor: pointer; }
 .plans:hover .plan.is-selected:not(:hover), .plans:focus-within .plan.is-selected:not(:focus-within) {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.55));
   border-color: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 1px 2px rgba(9, 23, 37, 0.04), 0 16px 40px rgba(9, 23, 37, 0.06);
+  box-shadow: 0 1px 2px rgba(0, 38, 46, 0.04), 0 16px 40px rgba(0, 38, 46, 0.06);
 }
 .plans:hover .plan.is-selected:not(:hover) .plan__rule,
 .plans:focus-within .plan.is-selected:not(:focus-within) .plan__rule { border-top: 1px solid var(--line); }
@@ -536,7 +537,7 @@ button { cursor: pointer; }
 .how-item__icon {
   display: grid; place-items: center; width: 52px; height: 52px; flex-shrink: 0;
   border-radius: 14px; background: #fff; color: var(--accent);
-  box-shadow: 0 0 0 1px rgba(9, 23, 37, 0.05), 0 10px 24px rgba(9, 23, 37, 0.07);
+  box-shadow: 0 0 0 1px rgba(0, 38, 46, 0.05), 0 10px 24px rgba(0, 38, 46, 0.07);
 }
 .how-item__icon svg { width: 26px; height: 26px; stroke-width: 1.7; }
 .how-item__title { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
@@ -550,9 +551,9 @@ button { cursor: pointer; }
 .how__phone--back  { right: 8%; top: 0;   opacity: 1; transform: rotateX(22deg) rotateY(-12deg) rotateZ(22deg) scale(1.06); }   /* higher-right, leaning right; scaled so it reads the same size as the front phone */
 .how__phones .mphone {
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 0 1px #0b0c0e,
-    0 7px 0 -1px #2a2d31, 0 9px 0 -1px #1a1c1f,      /* bottom edge: the phone's thickness */
-    0 50px 60px -10px rgba(9, 23, 37, 0.32);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 0 1px #001a20,
+    0 7px 0 -1px #0b3b46, 0 9px 0 -1px #00262e,      /* bottom edge: the phone's thickness */
+    0 50px 60px -10px rgba(0, 38, 46, 0.32);
 }
 @media (min-width: 1024px) {
   .how { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; }
@@ -623,7 +624,7 @@ button { cursor: pointer; }
 .contact-map__label {
   position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); white-space: nowrap;
   padding: 5px 10px; border-radius: 9999px; background: var(--surface);
-  border: 1px solid var(--line); box-shadow: 0 4px 12px rgba(9, 23, 37, 0.08);
+  border: 1px solid var(--line); box-shadow: 0 4px 12px rgba(0, 38, 46, 0.08);
   font-size: 12px; font-weight: 600; color: var(--ink);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -634,7 +635,7 @@ button { cursor: pointer; }
 .contact-card {
   padding: 24px 20px; border-radius: var(--radius-lg);
   background: var(--surface); border: 1px solid var(--line);
-  box-shadow: 0 1px 2px rgba(9, 23, 37, 0.04), 0 16px 40px rgba(9, 23, 37, 0.06);
+  box-shadow: 0 1px 2px rgba(0, 38, 46, 0.04), 0 16px 40px rgba(0, 38, 46, 0.06);
 }
 @media (min-width: 640px) { .contact-card { padding: 28px 32px; } }
 
@@ -703,7 +704,7 @@ button { cursor: pointer; }
 .select__list {
   overflow: hidden; padding: 8px 0;
   border: 1px solid var(--line); border-radius: 14px; background: var(--surface);
-  box-shadow: 0 16px 40px rgba(9, 23, 37, 0.12);
+  box-shadow: 0 16px 40px rgba(0, 38, 46, 0.12);
 }
 .select__divider { height: 1px; margin: 6px 0; background: var(--line); }
 .select__option {
@@ -786,7 +787,7 @@ button { cursor: pointer; }
    Sign in / Sign up (sign-in.php, sign-up.php · includes/partials/auth.php)
    Two halves: the foamy car on a soft cyan panel on the left, the form on white on the right.
    ========================================================================== */
-.auth-page { background: #fff; }
+.auth-page { background: var(--surface); }   /* same as the form side, so no strip shows beside the curve */
 .auth { min-height: 100svh; display: grid; }
 
 /* Left: the car */
@@ -816,13 +817,13 @@ button { cursor: pointer; }
 .auth__facts { display: flex; flex-wrap: wrap; gap: 10px; }
 .auth__facts li {
   display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.75); box-shadow: 0 0 0 1px rgba(9, 23, 37, 0.05);
+  background: rgba(255, 255, 255, 0.75); box-shadow: 0 0 0 1px rgba(0, 38, 46, 0.05);
   font-size: 13px; font-weight: 600; color: var(--ink);
 }
 .auth__facts svg { width: 17px; height: 17px; color: var(--accent); flex-shrink: 0; }
 
 /* Right: the form */
-.auth__main { position: relative; display: flex; flex-direction: column; padding: 20px 20px 40px; background: #fff; }
+.auth__main { position: relative; display: flex; flex-direction: column; padding: 20px 20px 40px; background: var(--surface); }
 .auth__home {
   align-self: flex-end; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px;
   border: 1px solid var(--line); border-radius: 9999px; color: var(--ink); font-size: 14px; font-weight: 600;
@@ -901,7 +902,7 @@ button { cursor: pointer; }
 @media (min-width: 960px) {
   /* Exactly one screen tall: nothing to scroll. The car shrinks to fit the space left. */
   .auth__side::before {   /* desktop: curved right edge, the home hero's curve mirrored */
-    clip-path: polygon(94% 0%, 0% 0%, 0% 100%, 64% 100%, 67.76% 98.13%, 71.34% 95.98%, 74.71% 93.54%, 77.87% 90.83%, 80.81% 87.88%, 83.52% 84.68%, 86.0% 81.25%, 88.23% 77.61%, 90.21% 73.77%, 91.93% 69.74%, 93.38% 65.53%, 94.54% 61.17%, 95.42% 56.65%, 96.0% 52.0%, 96.43% 47.35%, 96.85% 42.84%, 97.27% 38.49%, 97.67% 34.31%, 98.05% 30.32%, 98.41% 26.55%, 98.75% 23.0%, 99.06% 19.7%, 99.33% 16.66%, 99.56% 13.9%, 99.74% 11.43%, 99.88% 9.28%, 99.97% 7.47%, 100.0% 6.0%, 99.5% 2%, 98% 0.5%);
+    clip-path: polygon(0% 0%, 0% 100%, 64% 100%, 67.76% 98.13%, 71.34% 95.98%, 74.71% 93.54%, 77.87% 90.83%, 80.81% 87.88%, 83.52% 84.68%, 86.0% 81.25%, 88.23% 77.61%, 90.21% 73.77%, 91.93% 69.74%, 93.38% 65.53%, 94.54% 61.17%, 95.42% 56.65%, 96.0% 52.0%, 96.43% 47.35%, 96.85% 42.84%, 97.27% 38.49%, 97.67% 34.31%, 98.05% 30.32%, 98.41% 26.55%, 98.75% 23.0%, 99.06% 19.7%, 99.33% 16.66%, 99.56% 13.9%, 99.74% 11.43%, 99.88% 9.28%, 99.97% 7.47%, 100.0% 6.0%, 99.95% 5.04%, 99.81% 4.17%, 99.56% 3.38%, 99.22% 2.67%, 98.78% 2.04%, 98.25% 1.50%, 97.62% 1.04%, 96.89% 0.67%, 96.06% 0.38%, 95.14% 0.17%, 94.12% 0.04%, 93.00% 0.00%);
   }
   .auth__facts { flex-direction: column; align-items: flex-start; }
   .auth { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); height: 100svh; min-height: 620px; }
@@ -977,7 +978,7 @@ button { cursor: pointer; }
   transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease), transform 150ms var(--ease);
 }
 .otp__box:focus { border-color: var(--accent); transform: translateY(-2px); }
-.otp__box.is-filled { border-color: var(--accent); background: #fff; }
+.otp__box.is-filled { border-color: var(--accent); background: var(--surface); }
 
 /* New password: labels and a live checklist (ticks fill cyan as each rule is met) */
 .reset__field-label { display: block; margin: 4px 0 -4px 20px; font-size: 14px; font-weight: 600; color: var(--ink); }
@@ -1013,7 +1014,7 @@ button { cursor: pointer; }
    Get the app (get-the-app.php)
    Words and store badges on the left; the app on a phone with three floating cards on the right.
    ========================================================================== */
-.app-page { background: #fff; }
+.app-page { background: var(--bg); }
 .app { min-height: calc(100svh - var(--nav-h)); display: flex; flex-direction: column; max-width: 1336px; margin-inline: auto; padding: 8px 20px 32px; overflow-x: clip; }   /* the site header sits above */
 .app__main { flex: 1; display: grid; align-items: center; gap: 40px; padding-top: 28px; }
 
@@ -1038,7 +1039,7 @@ button { cursor: pointer; }
 .stores__row { display: flex; flex-wrap: wrap; gap: 12px; }
 .badge {
   display: inline-flex; align-items: center; gap: 9px; height: 48px; padding: 0 16px 0 12px;
-  border: 1px solid #a6a6a6; border-radius: 9px; background: #000; color: #fff;
+  border: 1px solid #2e6370; border-radius: 9px; background: var(--ink); color: #fff;
   transition: transform 150ms var(--ease);
 }
 a.badge:hover { transform: translateY(-2px); }
@@ -1053,10 +1054,14 @@ span.badge { cursor: default; }
 .app__visual .mphone { width: 270px; }
 
 /* Floating cards: white, round icon on the left, label + value, optional round icon on the right */
-.fcard {
+.fcard {   /* frosted glass, same as the header bar and Packages dropdown */
   position: absolute; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 9px 12px 9px 9px;
-  border-radius: 14px; background: #fff; white-space: nowrap;
-  box-shadow: 0 0 0 1px rgba(9, 23, 37, 0.04), 0 16px 36px rgba(9, 23, 37, 0.14);
+  border-radius: 14px; white-space: nowrap;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.5));
+  -webkit-backdrop-filter: saturate(200%) blur(22px);
+  backdrop-filter: saturate(200%) blur(22px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(0, 38, 46, 0.07), 0 12px 32px rgba(0, 38, 46, 0.14);
 }
 .fcard__avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9999px; background: var(--ink); color: #fff; }
 .fcard__avatar--cyan { background: var(--accent); color: var(--ink); }
@@ -1109,20 +1114,20 @@ span.badge { cursor: default; }
    ========================================================================== */
 .mphone {
   position: relative; aspect-ratio: 9 / 19.3; padding: 5px;
-  border-radius: 44px; background: linear-gradient(145deg, #3a3d42, #16181b 45%, #2c2f33);   /* black phone (was rose: #f7efed, #e4d7d4, #f6eeec) */
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 0 1px #0b0c0e, 0 40px 70px rgba(9, 23, 37, 0.2), 0 8px 18px rgba(9, 23, 37, 0.1);
+  border-radius: 44px; background: linear-gradient(145deg, #0f4552, #00262e 45%, #0a3a45);   /* black phone (was rose: #f7efed, #e4d7d4, #f6eeec) */
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 0 1px #001a20, 0 40px 70px rgba(0, 38, 46, 0.2), 0 8px 18px rgba(0, 38, 46, 0.1);
 }
 .mphone::before {   /* side button */
-  content: ""; position: absolute; right: -3px; top: 22%; width: 3px; height: 54px; border-radius: 0 3px 3px 0; background: #2a2d31;
+  content: ""; position: absolute; right: -3px; top: 22%; width: 3px; height: 54px; border-radius: 0 3px 3px 0; background: #0b3b46;
 }
-.mphone__screen { position: relative; height: 100%; overflow: hidden; border: 7px solid #0b0b0d; border-radius: 39px; background: #fff; }
-.mphone__notch { position: absolute; left: 50%; top: 0; width: 42%; height: 20px; transform: translateX(-50%); border-radius: 0 0 14px 14px; background: #0b0b0d; z-index: 2; }
-.mphone__status { display: flex; justify-content: space-between; padding: 6px 16px 0; font-size: 10px; font-weight: 600; color: #111; }
+.mphone__screen { position: relative; height: 100%; overflow: hidden; border: 7px solid var(--ink); border-radius: 39px; background: var(--surface); }
+.mphone__notch { position: absolute; left: 50%; top: 0; width: 42%; height: 20px; transform: translateX(-50%); border-radius: 0 0 14px 14px; background: var(--ink); z-index: 2; }
+.mphone__status { display: flex; justify-content: space-between; padding: 6px 16px 0; font-size: 10px; font-weight: 600; color: var(--ink); }
 .mphone__bars { display: flex; gap: 2px; align-items: flex-end; }
-.mphone__bars i { width: 3px; height: 6px; border-radius: 1px; background: #111; }
+.mphone__bars i { width: 3px; height: 6px; border-radius: 1px; background: var(--ink); }
 .mphone__bars i:nth-child(2) { height: 8px; } .mphone__bars i:nth-child(3) { height: 10px; }
 
-.mui { display: flex; flex-direction: column; gap: 9px; height: calc(100% - 20px); padding: 14px 12px 0; font-size: 10px; color: #111; }
+.mui { display: flex; flex-direction: column; gap: 9px; height: calc(100% - 20px); padding: 14px 12px 0; font-size: 10px; color: var(--ink); }
 .mui__head { display: flex; align-items: center; justify-content: space-between; }
 .mui__muted { font-size: 9px; color: #7b8590; }
 .mui__name { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
@@ -1130,22 +1135,22 @@ span.badge { cursor: default; }
 .mui__avatar { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9999px; border: 2px solid var(--accent); color: var(--ink); }
 .mui__avatar svg { width: 15px; height: 15px; }
 .mui__row { display: flex; justify-content: space-between; align-items: center; font-size: 9.5px; color: #7b8590; }
-.mui__row b { color: #111; }
+.mui__row b { color: var(--ink); }
 .mui__row span { display: inline-flex; align-items: center; gap: 3px; }
 .mui__row svg { width: 10px; height: 10px; }
-.mui__card { padding: 11px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px #eceef1, 0 6px 14px rgba(9, 23, 37, 0.05); }
+.mui__card { padding: 11px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 6px 14px rgba(0, 38, 46, 0.05); }
 .mui__amount { margin-top: 2px; font-size: 22px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
 .mui__amount sup { margin-left: 2px; font-size: 9px; font-weight: 700; vertical-align: super; }
 .mui__tiny { font-size: 8.5px; color: #7b8590; }
 .mui__chips { margin-top: 8px; display: flex; align-items: center; gap: 5px; }
 .mui__chip { padding: 3px 8px; border-radius: 9999px; background: var(--accent); font-size: 8.5px; font-weight: 700; color: var(--ink); }
 .mui__chip--soft { background: #e6f8fc; }
-.mui__card-icon { margin-left: auto; color: #111; }
+.mui__card-icon { margin-left: auto; color: var(--ink); }
 .mui__card-icon svg { width: 14px; height: 14px; }
 .mui__section { display: flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; }
 .mui__section svg { width: 12px; height: 12px; color: var(--accent); }
 .mui__tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-.mui__tiles span { display: flex; flex-direction: column; justify-content: space-between; gap: 26px; padding: 11px 10px; border-radius: 10px; background: #1a1d21; color: #fff; }
+.mui__tiles span { display: flex; flex-direction: column; justify-content: space-between; gap: 26px; padding: 11px 10px; border-radius: 10px; background: var(--ink); color: #fff; }
 .mui__tiles b { font-size: 9px; font-weight: 600; }
 .mui__tiles svg { width: 16px; height: 16px; color: rgba(255, 255, 255, 0.75); }
 .mui__card--dark { background: var(--ink); color: #fff; box-shadow: none; }
@@ -1172,12 +1177,24 @@ span.badge { cursor: default; }
 .mui__list li b small { display: block; margin-top: 1px; font-size: 8px; font-weight: 400; color: #7b8590; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mui__list li em { font-style: normal; font-size: 10px; font-weight: 700; }
 .mui__note { margin-top: 2px; }
-.mui__tabs { margin: auto -12px 0; display: flex; justify-content: space-around; padding: 8px 6px 12px; border-top: 1px solid #f0f1f3; }
-.mui__tabs span { display: flex; flex-direction: column; align-items: center; gap: 2px; color: #9aa3ab; }
-.mui__tabs span svg { width: 15px; height: 15px; }
-.mui__tabs small { font-size: 7.5px; }
-.mui__tabs span.is-on { color: #111; }
-.mui__tabs span.is-on svg { color: var(--accent); }
+/* Bottom bar: floating white pill with four outline icons; the open tab's icon sits in a raised cyan
+   circle, and a white bump behind it lifts the bar's top edge */
+.mui__tabs {
+  position: relative; margin: auto 4px 9px; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center;
+  height: 35px; padding: 0 4px; border-radius: 14px; background: #fff;
+  filter: drop-shadow(0 4px 10px rgba(0, 38, 46, 0.14)) drop-shadow(0 0 0.5px rgba(0, 38, 46, 0.2));
+}
+.mui__tab { position: relative; display: grid; place-items: center; height: 100%; color: #a3b1b6; }
+.mui__tab svg { width: 14px; height: 14px; }
+.mui__tab.is-on::before {   /* the bump, same white as the bar */
+  content: ""; position: absolute; left: 50%; top: -9px; width: 42px; height: 42px; transform: translateX(-50%);
+  border-radius: 50%; background: #fff;
+}
+.mui__tab-raise {
+  position: relative; display: grid; place-items: center; width: 31px; height: 31px; margin-top: -13px;
+  border-radius: 50%; background: var(--accent); color: var(--ink);
+  box-shadow: 0 6px 14px rgba(0, 191, 224, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
 @media (max-width: 1023px) { .how__br { display: none; } }
 
 /* Phones in 3D, like the references.
@@ -1187,9 +1204,9 @@ span.badge { cursor: default; }
 .app__visual .mphone {
   transform: rotateY(22deg) rotateX(6deg) rotateZ(-7deg);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 0 1px #0b0c0e,
-    -9px 4px 0 -1px #2a2d31, -10px 5px 0 -1px #1a1c1f,   /* left side of the phone */
-    -30px 50px 70px rgba(9, 23, 37, 0.22), 0 8px 18px rgba(9, 23, 37, 0.1);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 0 1px #001a20,
+    -9px 4px 0 -1px #0b3b46, -10px 5px 0 -1px #00262e,   /* left side of the phone */
+    -30px 50px 70px rgba(0, 38, 46, 0.22), 0 8px 18px rgba(0, 38, 46, 0.1);
 }
 
 /* Phone screens with a curved cyan header (partials/phone.php, $hero) */
@@ -1201,11 +1218,11 @@ span.badge { cursor: default; }
 .mphone--hero .mui, .mphone--hero .mphone__status { position: relative; z-index: 1; }
 .mphone--hero .mphone__status { color: var(--ink); }
 .mphone--hero .mphone__bars i { background: var(--ink); }
-.mphone--hero .mui__head--hero .mui__muted { color: rgba(9, 23, 37, 0.7); }
+.mphone--hero .mui__head--hero .mui__muted { color: rgba(0, 38, 46, 0.7); }
 .mphone--hero .mui__head--hero .mui__avatar { border-color: #fff; background: rgba(255, 255, 255, 0.35); }
 .mphone--hero .mui__card--dark { margin-top: 6px; }
 .mphone--hero .mui__hero-centre { padding: 6px 0 34px; text-align: center; }
-.mphone--hero .mui__hero-centre .mui__muted { color: rgba(9, 23, 37, 0.7); }
+.mphone--hero .mui__hero-centre .mui__muted { color: rgba(0, 38, 46, 0.7); }
 .mui__hero-amount { margin-top: 4px; font-size: 22px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
 .how__phone--back { --hero-h: 25%; }
 .how__phone--front { --hero-h: 34%; }
@@ -1215,14 +1232,14 @@ span.badge { cursor: default; }
 .mphone::after {
   content: ""; position: absolute; left: -3px; top: 16%; width: 3px; height: 108px; border-radius: 3px 0 0 3px;
   background: linear-gradient(180deg,
-    #2a2d31 0 16px, transparent 16px 30px,
-    #2a2d31 30px 64px, transparent 64px 74px,
-    #2a2d31 74px 108px);
+    #0b3b46 0 16px, transparent 16px 30px,
+    #0b3b46 30px 64px, transparent 64px 74px,
+    #0b3b46 74px 108px);
 }
 .mphone::before { height: 62px; }
 .app__visual .mphone { --hero-h: 33%; }
-.mphone--hero .mui__row { color: rgba(9, 23, 37, 0.7); }
-.mphone--hero .mui__head .mui__muted, .mphone--hero .mui__name small { color: rgba(9, 23, 37, 0.7); }
+.mphone--hero .mui__row { color: rgba(0, 38, 46, 0.7); }
+.mphone--hero .mui__head .mui__muted, .mphone--hero .mui__name small { color: rgba(0, 38, 46, 0.7); }
 .mphone--hero .mui__head .mui__avatar { border-color: #fff; background: rgba(255, 255, 255, 0.35); }
 .mphone--hero .mui__row b { color: var(--ink); }
 
@@ -1234,3 +1251,107 @@ span.badge { cursor: default; }
 
 /* How it works: the phone behind is a little shorter */
 .how__phones .how__phone--back { aspect-ratio: 9 / 17.8; }
+
+/* TEMPORARY: Sign in link in the header (remove together with the link in header.php) */
+.site-header__signin {
+  display: none; align-items: center; height: 42px; padding: 0 14px; margin-right: 4px;
+  font-size: 15px; font-weight: 500; color: var(--text); transition: color 150ms var(--ease);
+}
+.site-header__signin:hover { color: var(--ink); }
+@media (min-width: 1024px) { .site-header__signin { display: inline-flex; } }
+.mobile-menu__signin { padding-bottom: 0; }
+
+/* The foamy car photo has a pure white background: multiply blends it into the cyan-tinted page */
+.about__media img, .auth__car img { mix-blend-mode: multiply; }
+
+/* System-cyan buttons with the arrow right next to the words (no separate circle):
+   header Book a pickup, hero Get Started, and every button on sign in, sign up and forgot password. */
+.site-header__book, .hero__cta, .auth .auth__submit {
+  background: var(--accent); color: var(--ink); box-shadow: none;
+  justify-content: center; gap: 8px;
+}
+.site-header__book { padding: 0 18px; }
+.hero__cta { padding: 0 26px; }
+.auth .auth__submit { padding: 0 24px; }
+.site-header__book:hover, .hero__cta:hover, .auth .auth__submit:hover { background: var(--accent-hover); }
+.site-header__book-icon, .hero__cta-icon, .auth .auth__submit-icon {
+  width: auto; height: auto; background: none; color: var(--ink); border-radius: 0;
+}
+.site-header__book-icon svg, .hero__cta-icon svg, .auth .auth__submit-icon svg { width: 18px; height: 18px; }
+.auth .auth__submit span[data-submit-label] { flex: none; }
+.reset .auth__submit { min-width: 0; }
+
+/* About: the paragraph's text lines up on both the left and the right edge */
+.about__text { text-align: justify; hyphens: auto; }
+
+/* ==========================================================================
+   Motion on Sign in, Sign up, Forgot password and Get the app
+   Everything plays once as the page opens (pieces rise in one after another), no bouncing or looping on the sign-in pages.
+   Only opacity / transform / scale, so it stays smooth; switched off for reduced motion.
+   ========================================================================== */
+@keyframes mo-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes mo-pop  { from { opacity: 0; scale: 0.85; } to { opacity: 1; scale: 1; } }
+@keyframes mo-grow { from { opacity: 0; scale: 0.9; } to { opacity: 1; scale: 1; } }
+@keyframes mo-shake { 0%, 100% { translate: 0 0; } 20%, 60% { translate: -6px 0; } 40%, 80% { translate: 6px 0; } }
+@keyframes mo-shine { from { left: -60%; } to { left: 130%; } }
+@keyframes mo-check { from { stroke-dasharray: 30; stroke-dashoffset: 30; } to { stroke-dasharray: 30; stroke-dashoffset: 0; } }
+
+/* Fields: the label turns cyan and the field gets a soft cyan ring while you type */
+.auth-field label, .reset__field-label { transition: color 180ms var(--ease); }
+.auth-field:focus-within > label { color: #007d93; }
+.auth-field .input, .reset__input { transition: border-color 180ms var(--ease), box-shadow 220ms var(--ease); }
+.auth-field .input:focus, .reset__input:focus { box-shadow: 0 0 0 4px rgba(0, 191, 224, 0.16); }
+
+/* Buttons: a light sweep across on hover, and a small press */
+.auth .auth__submit { position: relative; overflow: hidden; transition: background-color 150ms var(--ease), transform 150ms var(--ease); }
+.auth .auth__submit::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent); transform: skewX(-18deg);
+}
+.auth .auth__submit:active { transform: scale(0.97); }
+.auth .auth__submit:hover .auth__submit-icon { transform: translateX(4px); }
+.auth__home .auth__home-icon { transition: transform 200ms var(--ease); }
+.auth__home:hover .auth__home-icon { transform: rotate(180deg) translateX(3px); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The car panel stays still: it is the same on Login and Create account, so only the form moves */
+
+  /* Right: title, text, each field, the button and the link rise one after another */
+  .auth__enter > .auth__title, .auth__enter > .auth__lead, .auth__form > *, .auth__enter > .auth__switch,
+  .reset__step.is-current > * { animation: mo-rise 600ms var(--ease) both; }
+  .auth__enter > .auth__title, .reset__step.is-current > :nth-child(1) { animation-delay: 120ms; }
+  .auth__enter > .auth__lead,  .reset__step.is-current > :nth-child(2) { animation-delay: 190ms; }
+  .auth__form > :nth-child(1), .reset__step.is-current > :nth-child(3) { animation-delay: 260ms; }
+  .auth__form > :nth-child(2), .reset__step.is-current > :nth-child(4) { animation-delay: 330ms; }
+  .auth__form > :nth-child(3) { animation-delay: 400ms; }
+  .auth__form > :nth-child(4) { animation-delay: 470ms; }
+  .auth__form > :nth-child(5) { animation-delay: 540ms; }
+  .auth__form > :nth-child(6) { animation-delay: 610ms; }
+  .auth__enter > .auth__switch { animation-delay: 680ms; }
+  .reset__step.from-left > *, .reset__step.from-right > * { animation: none; }   /* later steps slide in as a whole */
+  .auth .auth__submit:hover::after { animation: mo-shine 750ms var(--ease); }
+
+  /* A wrong field gives a little shake */
+  .auth .input.has-error { animation: mo-shake 380ms var(--ease); }
+
+  /* Success: the tick pops in and draws itself */
+  .auth__done:not([hidden]) .auth__done-icon { animation: mo-pop 520ms var(--ease) both; }
+  .auth__done:not([hidden]) .auth__done-icon path { animation: mo-check 420ms var(--ease) 300ms both; }
+  .auth__done:not([hidden]) > :not(.auth__done-icon) { animation: mo-rise 500ms var(--ease) both; }
+  .auth__done:not([hidden]) > :nth-child(2) { animation-delay: 250ms; }
+  .auth__done:not([hidden]) > :nth-child(3) { animation-delay: 330ms; }
+  .auth__done:not([hidden]) > :nth-child(4) { animation-delay: 410ms; }
+
+  /* Get the app: words rise in, the phone grows in, then the cards pop in one by one (then they bob) */
+  .app__copy > * { animation: mo-rise 650ms var(--ease) both; }
+  .app__copy > :nth-child(2) { animation-delay: 100ms; }
+  .app__copy > :nth-child(3) { animation-delay: 200ms; }
+  .app__copy > :nth-child(4) { animation-delay: 300ms; }
+  .app__copy > :nth-child(5) { animation-delay: 400ms; }
+  .app__visual .mphone { animation: mo-grow 900ms var(--ease) 150ms both, app-float 6s ease-in-out 1.1s infinite; }
+  .fcard--a { animation: mo-pop 600ms var(--ease) 700ms both, app-float-card 5s ease-in-out 1.3s infinite; }
+  .fcard--b { animation: mo-pop 600ms var(--ease) 900ms both, app-float-card 5s ease-in-out 1.5s infinite; }
+  .fcard--c { animation: mo-pop 600ms var(--ease) 1100ms both, app-float-card 5s ease-in-out 1.7s infinite; }
+  .app__scribble path { animation-delay: 900ms; }
+  .app__scribble path + path { animation-delay: 1200ms; }
+}
