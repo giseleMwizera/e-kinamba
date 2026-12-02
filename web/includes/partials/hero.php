@@ -5,11 +5,14 @@
  * stacked below the text on phones.
  * The header sits transparent over it until the page is scrolled.
  */
+// The customer's journey, in order: she books on her computer, hands her keys to our driver,
+// he drives the car away, it gets washed, then he brings it back and hands her the keys.
 $slides = [
-    ['img' => '4-deliver', 'pos' => '80% 50%'],
-    ['img' => '2-pick',    'pos' => '70% 40%'],
-    ['img' => '3-wash',    'pos' => '55% 50%'],
-    ['img' => '1-book',    'pos' => '66% 35%'],
+    ['img' => '1-book',     'pos' => '66% 35%'],
+    ['img' => '2-handover', 'pos' => '82% 40%'],
+    ['img' => '2-pick',     'pos' => '70% 40%'],
+    ['img' => '3-wash',     'pos' => '55% 50%'],
+    ['img' => '4-return',   'pos' => '78% 40%'],
 ];
 ?>
 <section id="home" class="hero" data-hero>

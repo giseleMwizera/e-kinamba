@@ -81,8 +81,8 @@
   window.addEventListener('scroll', updateHeaderShadow, { passive: true });
 
   /* ------------------------------------------------------------------
-     1b2. Hero slideshow: crossfade the four step photos (Book → Pick →
-          Wash → Deliver), highlight the matching headline line and step.
+     1b2. Hero slideshow: crossfade the four journey photos (books online →
+          hands over the keys → driver drives off → keys handed back).
           Pauses while the hero is off screen or the tab is hidden.
           Reduced motion: stays on the first photo.
      ------------------------------------------------------------------ */
@@ -92,7 +92,7 @@
     var slides = hero.querySelectorAll('.hero__slide');
     var lines = hero.querySelectorAll('.hero__line');
     var steps = hero.querySelectorAll('.hero__steps li');
-    var SLIDE_MS = 6000;
+    var SLIDE_MS = 3500;   // quick enough that people notice there are several photos
     var current = 0, timer = null, visible = true;
     hero.style.setProperty('--slide-ms', SLIDE_MS + 'ms');
 
