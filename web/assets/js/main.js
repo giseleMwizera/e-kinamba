@@ -33,7 +33,7 @@
     });
   }
 
-  if (sectionIds.length) {
+  if (sectionIds.length && document.getElementById(sectionIds[0])) {   // only on the home page
     updateActiveSection();
     window.addEventListener('scroll', updateActiveSection, { passive: true });
     window.addEventListener('resize', updateActiveSection);
@@ -127,32 +127,6 @@
   })();
 
   /* ------------------------------------------------------------------
-     1b3. How it works: the highlight walks through the steps 1 → 4 and
-          starts again, only while the steps are on screen. Reduced motion:
-          stays on step 1.
-     ------------------------------------------------------------------ */
-  (function () {
-    var list = document.querySelector('[data-steps]');
-    if (!list || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var steps = list.querySelectorAll('.how-step');
-    var current = 0, timer = null;
-    function next() {
-      steps[current].classList.remove('is-active');
-      current = (current + 1) % steps.length;
-      steps[current].classList.add('is-active');
-    }
-    function run(on) {
-      clearInterval(timer); timer = null;
-      if (on && !document.hidden) timer = setInterval(next, 2200);
-    }
-    var visible = false;
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; run(visible); }).observe(list);
-    }
-    document.addEventListener('visibilitychange', function () { run(visible); });
-  })();
-
-  /* ------------------------------------------------------------------
      1c. Scroll animations: sections and cards fade up as they come into
          view (cards in a row follow each other).
          Off for reduced motion or without IntersectionObserver: everything
@@ -166,7 +140,7 @@
     var groups = [
       '.about__head', '.about__copy', '.about__media',
       '.plans__head', '.plans > .plan',
-      '.how__head', '.how__steps > .how-step',
+      '.how__copy', '.how__phones',
       '.contact-info', '.contact-card'
     ];
     var targets = [];

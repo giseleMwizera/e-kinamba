@@ -31,7 +31,7 @@
 
           <div class="plan__foot">
             <p class="plan__total">Total with pickup <strong><?= rwf($package['price'] + PICKUP_DELIVERY_FEE) ?> RWF</strong></p>
-            <a href="sign-in.php" class="btn btn--lg plan__book">Book <?= h($package['short']) ?></a>
+            <a href="get-the-app.php" class="btn btn--lg plan__book">Book <?= h($package['short']) ?></a>
           </div>
         </li>
       <?php endforeach; ?>

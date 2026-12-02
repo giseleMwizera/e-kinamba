@@ -115,3 +115,10 @@ const API_URL = 'http://127.0.0.1:8099/api';
  * adds those endpoints and they are connected in assets/js/auth.js (initReset).
  */
 const PASSWORD_RESET_ENABLED = true;
+
+/**
+ * Store links for the customer app (get-the-app.php). The app is not published yet, so these are
+ * empty and the badges say "Coming soon". Paste the real store links here once it is live.
+ */
+const PLAY_STORE_URL = '';
+const APP_STORE_URL  = '';

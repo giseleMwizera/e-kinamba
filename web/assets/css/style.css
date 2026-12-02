@@ -317,7 +317,7 @@ button { cursor: pointer; }
 
 .hero__content { position: relative; padding-block: calc(var(--nav-h) + 40px) 36px; color: var(--ink); }
 .hero__eyebrow {   /* small cyan line in front */
-  padding-left: 16px; border-left: 3px solid var(--accent);
+  position: relative; padding-left: 15px;
   font-size: 16px; font-weight: 300; line-height: 1.6; color: var(--text);
 }
 .hero__title {
@@ -396,9 +396,9 @@ button { cursor: pointer; }
    About
    ========================================================================== */
 .about__head { max-width: 780px; margin-inline: auto; text-align: center; }   /* same heading as the other sections */
-.about__label { font-size: 14px; font-weight: 300; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
+.about__label { display: inline-block; position: relative; padding-left: 15px; line-height: 1.4; font-size: 14px; font-weight: 300; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
 .about__head .h2 { margin-top: 14px; }
-.about__lead { margin: 16px auto 0; max-width: 620px; font-size: 16px; line-height: 1.75; color: var(--text); }
+.about__lead { margin: 16px auto 0; max-width: 620px; font-size: 16px; font-weight: 300; line-height: 1.75; color: var(--text); }
 
 .about__grid { margin-top: 20px; display: grid; gap: 48px; align-items: center; }
 .about__title { font-size: clamp(28px, 3vw, 42px); font-weight: 600; line-height: 1.15; letter-spacing: -0.025em; color: var(--ink); }
@@ -447,9 +447,9 @@ button { cursor: pointer; }
    Packages
    ========================================================================== */
 .plans__head { max-width: 780px; margin-inline: auto; text-align: center; }   /* same heading as How it works */
-.plans__label { font-size: 14px; font-weight: 300; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
+.plans__label { display: inline-block; position: relative; padding-left: 15px; line-height: 1.4; font-size: 14px; font-weight: 300; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
 .plans__title { margin-top: 14px; }
-.plans__lead { margin: 16px auto 0; max-width: 620px; font-size: 16px; line-height: 1.75; color: var(--text); }
+.plans__lead { margin: 16px auto 0; max-width: 620px; font-size: 16px; font-weight: 300; line-height: 1.75; color: var(--text); }
 
 .plans { margin-top: 64px; display: grid; gap: 48px; align-items: stretch; }
 .plan {
@@ -527,60 +527,47 @@ button { cursor: pointer; }
 /* ==========================================================================
    How it works
    ========================================================================== */
-.how__head { max-width: 780px; margin-inline: auto; text-align: center; }
-.how__label { font-size: 14px; font-weight: 300; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
+/* Steps list on the left, two phones showing the app on the right */
+.how { display: grid; gap: 48px; align-items: center; }
+.how__label { display: inline-block; position: relative; padding-left: 15px; line-height: 1.4; font-size: 14px; font-weight: 300; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
 .how__title { margin-top: 14px; }
-.how__lead { margin-top: 16px; margin-inline: auto; max-width: 620px; font-size: 16px; line-height: 1.75; color: var(--text); }
-
-.how__steps { margin-top: 64px; display: grid; gap: 48px 24px; }
-
-/* Each step: dashed circle with a number badge and the step photo inside, then text */
-.how-step { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
-.how-step__circle {
-  --size: 160px;
-  position: relative; display: grid; place-items: center; width: var(--size); height: var(--size);
-  border: 1.5px dashed #b9d0da; border-radius: 9999px; background: transparent;
-  transition: background-color 400ms var(--ease), border-color 400ms var(--ease), box-shadow 400ms var(--ease), transform 400ms var(--ease);
+.how__list { margin-top: 34px; display: grid; gap: 26px; }
+.how-item { display: flex; align-items: flex-start; gap: 18px; }
+.how-item__icon {
+  display: grid; place-items: center; width: 52px; height: 52px; flex-shrink: 0;
+  border-radius: 14px; background: #fff; color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(9, 23, 37, 0.05), 0 10px 24px rgba(9, 23, 37, 0.07);
 }
-.how-step__num {
-  position: absolute; z-index: 1; left: -2px; top: -2px; display: grid; place-items: center; width: 34px; height: 34px;
-  border-radius: 9999px; background: var(--sunken); color: var(--ink); font-size: 13px; font-weight: 700;
-  transition: background-color 400ms var(--ease);
-}
-/* The step's photo fills the circle, inside the dashed ring */
-.how-step__photo {
-  display: block; width: calc(var(--size) - 8px); height: calc(var(--size) - 8px);   /* thin gap to the dashed ring */
-  border-radius: 9999px; object-fit: cover; background: var(--sunken);
-  transition: transform 400ms var(--ease);
-}
-.how-step:nth-child(1) .how-step__photo { object-position: 42% 40%; }
-.how-step:nth-child(2) .how-step__photo { object-position: 60% 45%; }
-.how-step:nth-child(3) .how-step__photo { object-position: 48% 45%; }
-.how-step:nth-child(4) .how-step__photo { object-position: 74% 45%; }
-.how-step__title { margin-top: 26px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
-.how-step__text { margin-top: 8px; max-width: 16rem; font-size: 15px; line-height: 1.65; color: var(--text); }
+.how-item__icon svg { width: 26px; height: 26px; stroke-width: 1.7; }
+.how-item__title { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+.how-item__text { margin-top: 4px; max-width: 26rem; font-size: 15px; font-weight: 300; line-height: 1.65; color: var(--text); }
 
-/* Highlighted step (moves through the steps, main.js; also on hover): solid white circle with a soft glow */
-.how-step.is-active .how-step__circle, .how-step:hover .how-step__circle {
-  border-color: transparent; background: var(--surface); transform: scale(1.04);
-  box-shadow: 0 24px 60px rgba(9, 23, 37, 0.10), 0 0 0 10px rgba(0, 191, 224, 0.06);
+/* Two phones floating, gently tilted, like the reference: the booking phone lower-left
+   leaning one way, the packages phone higher-right leaning the other, over a soft cyan glow. */
+.how__phones { position: relative; height: 600px; perspective: 1400px; overflow-x: clip; overflow-y: visible; }
+.how__phones .mphone { position: absolute; width: 250px; }
+.how__phone--front { left: 8%; top: 64px; z-index: 1; transform: rotateX(22deg) rotateY(12deg) rotateZ(-20deg) scale(1.08); }   /* lower-left, leaning left */
+.how__phone--back  { right: 8%; top: 0;   opacity: 1; transform: rotateX(22deg) rotateY(-12deg) rotateZ(22deg) scale(1.06); }   /* higher-right, leaning right; scaled so it reads the same size as the front phone */
+.how__phones .mphone {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 0 1px #0b0c0e,
+    0 7px 0 -1px #2a2d31, 0 9px 0 -1px #1a1c1f,      /* bottom edge: the phone's thickness */
+    0 50px 60px -10px rgba(9, 23, 37, 0.32);
 }
-.how-step.is-active .how-step__num, .how-step:hover .how-step__num { background: var(--accent); }
-.how-step.is-active .how-step__photo, .how-step:hover .how-step__photo { transform: scale(1.04); }
-
-/* While the pointer is over the row, only the hovered step is highlighted */
-.how__steps:hover .how-step.is-active:not(:hover) .how-step__circle {
-  border-color: #b9d0da; background: transparent; transform: none; box-shadow: none;
+@media (min-width: 1024px) {
+  .how { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; }
+  .how__phones { height: 620px; }
+  .how__phones .mphone { width: 236px; }
+  .how__phone--front { left: 7%; top: 96px; }
+  .how__phone--back { right: 7%; top: 10px; }
+  .how__phones { overflow: visible; }
 }
-.how__steps:hover .how-step.is-active:not(:hover) .how-step__num { background: var(--sunken); }
-.how__steps:hover .how-step.is-active:not(:hover) .how-step__photo { transform: none; }
-
-@media (min-width: 640px) { .how__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1100px) {
-  .how__steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 479px) {
+  .how__phones { height: 480px; }
+  .how__phones .mphone { width: 188px; }
+  .how__phone--front { left: -4%; top: 60px; }
+  .how__phone--back { right: -4%; top: 0; }
 }
-
-@media (prefers-reduced-motion: reduce) { .how-step__circle, .how-step__photo { transition: none; } }
 
 /* ==========================================================================
    Call to action — the one dark block on the page
@@ -602,9 +589,9 @@ button { cursor: pointer; }
    Contact
    ========================================================================== */
 .contact__head { max-width: 780px; margin-inline: auto; text-align: center; }   /* same heading as the other sections */
-.contact__label { font-size: 14px; font-weight: 300; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
+.contact__label { display: inline-block; position: relative; padding-left: 15px; line-height: 1.4; font-size: 14px; font-weight: 300; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
 .contact__title { margin-top: 14px; }
-.contact__lead { margin: 16px auto 0; max-width: 620px; font-size: 16px; line-height: 1.75; color: var(--text); }
+.contact__lead { margin: 16px auto 0; max-width: 620px; font-size: 16px; font-weight: 300; line-height: 1.75; color: var(--text); }
 .contact { margin-top: 56px; display: grid; gap: 48px; align-items: start; }
 @media (min-width: 1024px) {
   .contact { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 72px; }
@@ -817,7 +804,7 @@ button { cursor: pointer; }
   clip-path: polygon(0% 0%, 100% 0%, 100% 74%, 93.85% 79.21%, 87.43% 83.7%, 80.76% 87.51%, 73.88% 90.64%, 66.81% 93.13%, 59.59% 94.99%, 52.25% 96.25%, 44.82% 96.93%, 37.32% 97.04%, 29.8% 96.62%, 22.27% 95.69%, 14.78% 94.26%, 7.34% 92.35%, 0.0% 90.0%);   /* phones: curved bottom edge */
 }
 .auth__side > * { position: relative; }
-.auth__eyebrow { padding-left: 14px; border-left: 3px solid var(--accent); font-size: 14px; font-weight: 300; color: var(--text); }
+.auth__eyebrow { position: relative; padding-left: 15px; font-size: 14px; font-weight: 300; color: var(--text); }
 .auth__side-title { margin-top: 14px; font-size: clamp(28px, 3vw, 44px); font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; color: var(--ink); }
 .auth__side-title span { color: var(--accent); }
 .auth__car { margin: 0 -12px; }
@@ -1012,5 +999,238 @@ button { cursor: pointer; }
 
 /* Section headings: the short line under each title stays on one line on wider screens */
 @media (min-width: 1024px) {
-  .about__lead, .how__lead, .plans__lead, .contact__lead { max-width: none; white-space: nowrap; }
+  .about__lead, .plans__lead, .contact__lead { max-width: none; white-space: nowrap; }
 }
+
+/* Eyebrows: a bold cyan bar with curved ends, close in front of the words */
+.hero__eyebrow::before, .auth__eyebrow::before,
+.about__label::before, .plans__label::before, .how__label::before, .contact__label::before {
+  content: ""; position: absolute; left: 0; top: 0.18em; bottom: 0.18em; width: 5px;
+  border-radius: 9999px; background: var(--accent);   /* fully curved ends */
+}
+
+/* ==========================================================================
+   Get the app (get-the-app.php)
+   Words and store badges on the left; the app on a phone with three floating cards on the right.
+   ========================================================================== */
+.app-page { background: #fff; }
+.app { min-height: calc(100svh - var(--nav-h)); display: flex; flex-direction: column; max-width: 1336px; margin-inline: auto; padding: 8px 20px 32px; overflow-x: clip; }   /* the site header sits above */
+.app__main { flex: 1; display: grid; align-items: center; gap: 40px; padding-top: 28px; }
+
+.app__eyebrow { position: relative; display: inline-block; padding-left: 15px; font-size: 14px; font-weight: 300; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
+.app__eyebrow::before { content: ""; position: absolute; left: 0; top: 0.18em; bottom: 0.18em; width: 5px; border-radius: 9999px; background: var(--accent); }
+.app__title { margin-top: 18px; font-size: clamp(30px, 3.4vw, 48px); font-weight: 700; line-height: 1.15; letter-spacing: -0.035em; color: var(--ink); }
+.app__title > span { display: block; }
+.app__brand { position: relative; display: inline-block; white-space: nowrap; }
+.app__scribble { position: absolute; left: -2%; bottom: -0.3em; width: 104%; height: 0.42em; overflow: visible; }
+.app__scribble path { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
+.app__lead { margin-top: 26px; max-width: 31rem; font-size: 16px; font-weight: 300; line-height: 1.75; color: var(--text); }
+.app__note { margin-top: 16px; font-size: 14px; color: var(--text); }
+.app__note a { font-weight: 600; color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; white-space: nowrap; }
+@media (min-width: 960px) { .app__title > span { white-space: nowrap; } }
+
+/* Store badges, like the stores' own */
+.stores { margin-top: 28px; }
+.stores__soon {
+  display: inline-block; margin-bottom: 10px; padding: 3px 10px; border-radius: 9999px;
+  background: rgba(0, 191, 224, 0.14); font-size: 12px; font-weight: 600; color: var(--ink);
+}
+.stores__row { display: flex; flex-wrap: wrap; gap: 12px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 9px; height: 48px; padding: 0 16px 0 12px;
+  border: 1px solid #a6a6a6; border-radius: 9px; background: #000; color: #fff;
+  transition: transform 150ms var(--ease);
+}
+a.badge:hover { transform: translateY(-2px); }
+span.badge { cursor: default; }
+.badge__logo { width: 24px; height: 26px; flex-shrink: 0; }
+.badge__logo--apple { width: 26px; height: 26px; }
+.badge__text { display: flex; flex-direction: column; line-height: 1.05; }
+.badge__text small { font-size: 9.5px; letter-spacing: 0.02em; text-transform: uppercase; }
+.badge__text b { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+
+.app__visual { position: relative; display: grid; place-items: center; min-height: 560px; }
+.app__visual .mphone { width: 270px; }
+
+/* Floating cards: white, round icon on the left, label + value, optional round icon on the right */
+.fcard {
+  position: absolute; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 9px 12px 9px 9px;
+  border-radius: 14px; background: #fff; white-space: nowrap;
+  box-shadow: 0 0 0 1px rgba(9, 23, 37, 0.04), 0 16px 36px rgba(9, 23, 37, 0.14);
+}
+.fcard__avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9999px; background: var(--ink); color: #fff; }
+.fcard__avatar--cyan { background: var(--accent); color: var(--ink); }
+.fcard__avatar svg { width: 17px; height: 17px; }
+.fcard__text small { display: block; font-size: 10px; color: var(--muted); }
+.fcard__text b { display: block; font-size: 14px; font-weight: 700; color: var(--ink); }
+.fcard__end { display: grid; place-items: center; width: 26px; height: 26px; margin-left: 8px; border-radius: 9999px; background: var(--accent); color: var(--ink); }
+.fcard__end--ink { background: var(--ink); color: #fff; }
+.fcard__end svg { width: 14px; height: 14px; }
+.fcard--a { left: 8%; top: 46%; }
+.fcard--b { right: 2%; top: 18%; }
+.fcard--c { left: 14%; bottom: 14%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .app__visual .mphone { animation: app-float 6s ease-in-out infinite; }
+  .fcard { animation: app-float-card 5s ease-in-out infinite; }
+  .fcard--b { animation-delay: -1.6s; }
+  .fcard--c { animation-delay: -3.2s; }
+  .app__scribble path { stroke-dasharray: 320; stroke-dashoffset: 320; animation: app-draw 900ms var(--ease) 300ms forwards; }
+  .app__scribble path + path { animation-delay: 650ms; }
+}
+@keyframes app-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+@keyframes app-float-card { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+@keyframes app-draw { to { stroke-dashoffset: 0; } }
+
+@media (min-width: 960px) {
+  .app { padding: 0 48px 32px; }
+  .app__main { grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 24px; padding-top: 0; }
+  .app__visual { min-height: 620px; }
+  .app__visual .mphone { width: 286px; }
+}
+@media (min-width: 960px) and (max-height: 780px) {
+  .app { padding-block: 0 20px; }
+  .app__visual { min-height: 540px; }
+  .app__visual .mphone { width: 250px; }
+}
+@media (max-width: 479px) {
+  .app__visual { min-height: 500px; }
+  .app__visual .mphone { width: 228px; }
+  .fcard { padding: 7px 10px 7px 7px; }
+  .fcard__text b { font-size: 12px; }
+  .fcard__avatar { width: 30px; height: 30px; }
+  .fcard__end { display: none; }
+  .fcard--a { left: 0; } .fcard--b { right: 0; } .fcard--c { left: 0; }
+}
+
+/* ==========================================================================
+   Phone illustration of the app (partials/phone.php), styled like a real phone:
+   light metal frame, black bezel, white screen.
+   ========================================================================== */
+.mphone {
+  position: relative; aspect-ratio: 9 / 19.3; padding: 5px;
+  border-radius: 44px; background: linear-gradient(145deg, #3a3d42, #16181b 45%, #2c2f33);   /* black phone (was rose: #f7efed, #e4d7d4, #f6eeec) */
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 0 1px #0b0c0e, 0 40px 70px rgba(9, 23, 37, 0.2), 0 8px 18px rgba(9, 23, 37, 0.1);
+}
+.mphone::before {   /* side button */
+  content: ""; position: absolute; right: -3px; top: 22%; width: 3px; height: 54px; border-radius: 0 3px 3px 0; background: #2a2d31;
+}
+.mphone__screen { position: relative; height: 100%; overflow: hidden; border: 7px solid #0b0b0d; border-radius: 39px; background: #fff; }
+.mphone__notch { position: absolute; left: 50%; top: 0; width: 42%; height: 20px; transform: translateX(-50%); border-radius: 0 0 14px 14px; background: #0b0b0d; z-index: 2; }
+.mphone__status { display: flex; justify-content: space-between; padding: 6px 16px 0; font-size: 10px; font-weight: 600; color: #111; }
+.mphone__bars { display: flex; gap: 2px; align-items: flex-end; }
+.mphone__bars i { width: 3px; height: 6px; border-radius: 1px; background: #111; }
+.mphone__bars i:nth-child(2) { height: 8px; } .mphone__bars i:nth-child(3) { height: 10px; }
+
+.mui { display: flex; flex-direction: column; gap: 9px; height: calc(100% - 20px); padding: 14px 12px 0; font-size: 10px; color: #111; }
+.mui__head { display: flex; align-items: center; justify-content: space-between; }
+.mui__muted { font-size: 9px; color: #7b8590; }
+.mui__name { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
+.mui__name small { margin-left: 4px; font-size: 8.5px; font-weight: 500; color: #7b8590; }
+.mui__avatar { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9999px; border: 2px solid var(--accent); color: var(--ink); }
+.mui__avatar svg { width: 15px; height: 15px; }
+.mui__row { display: flex; justify-content: space-between; align-items: center; font-size: 9.5px; color: #7b8590; }
+.mui__row b { color: #111; }
+.mui__row span { display: inline-flex; align-items: center; gap: 3px; }
+.mui__row svg { width: 10px; height: 10px; }
+.mui__card { padding: 11px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px #eceef1, 0 6px 14px rgba(9, 23, 37, 0.05); }
+.mui__amount { margin-top: 2px; font-size: 22px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.mui__amount sup { margin-left: 2px; font-size: 9px; font-weight: 700; vertical-align: super; }
+.mui__tiny { font-size: 8.5px; color: #7b8590; }
+.mui__chips { margin-top: 8px; display: flex; align-items: center; gap: 5px; }
+.mui__chip { padding: 3px 8px; border-radius: 9999px; background: var(--accent); font-size: 8.5px; font-weight: 700; color: var(--ink); }
+.mui__chip--soft { background: #e6f8fc; }
+.mui__card-icon { margin-left: auto; color: #111; }
+.mui__card-icon svg { width: 14px; height: 14px; }
+.mui__section { display: flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; }
+.mui__section svg { width: 12px; height: 12px; color: var(--accent); }
+.mui__tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.mui__tiles span { display: flex; flex-direction: column; justify-content: space-between; gap: 26px; padding: 11px 10px; border-radius: 10px; background: #1a1d21; color: #fff; }
+.mui__tiles b { font-size: 9px; font-weight: 600; }
+.mui__tiles svg { width: 16px; height: 16px; color: rgba(255, 255, 255, 0.75); }
+.mui__card--dark { background: var(--ink); color: #fff; box-shadow: none; }
+.mui__card--dark .mui__muted { color: rgba(255, 255, 255, 0.6); }
+.mui__status { margin-top: 2px; font-size: 13px; font-weight: 700; }
+.mui__bar { display: block; margin-top: 8px; height: 5px; border-radius: 9999px; background: rgba(255, 255, 255, 0.15); }
+.mui__bar i { display: block; width: 62%; height: 100%; border-radius: inherit; background: var(--accent); }
+.mui__trip { display: grid; gap: 4px; }
+.mui__trip li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 9px; padding: 8px; border-radius: 10px; }
+.mui__trip li span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 9999px; background: #f1f3f5; color: #7b8590; }
+.mui__trip li span svg { width: 13px; height: 13px; }
+.mui__trip li b { font-size: 10.5px; font-weight: 600; }
+.mui__trip li small { font-size: 8.5px; color: #7b8590; }
+.mui__trip li.is-done span { background: #e6f8fc; color: var(--ink); }
+.mui__trip li.is-now { background: #f2fbfd; box-shadow: inset 0 0 0 1px #c9eef7; }
+.mui__trip li.is-now span { background: var(--accent); color: var(--ink); }
+.mui__trip li.is-now small { font-weight: 700; color: var(--ink); }
+.mui__title { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+.mui__list { display: grid; }
+.mui__list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid #f0f1f3; }
+.mui__list li span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9999px; background: #e6f8fc; color: var(--ink); }
+.mui__list li span svg { width: 15px; height: 15px; }
+.mui__list li b { min-width: 0; font-size: 10.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mui__list li b small { display: block; margin-top: 1px; font-size: 8px; font-weight: 400; color: #7b8590; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mui__list li em { font-style: normal; font-size: 10px; font-weight: 700; }
+.mui__note { margin-top: 2px; }
+.mui__tabs { margin: auto -12px 0; display: flex; justify-content: space-around; padding: 8px 6px 12px; border-top: 1px solid #f0f1f3; }
+.mui__tabs span { display: flex; flex-direction: column; align-items: center; gap: 2px; color: #9aa3ab; }
+.mui__tabs span svg { width: 15px; height: 15px; }
+.mui__tabs small { font-size: 7.5px; }
+.mui__tabs span.is-on { color: #111; }
+.mui__tabs span.is-on svg { color: var(--accent); }
+@media (max-width: 1023px) { .how__br { display: none; } }
+
+/* Phones in 3D, like the references.
+   Get the app: turned from left to right (left edge nearer, its side showing).
+   How it works: both phones turned from right to left (right edge nearer). */
+.app__visual { perspective: 1600px; }
+.app__visual .mphone {
+  transform: rotateY(22deg) rotateX(6deg) rotateZ(-7deg);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 0 1px #0b0c0e,
+    -9px 4px 0 -1px #2a2d31, -10px 5px 0 -1px #1a1c1f,   /* left side of the phone */
+    -30px 50px 70px rgba(9, 23, 37, 0.22), 0 8px 18px rgba(9, 23, 37, 0.1);
+}
+
+/* Phone screens with a curved cyan header (partials/phone.php, $hero) */
+.mphone--hero .mphone__screen::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: var(--hero-h, 36%);
+  background: linear-gradient(160deg, #3fdcf5, var(--accent) 55%, #00acd0);
+  border-radius: 0 0 50% 50% / 0 0 38px 38px;
+}
+.mphone--hero .mui, .mphone--hero .mphone__status { position: relative; z-index: 1; }
+.mphone--hero .mphone__status { color: var(--ink); }
+.mphone--hero .mphone__bars i { background: var(--ink); }
+.mphone--hero .mui__head--hero .mui__muted { color: rgba(9, 23, 37, 0.7); }
+.mphone--hero .mui__head--hero .mui__avatar { border-color: #fff; background: rgba(255, 255, 255, 0.35); }
+.mphone--hero .mui__card--dark { margin-top: 6px; }
+.mphone--hero .mui__hero-centre { padding: 6px 0 34px; text-align: center; }
+.mphone--hero .mui__hero-centre .mui__muted { color: rgba(9, 23, 37, 0.7); }
+.mui__hero-amount { margin-top: 4px; font-size: 22px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
+.how__phone--back { --hero-h: 25%; }
+.how__phone--front { --hero-h: 34%; }
+
+/* Side buttons on every phone, like a real one: power on the right (.mphone::before),
+   action button + volume up + volume down on the left */
+.mphone::after {
+  content: ""; position: absolute; left: -3px; top: 16%; width: 3px; height: 108px; border-radius: 3px 0 0 3px;
+  background: linear-gradient(180deg,
+    #2a2d31 0 16px, transparent 16px 30px,
+    #2a2d31 30px 64px, transparent 64px 74px,
+    #2a2d31 74px 108px);
+}
+.mphone::before { height: 62px; }
+.app__visual .mphone { --hero-h: 33%; }
+.mphone--hero .mui__row { color: rgba(9, 23, 37, 0.7); }
+.mphone--hero .mui__head .mui__muted, .mphone--hero .mui__name small { color: rgba(9, 23, 37, 0.7); }
+.mphone--hero .mui__head .mui__avatar { border-color: #fff; background: rgba(255, 255, 255, 0.35); }
+.mphone--hero .mui__row b { color: var(--ink); }
+
+/* Get the app phone: Quick actions tiles in our palette (soft cyan, navy text) instead of black */
+.mui__tiles span { background: #e6f8fc; color: var(--ink); box-shadow: inset 0 0 0 1px #c9eef7; }
+.mui__tiles span:first-child { background: var(--ink); color: #fff; box-shadow: none; }
+.mui__tiles svg { color: var(--ink); }
+.mui__tiles span:first-child svg { color: var(--accent); }
+
+/* How it works: the phone behind is a little shorter */
+.how__phones .how__phone--back { aspect-ratio: 9 / 17.8; }

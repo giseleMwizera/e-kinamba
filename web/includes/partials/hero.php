@@ -37,7 +37,7 @@ $slides = [
     </p>
 
     <div class="hero__actions">
-      <a href="sign-in.php" class="hero__cta">Get Started <span class="hero__cta-icon"><?= icon('arrow-right') ?></span></a>
+      <a href="get-the-app.php" class="hero__cta">Get Started <span class="hero__cta-icon"><?= icon('arrow-right') ?></span></a>
 
       <a href="tel:<?= h(preg_replace('/[^\d+]/', '', CONTACT_PHONE)) ?>" class="hero__call">
         <span class="hero__call-icon"><?= icon('phone') ?></span>
