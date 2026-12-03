@@ -48,26 +48,26 @@ const ADMIN_TRANSITIONS = [
 function sample_drivers(): array
 {
     return [
-        ['id' => 3,  'name' => 'Eric Niyonsaba',     'phone' => '+250 780 000 003', 'email' => 'driver@example.rw',
-         'availability' => 'busy',      'rating' => 4.8, 'jobs' => 126, 'verified' => true,
-         'license' => 'RW-DL-004521', 'license_expiry' => '2028-05-01', 'national_id' => '1 1990 8 0012345 1 22',
-         'area' => 'Kimihurura', 'joined' => '2026-03-14', 'status' => 'active'],
-        ['id' => 7,  'name' => 'Claude Mugisha',     'phone' => '+250 788 210 455', 'email' => null,
-         'availability' => 'busy', 'rating' => 4.6, 'jobs' => 88,  'verified' => true,
-         'license' => 'RW-DL-007730', 'license_expiry' => '2027-02-18', 'national_id' => '1 1993 8 0045671 0 14',
-         'area' => 'Nyarutarama', 'joined' => '2026-05-02', 'status' => 'active'],
-        ['id' => 9,  'name' => 'Olivier Hakizimana', 'phone' => '+250 785 662 019', 'email' => null,
-         'availability' => 'busy', 'rating' => 4.9, 'jobs' => 152, 'verified' => true,
-         'license' => 'RW-DL-002198', 'license_expiry' => '2027-01-09', 'national_id' => '1 1988 8 0098812 1 05',
-         'area' => 'Remera', 'joined' => '2026-02-21', 'status' => 'active'],
-        ['id' => 11, 'name' => 'Grace Uwamahoro',    'phone' => '+250 789 004 773', 'email' => 'grace.u@example.rw',
-         'availability' => 'available',   'rating' => 4.7, 'jobs' => 64,  'verified' => true,
-         'license' => 'RW-DL-009104', 'license_expiry' => '2026-12-20', 'national_id' => '1 1995 7 0033318 0 41',
-         'area' => 'Kicukiro', 'joined' => '2026-07-11', 'status' => 'active'],
-        ['id' => 14, 'name' => 'Jean Paul Ndayisaba','phone' => '+250 783 771 260', 'email' => null,
-         'availability' => 'offline',   'rating' => 0.0, 'jobs' => 0,   'verified' => false,
-         'license' => 'RW-DL-011582', 'license_expiry' => '2029-08-30', 'national_id' => '1 1997 8 0061127 1 63',
-         'area' => 'Gisozi', 'joined' => '2026-11-28', 'status' => 'pending'],
+        ['id' => 3,  'full_name' => 'Eric Niyonsaba',     'phone' => '+250 780 000 003', 'email' => 'driver@example.rw',
+         'availability' => 'busy',      'rating' => 4.8, 'total_jobs' => 126, 'is_verified' => true,
+         'license_number' => 'RW-DL-004521', 'license_expiry' => '2028-05-01', 'national_id' => '1 1990 8 0012345 1 22',
+         'area' => 'Kimihurura', 'created_at' => '2026-03-14', 'status' => 'active'],
+        ['id' => 7,  'full_name' => 'Claude Mugisha',     'phone' => '+250 788 210 455', 'email' => null,
+         'availability' => 'busy', 'rating' => 4.6, 'total_jobs' => 88,  'is_verified' => true,
+         'license_number' => 'RW-DL-007730', 'license_expiry' => '2027-02-18', 'national_id' => '1 1993 8 0045671 0 14',
+         'area' => 'Nyarutarama', 'created_at' => '2026-05-02', 'status' => 'active'],
+        ['id' => 9,  'full_name' => 'Olivier Hakizimana', 'phone' => '+250 785 662 019', 'email' => null,
+         'availability' => 'busy', 'rating' => 4.9, 'total_jobs' => 152, 'is_verified' => true,
+         'license_number' => 'RW-DL-002198', 'license_expiry' => '2027-01-09', 'national_id' => '1 1988 8 0098812 1 05',
+         'area' => 'Remera', 'created_at' => '2026-02-21', 'status' => 'active'],
+        ['id' => 11, 'full_name' => 'Grace Uwamahoro',    'phone' => '+250 789 004 773', 'email' => 'grace.u@example.rw',
+         'availability' => 'available',   'rating' => 4.7, 'total_jobs' => 64,  'is_verified' => true,
+         'license_number' => 'RW-DL-009104', 'license_expiry' => '2026-12-20', 'national_id' => '1 1995 7 0033318 0 41',
+         'area' => 'Kicukiro', 'created_at' => '2026-07-11', 'status' => 'active'],
+        ['id' => 14, 'full_name' => 'Jean Paul Ndayisaba','phone' => '+250 783 771 260', 'email' => null,
+         'availability' => 'offline',   'rating' => 0.0, 'total_jobs' => 0,   'is_verified' => false,
+         'license_number' => 'RW-DL-011582', 'license_expiry' => '2029-08-30', 'national_id' => '1 1997 8 0061127 1 63',
+         'area' => 'Gisozi', 'created_at' => '2026-11-28', 'status' => 'pending'],
     ];
 }
 
@@ -86,15 +86,15 @@ function sample_driver_job(int $driverId): ?array
 function sample_car_washes(): array
 {
     return [
-        ['id' => 1, 'name' => 'Kigali Shine Auto Spa', 'area' => 'Kimihurura', 'address' => 'KG 5 Ave, Kimihurura, Kigali',
-         'contact' => 'Patrick M.', 'phone' => '+250 788 111 222', 'lat' => -1.951, 'lng' => 30.096,
-         'base_cost' => 6000, 'rating' => 4.6, 'status' => 'active', 'joined' => '2026-02-10'],
-        ['id' => 2, 'name' => 'Remera Car Care', 'area' => 'Remera', 'address' => 'KG 11 Ave, Remera, Kigali',
-         'contact' => 'Alice U.', 'phone' => '+250 788 333 444', 'lat' => -1.957, 'lng' => 30.113,
-         'base_cost' => 5500, 'rating' => 4.4, 'status' => 'active', 'joined' => '2026-03-02'],
-        ['id' => 3, 'name' => 'Nyamirambo Auto Wash', 'area' => 'Nyamirambo', 'address' => 'KN 2 Ave, Nyamirambo, Kigali',
-         'contact' => 'Hassan K.', 'phone' => '+250 788 555 019', 'lat' => -1.979, 'lng' => 30.044,
-         'base_cost' => 5000, 'rating' => 4.1, 'status' => 'inactive', 'joined' => '2026-09-18'],
+        ['id' => 1, 'name' => 'Kigali Shine Auto Spa', 'area' => 'Kimihurura', 'address' => 'Kimihurura, Kigali',
+         'contact_name' => 'Patrick M.', 'phone' => '+250 788 111 222', 'lat' => -1.951, 'lng' => 30.096,
+         'base_cost' => 6000, 'rating' => 4.6, 'status' => 'active', 'created_at' => '2026-02-10'],
+        ['id' => 2, 'name' => 'Remera Car Care', 'area' => 'Remera', 'address' => 'Remera, Kigali',
+         'contact_name' => 'Alice U.', 'phone' => '+250 788 333 444', 'lat' => -1.957, 'lng' => 30.113,
+         'base_cost' => 5500, 'rating' => 4.4, 'status' => 'active', 'created_at' => '2026-03-02'],
+        ['id' => 3, 'name' => 'Nyamirambo Auto Wash', 'area' => 'Nyamirambo', 'address' => 'Nyamirambo, Kigali',
+         'contact_name' => 'Hassan K.', 'phone' => '+250 788 555 019', 'lat' => -1.979, 'lng' => 30.044,
+         'base_cost' => 5000, 'rating' => 4.1, 'status' => 'inactive', 'created_at' => '2026-09-18'],
     ];
 }
 
@@ -132,10 +132,10 @@ function sample_bookings(): array
         $rows[] = [
             'id' => $n, 'reference' => sprintf('EK-2026-%06d', $n),
             'customer' => $cust, 'customer_phone' => $phone, 'car' => $car,
-            'package' => $p['name'], 'package_price' => $p['price'], 'fee' => PICKUP_DELIVERY_FEE,
-            'total' => $p['price'] + PICKUP_DELIVERY_FEE,
+            'package' => $p['name'], 'package_price' => $p['price'], 'collection_fee' => PICKUP_DELIVERY_FEE,
+            'total_amount' => $p['price'] + PICKUP_DELIVERY_FEE,
             'status' => $status, 'payment_status' => $pay, 'payment_method' => $pay === 'pending' ? null : 'momo',
-            'driver' => $did ? $drivers[$did]['name'] : null, 'driver_id' => $did,
+            'driver' => $did ? $drivers[$did]['full_name'] : null, 'driver_id' => $did,
             'car_wash' => $wid ? $washes[$wid]['name'] : null,
             'created_at' => $created, 'pickup' => $pickup, 'delivery' => $pickup,
         ];
@@ -161,16 +161,16 @@ function sample_history(array $b): array
     $steps = [];
     if ($b['status'] === 'cancelled') {
         return [
-            ['status' => 'requested', 'at' => date('Y-m-d H:i', $time), 'by' => $b['customer'], 'note' => 'Booking created'],
-            ['status' => 'cancelled', 'at' => date('Y-m-d H:i', $time + 1500), 'by' => 'Customer support', 'note' => 'Customer cancelled; refunded'],
+            ['status' => 'requested', 'created_at' => date('Y-m-d H:i', $time), 'by' => $b['customer'], 'note' => 'Booking created'],
+            ['status' => 'cancelled', 'created_at' => date('Y-m-d H:i', $time + 1500), 'by' => 'E-KINAMBA Admin', 'note' => 'Customer cancelled; refunded'],
         ];
     }
     foreach ($order as $i => $s) {
         if ($s === 'cancelled') {
             break;
         }
-        $steps[] = ['status' => $s, 'at' => date('Y-m-d H:i', $time + $i * 14 * 60),
-                    'by' => $i === 0 ? $b['customer'] : ($i <= 2 ? 'Dispatcher' : ($b['driver'] ?? 'Dispatcher')),
+        $steps[] = ['status' => $s, 'created_at' => date('Y-m-d H:i', $time + $i * 14 * 60),
+                    'by' => $i === 0 ? $b['customer'] : ($i <= 2 ? 'E-KINAMBA Admin' : ($b['driver'] ?? 'E-KINAMBA Admin')),
                     'note' => $i === 0 ? 'Booking created' : null];
         if ($s === $b['status']) {
             break;
@@ -183,62 +183,42 @@ function sample_history(array $b): array
 function sample_customers(): array
 {
     $base = [
-        ['name' => 'Aline Uwase',        'phone' => '+250 788 123 456', 'email' => 'aline.u@example.rw', 'joined' => '2026-09-04', 'status' => 'active',    'cars' => ['Toyota RAV4 · RAD 123 A']],
-        ['name' => 'Patrick Nshuti',     'phone' => '+250 783 554 120', 'email' => null,                 'joined' => '2026-10-12', 'status' => 'active',    'cars' => ['Mercedes GLE · RAF 870 C']],
-        ['name' => 'Diane Ingabire',     'phone' => '+250 787 991 302', 'email' => 'diane.i@example.rw', 'joined' => '2026-11-20', 'status' => 'active',    'cars' => ['Suzuki Swift · RAE 442 B']],
-        ['name' => 'Jean Habimana',      'phone' => '+250 780 000 002', 'email' => 'customer@example.rw','joined' => '2026-06-30', 'status' => 'active',    'cars' => ['Toyota RAV4 · RAD 123 A', 'Toyota Prado · RAC 019 B']],
-        ['name' => 'Samuel Mutabazi',    'phone' => '+250 784 330 671', 'email' => null,                 'joined' => '2026-11-28', 'status' => 'active',    'cars' => ['Hyundai Tucson · RAC 905 D']],
-        ['name' => 'Esther Mukamana',    'phone' => '+250 788 760 018', 'email' => 'esther.m@example.rw','joined' => '2026-08-15', 'status' => 'active',    'cars' => ['Kia Sportage · RAB 218 F']],
-        ['name' => 'Kevin Nkurunziza',   'phone' => '+250 789 145 903', 'email' => null,                 'joined' => '2026-07-02', 'status' => 'active',    'cars' => ['Toyota Corolla · RAA 661 E']],
-        ['name' => 'Yves Iradukunda',    'phone' => '+250 786 207 554', 'email' => null,                 'joined' => '2026-11-30', 'status' => 'suspended', 'cars' => ['Nissan X-Trail · RAG 310 A']],
-        ['name' => 'Chantal Uwimana',    'phone' => '+250 782 615 447', 'email' => 'chantal@example.rw', 'joined' => '2026-05-21', 'status' => 'active',    'cars' => ['Honda CR-V · RAF 117 B']],
-        ['name' => 'Moses Habyarimana',  'phone' => '+250 785 909 236', 'email' => null,                 'joined' => '2026-10-03', 'status' => 'active',    'cars' => ['Toyota Vitz · RAD 778 C']],
-        ['name' => 'Claudine Mukeshimana','phone' => '+250 781 442 090','email' => null,                 'joined' => '2026-12-01', 'status' => 'pending',   'cars' => []],
+        ['full_name' => 'Aline Uwase',        'phone' => '+250 788 123 456', 'email' => 'aline.u@example.rw', 'created_at' => '2026-09-04', 'status' => 'active',    'cars' => ['Toyota RAV4 · RAD 123 A']],
+        ['full_name' => 'Patrick Nshuti',     'phone' => '+250 783 554 120', 'email' => null,                 'created_at' => '2026-10-12', 'status' => 'active',    'cars' => ['Mercedes GLE · RAF 870 C']],
+        ['full_name' => 'Diane Ingabire',     'phone' => '+250 787 991 302', 'email' => 'diane.i@example.rw', 'created_at' => '2026-11-20', 'status' => 'active',    'cars' => ['Suzuki Swift · RAE 442 B']],
+        ['full_name' => 'Jean Habimana',      'phone' => '+250 780 000 002', 'email' => 'customer@example.rw','created_at' => '2026-06-30', 'status' => 'active',    'cars' => ['Toyota RAV4 · RAD 123 A', 'Toyota Prado · RAC 019 B']],
+        ['full_name' => 'Samuel Mutabazi',    'phone' => '+250 784 330 671', 'email' => null,                 'created_at' => '2026-11-28', 'status' => 'active',    'cars' => ['Hyundai Tucson · RAC 905 D']],
+        ['full_name' => 'Esther Mukamana',    'phone' => '+250 788 760 018', 'email' => 'esther.m@example.rw','created_at' => '2026-08-15', 'status' => 'active',    'cars' => ['Kia Sportage · RAB 218 F']],
+        ['full_name' => 'Kevin Nkurunziza',   'phone' => '+250 789 145 903', 'email' => null,                 'created_at' => '2026-07-02', 'status' => 'active',    'cars' => ['Toyota Corolla · RAA 661 E']],
+        ['full_name' => 'Yves Iradukunda',    'phone' => '+250 786 207 554', 'email' => null,                 'created_at' => '2026-11-30', 'status' => 'suspended', 'cars' => ['Nissan X-Trail · RAG 310 A']],
+        ['full_name' => 'Chantal Uwimana',    'phone' => '+250 782 615 447', 'email' => 'chantal@example.rw', 'created_at' => '2026-05-21', 'status' => 'active',    'cars' => ['Honda CR-V · RAF 117 B']],
+        ['full_name' => 'Moses Habyarimana',  'phone' => '+250 785 909 236', 'email' => null,                 'created_at' => '2026-10-03', 'status' => 'active',    'cars' => ['Toyota Vitz · RAD 778 C']],
+        ['full_name' => 'Claudine Mukeshimana','phone' => '+250 781 442 090','email' => null,                 'created_at' => '2026-12-01', 'status' => 'pending',   'cars' => []],
     ];
     $out = [];
     foreach ($base as $c) {
-        $mine = array_filter(sample_bookings(), fn ($b) => $b['customer'] === $c['name']);
+        $mine = array_filter(sample_bookings(), fn ($b) => $b['customer'] === $c['full_name']);
         $paid = array_filter($mine, fn ($b) => $b['payment_status'] === 'paid');
         $last = $mine ? max(array_column($mine, 'created_at')) : null;
-        $out[] = $c + ['bookings' => count($mine), 'spent' => array_sum(array_column($paid, 'total')), 'last' => $last];
+        $out[] = $c + ['bookings' => count($mine), 'spent' => array_sum(array_column($paid, 'total_amount')), 'last' => $last];
     }
     return $out;
 }
 
 /** Staff roles (users.role in the backend schema) and what each can do. */
 const ADMIN_ROLES = [
-    'super_admin'        => ['label' => 'Super admin',        'does' => 'Everything, including staff and roles'],
-    'operations_manager' => ['label' => 'Operations manager', 'does' => 'Bookings, drivers, car washes, packages'],
-    'dispatcher'         => ['label' => 'Dispatcher',         'does' => 'Assign drivers and update bookings'],
-    'finance_officer'    => ['label' => 'Finance officer',    'does' => 'Payments, refunds and revenue'],
-    'customer_support'   => ['label' => 'Customer support',   'does' => 'Customers, bookings and reviews'],
-    'driver_manager'     => ['label' => 'Driver manager',     'does' => 'Add and verify drivers'],
-    'partner_manager'    => ['label' => 'Partner manager',    'does' => 'Partner car washes'],
-];
-
-/** Which sections each role can open (super admin: all). */
-const ADMIN_ACCESS = [
-    'overview'   => ['super_admin', 'operations_manager', 'dispatcher', 'finance_officer', 'customer_support', 'driver_manager', 'partner_manager'],
-    'bookings'   => ['super_admin', 'operations_manager', 'dispatcher', 'customer_support'],
-    'drivers'    => ['super_admin', 'operations_manager', 'dispatcher', 'driver_manager'],
-    'car-washes' => ['super_admin', 'operations_manager', 'partner_manager'],
-    'customers'  => ['super_admin', 'operations_manager', 'customer_support'],
-    'staff'      => ['super_admin'],
-    'packages'   => ['super_admin', 'operations_manager'],
-    'payments'   => ['super_admin', 'finance_officer'],
-    'reviews'    => ['super_admin', 'operations_manager', 'customer_support'],
+    'super_admin' => ['label' => 'Admin',    'icon' => 'shield-check',   'where' => 'Admin dashboard (this site)',
+                   'does' => 'Runs E-KINAMBA: bookings, drivers, car washes, customers, packages, payments, reviews and staff.'],
+    'driver'   => ['label' => 'Driver',   'icon' => 'steering-wheel', 'where' => 'Driver app',
+                   'does' => 'Picks up cars, takes them to the car wash and brings them back. Sees only their own jobs.'],
+    'customer' => ['label' => 'Customer', 'icon' => 'user',           'where' => 'Customer app and website',
+                   'does' => 'Books washes, pays and follows their car from pickup to delivery.'],
 ];
 
 function sample_staff(): array
 {
     return [
-        ['name' => 'E-KINAMBA Admin',   'email' => 'admin@ekinamba.rw',   'phone' => '+250 780 000 001', 'role' => 'super_admin',        'status' => 'active',    'last' => '2026-12-02 09:40'],
-        ['name' => 'Didier Kamanzi',    'email' => 'didier@ekinamba.rw',  'phone' => '+250 788 400 112', 'role' => 'operations_manager', 'status' => 'active',    'last' => '2026-12-02 08:55'],
-        ['name' => 'Sandrine Umutoni',  'email' => 'sandrine@ekinamba.rw','phone' => '+250 788 400 207', 'role' => 'dispatcher',         'status' => 'active',    'last' => '2026-12-02 09:31'],
-        ['name' => 'Fabrice Ntwari',    'email' => 'fabrice@ekinamba.rw', 'phone' => '+250 788 400 318', 'role' => 'finance_officer',    'status' => 'active',    'last' => '2026-12-01 17:20'],
-        ['name' => 'Ange Ishimwe',      'email' => 'ange@ekinamba.rw',    'phone' => '+250 788 400 455', 'role' => 'customer_support',   'status' => 'active',    'last' => '2026-12-02 09:02'],
-        ['name' => 'Joseph Rwigema',    'email' => 'joseph@ekinamba.rw',  'phone' => '+250 788 400 563', 'role' => 'driver_manager',     'status' => 'pending',   'last' => null],
-        ['name' => 'Nadine Uwera',      'email' => 'nadine@ekinamba.rw',  'phone' => '+250 788 400 690', 'role' => 'partner_manager',    'status' => 'suspended', 'last' => '2026-11-14 11:05'],
+        ['full_name' => 'E-KINAMBA Admin',   'email' => 'admin@ekinamba.rw',   'phone' => '+250 780 000 001', 'role' => 'super_admin', 'status' => 'active',    'last' => '2026-12-02 09:40'],
     ];
 }
 
@@ -252,13 +232,13 @@ function sample_payments(): array
         $status = ['paid' => 'success', 'pending' => 'pending', 'refunded' => 'refunded', 'failed' => 'failed'][$b['payment_status']];
         $m = $methods[$b['id']] ?? 'momo';
         $out[] = ['id' => 900 + $b['id'], 'booking_id' => $b['id'], 'reference' => $b['reference'], 'customer' => $b['customer'],
-                  'amount' => $b['total'], 'method' => $m, 'status' => $status, 'at' => $b['created_at'],
+                  'amount' => $b['total_amount'], 'method' => $m, 'status' => $status, 'created_at' => $b['created_at'],
                   'provider_ref' => ($status === 'pending' || $m === 'cash') ? null : ['momo' => 'MP', 'airtel' => 'AM', 'card' => 'CD'][$m] . '-' . (73140000 + $b['id'] * 37)];
     }
     // A failed attempt before a later success (MoMo prompt declined)
     $out[] = ['id' => 1036, 'booking_id' => 146, 'reference' => 'EK-2026-000146', 'customer' => 'Diane Ingabire',
-              'amount' => 11000, 'method' => 'momo', 'status' => 'failed', 'at' => '2026-12-02 08:49', 'provider_ref' => 'MP-73145360'];
-    usort($out, fn ($x, $y) => strcmp($y['at'], $x['at']));
+              'amount' => 11000, 'method' => 'momo', 'status' => 'failed', 'created_at' => '2026-12-02 08:49', 'provider_ref' => 'MP-73145360'];
+    usort($out, fn ($x, $y) => strcmp($y['created_at'], $x['created_at']));
     return $out;
 }
 
@@ -280,9 +260,9 @@ function sample_reviews(): array
         $b = $byId[$bid];
         $out[] = ['id' => $bid, 'booking_id' => $bid, 'reference' => $b['reference'], 'customer' => $b['customer'],
                   'package' => $b['package'], 'driver' => $b['driver'], 'car_wash' => $b['car_wash'],
-                  'rating' => $rating, 'comment' => $comment, 'at' => $at, 'followed_up' => $bid === 138];
+                  'rating' => $rating, 'comment' => $comment, 'created_at' => $at, 'followed_up' => $bid === 138];
     }
-    usort($out, fn ($x, $y) => strcmp($y['at'], $x['at']));
+    usort($out, fn ($x, $y) => strcmp($y['created_at'], $x['created_at']));
     return $out;
 }
 
@@ -298,4 +278,58 @@ function sample_week(): array
         ['day' => 'Tue', 'date' => '2026-12-01', 'bookings' => 15, 'prev' => 10, 'revenue' => 214000, 'prev_revenue' => 132000],
         ['day' => 'Wed', 'date' => '2026-12-02', 'bookings' => 6,  'prev' => 8,  'revenue' => 78000,  'prev_revenue' => 104000],
     ];
+}
+
+/** Notifications for the bell, built from the data above: new bookings, failed payments, drivers to verify,
+ *  licences about to expire, low ratings to follow up and new customers. Newest first. Each has a stable id; once read it leaves the list (admin.js keeps the read ids). */
+function sample_notifications(): array
+{
+    $today = '2026-12-02';
+    $out = [];
+    foreach (sample_bookings() as $b) {
+        if ($b['status'] === 'requested') {
+            $out[] = ['icon' => 'calendar', 'tone' => 'new', 'title' => 'New booking from ' . $b['customer'],
+                      'text' => $b['package'] . ' · ' . $b['reference'] . '. Waiting for payment.', 'created_at' => $b['created_at'],
+                      'id' => 'booking-' . $b['id'], 'page' => 'booking', 'params' => ['id' => $b['id']]];
+        }
+        if ($b['status'] === 'payment_confirmed' && !$b['driver']) {
+            $out[] = ['icon' => 'steering-wheel', 'tone' => 'assigned', 'title' => 'Paid booking needs a driver',
+                      'text' => $b['customer'] . ' · ' . $b['reference'] . ' is paid. Assign a driver.', 'created_at' => $b['created_at'],
+                      'id' => 'assign-' . $b['id'], 'page' => 'booking', 'params' => ['id' => $b['id'], '#' => 'assign']];
+        }
+    }
+    foreach (sample_payments() as $p) {
+        if ($p['status'] === 'failed') {
+            $out[] = ['icon' => 'cash', 'tone' => 'cancelled', 'title' => 'Payment failed',
+                      'text' => $p['customer'] . ' · ' . rwf($p['amount']) . ' RWF by ' . PAYMENT_METHODS[$p['method']] . '.', 'created_at' => $p['created_at'],
+                      'id' => 'payment-' . $p['id'], 'page' => 'payments', 'params' => ['#' => row_id('payment', $p['id'])]];
+        }
+    }
+    foreach (sample_drivers() as $d) {
+        if (!$d['is_verified']) {
+            $out[] = ['icon' => 'shield-check', 'tone' => 'assigned', 'title' => 'Driver to verify',
+                      'text' => $d['full_name'] . ' joined. Check the licence and national ID.', 'created_at' => $d['created_at'] . ' 10:00',
+                      'id' => 'verify-' . $d['id'], 'page' => 'drivers', 'params' => ['#' => row_id('driver', $d['id'])]];
+        } elseif ((strtotime($d['license_expiry']) - strtotime($today)) / 86400 <= 60) {
+            $out[] = ['icon' => 'id-card', 'tone' => 'assigned', 'title' => 'Licence expires soon',
+                      'text' => $d['full_name'] . "'s licence ends on " . date('j M Y', strtotime($d['license_expiry'])) . '.', 'created_at' => $today . ' 07:00',
+                      'id' => 'licence-' . $d['id'], 'page' => 'drivers', 'params' => ['#' => row_id('driver', $d['id'])]];
+        }
+    }
+    foreach (sample_reviews() as $r) {
+        if ($r['rating'] <= 3 && !$r['followed_up']) {
+            $out[] = ['icon' => 'star', 'tone' => 'cancelled', 'title' => $r['rating'] . '-star review',
+                      'text' => $r['customer'] . ' rated ' . $r['package'] . '. Follow up.', 'created_at' => $r['created_at'],
+                      'id' => 'review-' . $r['booking_id'], 'page' => 'reviews', 'params' => ['#' => row_id('review', $r['booking_id'])]];
+        }
+    }
+    foreach (sample_customers() as $c) {
+        if ($c['created_at'] >= date('Y-m-d', strtotime($today . ' -7 days'))) {
+            $out[] = ['icon' => 'user', 'tone' => 'new', 'title' => 'New customer',
+                      'text' => $c['full_name'] . ' signed up in the app.', 'created_at' => $c['created_at'] . ' 12:00',
+                      'id' => row_id('customer', $c['full_name']), 'page' => 'customers', 'params' => ['#' => row_id('customer', $c['full_name'])]];
+        }
+    }
+    usort($out, fn ($x, $y) => strcmp($y['created_at'], $x['created_at']));
+    return $out;
 }

@@ -2,12 +2,12 @@
 /**
  * E-KINAMBA — Admin dashboard (design stage, plain PHP).
  *
- * One entry point: ?page=login | overview | bookings | booking&id= | customers | drivers |
+ * One entry point: ?page=overview | bookings | booking&id= | customers | drivers |
  * car-washes | packages | payments | reviews | staff
  *
  * DESIGN MODE: everything shown comes from admin/includes/sample.php (sample data shaped like the
- * backend tables) and no action is saved. The login form simply opens the dashboard.
- * When the API is connected: real staff login (POST /api/auth/login, staff roles only), bookings from
+ * backend tables) and no action is saved. Sign-in is the website's own page (sign-in.php): the admin account lands here.
+ * When the API is connected: POST /api/auth/login sends the admin role here, bookings from
  * GET /api/bookings, assign via POST /api/bookings/{id}/assign, status via PATCH /api/bookings/{id}/status.
  * The other sections need endpoints the backend partner will add.
  */
@@ -21,14 +21,14 @@ require __DIR__ . '/includes/ui.php';
 
 $page = (string) ($_GET['page'] ?? 'overview');
 $nav = admin_nav();
-if ($page !== 'login' && $page !== 'booking' && !isset($nav[$page])) {
+if ($page === 'login') {            // old link: there is one sign-in, on the website
+    header('Location: ../sign-in.php');
+    exit;
+}
+if ($page !== 'booking' && !isset($nav[$page])) {
     $page = 'overview';
 }
 
-if ($page === 'login') {
-    require __DIR__ . '/pages/login.php';
-    exit;
-}
 
 $title = $page === 'booking' ? 'Booking' : $nav[$page]['label'];
 

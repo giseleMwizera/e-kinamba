@@ -3,7 +3,7 @@
 
 declare(strict_types=1);
 
-/** Sidebar sections. 'live' = the backend already supports it; the rest are design-only for now. */
+/** Sidebar sections. 'live' = the backend already has endpoints for it. */
 function admin_nav(): array
 {
     return [
@@ -14,7 +14,7 @@ function admin_nav(): array
         'customers'  => ['label' => 'Customers',    'icon' => 'users',   'group' => 'People',     'live' => false],
         'staff'      => ['label' => 'Staff & roles','icon' => 'shield-check',   'group' => 'People',     'live' => false],
         'packages'   => ['label' => 'Packages',     'icon' => 'diamond',        'group' => 'Business',   'live' => true],
-        'payments'   => ['label' => 'Payments',     'icon' => 'tag',            'group' => 'Business',   'live' => false],
+        'payments'   => ['label' => 'Payments',     'icon' => 'cash',            'group' => 'Business',   'live' => false],
         'reviews'    => ['label' => 'Reviews',      'icon' => 'star',           'group' => 'Business',   'live' => false],
     ];
 }
@@ -23,6 +23,19 @@ function admin_nav(): array
 function admin_asset(string $path): string
 {
     return '../' . asset($path);
+}
+
+/** Car photo for a booking's car (white or grey SUV): an <img> for the "Current vehicle" panels. */
+function car_photo(string $car): string
+{
+    $white = preg_match('/RAV4|Corolla|Swift|CR-V/i', $car);
+    return '<img src="' . admin_asset('assets/img/cars/car-' . ($white ? 'white' : 'grey') . '.png') . '" alt="" width="120" height="63" loading="lazy">';
+}
+
+/** Anchor id for a row (customer-aline-uwase), so links and notifications can jump to it. */
+function row_id(string $kind, string|int $key): string
+{
+    return $kind . '-' . trim(preg_replace('/[^a-z0-9]+/', '-', strtolower((string) $key)), '-');
 }
 
 function admin_url(string $page, array $params = []): string

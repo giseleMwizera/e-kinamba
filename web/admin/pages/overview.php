@@ -13,7 +13,7 @@ $rev = $sum('revenue'); $revPrev = $sum('prev_revenue');
 $active = count(array_filter($all, fn ($b) => in_array(ADMIN_STATUSES[$b['status']]['stage'], ['new', 'assigned', 'progress'], true)));
 $waiting = count(array_filter($all, fn ($b) => in_array($b['status'], ['requested', 'payment_confirmed'], true)));
 $drivers = sample_drivers();
-$free = count(array_filter($drivers, fn ($d) => $d['availability'] === 'available' && $d['verified']));
+$free = count(array_filter($drivers, fn ($d) => $d['availability'] === 'available' && $d['is_verified']));
 
 $kpis = [
     ['icon' => 'calendar', 'label' => 'Bookings this week', 'value' => (string) $bk, 'delta' => $pct($bk, $bkPrev)],
@@ -133,15 +133,15 @@ $short = fn (int $v) => $v >= 1000 ? rtrim(rtrim(number_format($v / 1000, 1), '0
 <?php
 /* Latest activity: PLACEHOLDER events until the backend logs sign-ins, sign-ups and driver status. */
 $activity = [
-    ['who' => 'Sandrine Umutoni', 'what' => 'signed in to the admin',            'type' => 'Staff',    'tone' => 'b', 'icon' => 'shield-check',   'at' => '2026-12-02 09:31'],
-    ['who' => 'Claudine Mukeshimana', 'what' => 'created an account in the app', 'type' => 'Sign-up',  'tone' => 'a', 'icon' => 'users',          'at' => '2026-12-02 09:18'],
-    ['who' => 'Claude Mugisha',   'what' => 'went online in the driver app',     'type' => 'Driver',   'tone' => 'c', 'icon' => 'steering-wheel', 'at' => '2026-12-02 08:46'],
-    ['who' => 'Jean Habimana',    'what' => 'signed in to the app',              'type' => 'Customer', 'tone' => 'a', 'icon' => 'map-pin-home',   'at' => '2026-12-02 08:02'],
-    ['who' => 'Fabrice Ntwari',   'what' => 'refunded booking #000140',          'type' => 'Staff',    'tone' => 'b', 'icon' => 'tag',            'at' => '2026-12-01 17:20'],
-    ['who' => 'Jean Paul Ndayisaba', 'what' => 'applied to become a driver',     'type' => 'Driver',   'tone' => 'c', 'icon' => 'steering-wheel', 'at' => '2026-12-01 15:04'],
-    ['who' => 'Kevin Nkurunziza', 'what' => 'rated booking #000142 ★ 5',         'type' => 'Review',   'tone' => 'd', 'icon' => 'star',           'at' => '2026-12-01 18:02'],
+    ['who' => 'E-KINAMBA Admin',  'what' => 'signed in to the admin',            'type' => 'Admin',    'tone' => 'b', 'icon' => 'shield-check',   'created_at' => '2026-12-02 09:31'],
+    ['who' => 'Claudine Mukeshimana', 'what' => 'created an account in the app', 'type' => 'Sign-up',  'tone' => 'a', 'icon' => 'users',          'created_at' => '2026-12-02 09:18'],
+    ['who' => 'Claude Mugisha',   'what' => 'went online in the driver app',     'type' => 'Driver',   'tone' => 'c', 'icon' => 'steering-wheel', 'created_at' => '2026-12-02 08:46'],
+    ['who' => 'Jean Habimana',    'what' => 'signed in to the app',              'type' => 'Customer', 'tone' => 'a', 'icon' => 'map-pin-home',   'created_at' => '2026-12-02 08:02'],
+    ['who' => 'E-KINAMBA Admin',  'what' => 'refunded booking #000140',          'type' => 'Admin',    'tone' => 'b', 'icon' => 'cash',           'created_at' => '2026-12-01 17:20'],
+    ['who' => 'Jean Paul Ndayisaba', 'what' => 'applied to become a driver',     'type' => 'Driver',   'tone' => 'c', 'icon' => 'steering-wheel', 'created_at' => '2026-12-01 15:04'],
+    ['who' => 'Kevin Nkurunziza', 'what' => 'rated booking #000142 ★ 5',         'type' => 'Review',   'tone' => 'd', 'icon' => 'star',           'created_at' => '2026-12-01 18:02'],
 ];
-usort($activity, fn ($x, $y) => strcmp($y['at'], $x['at']));
+usort($activity, fn ($x, $y) => strcmp($y['created_at'], $x['created_at']));
 $day = fn (string $dt) => str_starts_with($dt, '2026-12-02') ? 'Today' : (str_starts_with($dt, '2026-12-01') ? 'Yesterday' : date('j M', strtotime($dt)));
 ?>
 <div class="feeds">
@@ -157,7 +157,7 @@ $day = fn (string $dt) => str_starts_with($dt, '2026-12-02') ? 'Today' : (str_st
           <span class="feed__day"><?= h($day($b['created_at'])) ?><small><?= h(substr($b['created_at'], 11, 5)) ?></small></span>
           <span class="feed__main"><b><?= h($b['customer']) ?></b><small><?= h($b['package']) ?></small></span>
           <span class="feed__status"><?= status_chip($b['status']) ?></span>
-          <span class="feed__amount"><?= rwf($b['total']) ?> RWF</span>
+          <span class="feed__amount"><?= rwf($b['total_amount']) ?> RWF</span>
           <a class="tbl__open" href="<?= admin_url('booking', ['id' => $b['id']]) ?>" aria-label="View booking <?= h($b['reference']) ?>" data-tip="View booking"><?= icon('eye') ?></a>
         </li>
       <?php endforeach; ?>
@@ -174,7 +174,7 @@ $day = fn (string $dt) => str_starts_with($dt, '2026-12-02') ? 'Today' : (str_st
     <ul class="feed__list">
       <?php foreach ($activity as $a): ?>
         <li class="feed__row feed__row--act">
-          <span class="feed__day"><?= h($day($a['at'])) ?><small><?= h(substr($a['at'], 11, 5)) ?></small></span>
+          <span class="feed__day"><?= h($day($a['created_at'])) ?><small><?= h(substr($a['created_at'], 11, 5)) ?></small></span>
           <span class="feed__ico feed__ico--<?= $a['tone'] ?>"><?= icon($a['icon']) ?></span>
           <span class="feed__main"><b><?= h($a['who']) ?></b><small><?= h($a['what']) ?></small></span>
           <span class="feed__type feed__type--<?= $a['tone'] ?>"><i></i><?= h($a['type']) ?></span>

@@ -1,7 +1,7 @@
 <?php
 /*
- * Reviews: KPI cards, rating breakdown (meter list: one bar per star level), and review cards with
- * filters. Fields follow the reviews table (booking, customer, rating 1–5, comment). Low ratings
+ * Reviews: KPI cards, rating breakdown (meter list: one bar per star level), and a list of reviews
+ * (customer on the left, review on the right, Make public + Reply by email) with filters. Fields follow the reviews table (booking, customer, rating 1–5, comment). Low ratings
  * are flagged for follow-up. DESIGN ONLY: no review endpoints yet; nothing is saved.
  */
 $reviews = sample_reviews();
@@ -20,6 +20,15 @@ $stars = function (int $n): string {
     }
     return '<span class="stars" aria-label="' . $n . ' out of 5">' . $out . '</span>';
 };
+// Per customer: email (for Reply), money paid across their bookings, and how many reviews they left
+$emails = array_column(sample_customers(), 'email', 'full_name');
+$spentBy = [];
+foreach (sample_bookings() as $b) {
+    if ($b['payment_status'] === 'paid') {
+        $spentBy[$b['customer']] = ($spentBy[$b['customer']] ?? 0) + $b['total_amount'];
+    }
+}
+$reviewsBy = array_count_values(array_column($reviews, 'customer'));
 $tabs = ['all' => ['All', $n], 'good' => ['4–5 stars', $n - count($low)], 'low' => ['3 stars or less', count($low)]];
 ?>
 <section class="kpi-row">
@@ -75,31 +84,70 @@ $tabs = ['all' => ['All', $n], 'good' => ['4–5 stars', $n - count($low)], 'low
       </label>
     </div>
 
-    <div class="rcards" data-filter-table data-sorts='[{"l": "Newest first", "k": "date", "d": "desc"}, {"l": "Lowest rating first", "k": "rating", "d": "asc"}, {"l": "Highest rating first", "k": "rating", "d": "desc"}]'>
-      <?php foreach ($reviews as $r): $isLow = $r['rating'] <= 3; ?>
-        <article class="rcard<?= $isLow && !$r['followed_up'] ? ' rcard--flag' : '' ?>" data-filter-item data-s-date="<?= h($r['at']) ?>" data-s-rating="<?= $r['rating'] ?>" data-stage="<?= $stageOf($r) ?>"
-                 data-text="<?= h(strtolower($r['customer'] . ' ' . ($r['driver'] ?? '') . ' ' . ($r['comment'] ?? ''))) ?>">
-          <header class="rcard__head">
-            <span class="adm-avatar adm-avatar--xs"><?= h(initials($r['customer'])) ?></span>
-            <span class="rcard__who"><b><?= h($r['customer']) ?></b><small><?= h(admin_when($r['at'])) ?></small></span>
-            <?= $stars($r['rating']) ?>
-          </header>
-          <p class="rcard__text"><?= $r['comment'] ? '“' . h($r['comment']) . '”' : '<span class="tbl__none">No comment, rating only.</span>' ?></p>
-          <footer class="rcard__foot">
-            <a class="rcard__booking" href="<?= admin_url('booking', ['id' => $r['booking_id']]) ?>">#<?= h(substr($r['reference'], -6)) ?> · <?= h($r['package']) ?></a>
-            <span class="rcard__meta"><?= icon('steering-wheel') ?><?= h($r['driver'] ?? '—') ?> · <?= h($r['car_wash'] ?? '—') ?></span>
-            <?php if ($isLow): ?>
-              <?php if ($r['followed_up']): ?>
-                <span class="chip chip--done"><i></i>Followed up</span>
-              <?php else: ?>
-                <span class="rcard__actions" data-demo-form>
-                  <a class="btn-sm btn-sm--line" href="tel:<?= h(preg_replace('/[^\d+]/', '', array_column(sample_bookings(), 'customer_phone', 'id')[$r['booking_id']])) ?>" data-no-spa><?= icon('phone') ?>Call</a>
-                  <button type="button" class="btn-sm btn-sm--accent" data-demo-btn>Mark followed up</button>
-                  <span class="demo-note" data-demo-note hidden>Design preview: nothing was saved.</span>
-                </span>
+    <div class="rlist" data-filter-table data-cols="<?= h(json_encode(['Date', 'Customer', 'Rating', 'Comment', 'Booking', 'Package', 'Driver', 'Car wash', 'Follow-up'])) ?>" data-sorts='[{"l": "Newest first", "k": "date", "d": "desc"}, {"l": "Lowest rating first", "k": "rating", "d": "asc"}, {"l": "Highest rating first", "k": "rating", "d": "desc"}]'>
+      <?php foreach (array_values($reviews) as $i => $r):
+          $isLow = $r['rating'] <= 3;
+          $email = $emails[$r['customer']] ?? null;
+          $first = explode(' ', $r['customer'])[0];
+          // Reply: the same email (to, subject, greeting) in Gmail, Outlook or the computer's mail app
+          $subject = 'Your E-KINAMBA review';
+          $body = "Hi $first,\n\nThank you for rating your " . $r['package'] . ' (' . $r['reference'] . ").\n\n";
+          $mail = $email ? [
+              'gmail'   => 'https://mail.google.com/mail/?view=cm&fs=1&to=' . rawurlencode($email) . '&su=' . rawurlencode($subject) . '&body=' . rawurlencode($body),
+              'outlook' => 'https://outlook.office.com/mail/deeplink/compose?to=' . rawurlencode($email) . '&subject=' . rawurlencode($subject) . '&body=' . rawurlencode($body),
+              'app'     => 'mailto:' . $email . '?subject=' . rawurlencode($subject) . '&body=' . rawurlencode($body),
+          ] : null; ?>
+        <article class="rrow" id="<?= row_id('review', $r['booking_id']) ?>" data-filter-item data-s-date="<?= h($r['created_at']) ?>" data-s-rating="<?= $r['rating'] ?>" data-stage="<?= $stageOf($r) ?>"
+                 data-text="<?= h(strtolower($r['customer'] . ' ' . ($r['driver'] ?? '') . ' ' . ($r['comment'] ?? ''))) ?>"
+                 data-row="<?= h(json_encode([date('j M Y, H:i', strtotime($r['created_at'])), $r['customer'], $r['rating'] . ' / 5', $r['comment'] ?? '', $r['reference'], $r['package'], $r['driver'] ?? '', $r['car_wash'] ?? '',
+                     $isLow ? ($r['followed_up'] ? 'Followed up' : 'Needs follow-up') : ''])) ?>">
+          <!-- Who: placeholder photo (until customers can upload one), name, what they have spent and how many reviews they left -->
+          <div class="rrow__who">
+            <img class="rrow__avatar" src="<?= admin_asset('assets/img/avatars/placeholder-' . ($i % 3 + 1) . '.svg') ?>" alt="" width="56" height="56">
+            <div>
+              <p class="rrow__name"><?= h($r['customer']) ?></p>
+              <p class="rrow__fact">Total spent: <b><?= rwf($spentBy[$r['customer']] ?? 0) ?> RWF</b></p>
+              <p class="rrow__fact">Total reviews: <b><?= $reviewsBy[$r['customer']] ?></b></p>
+            </div>
+          </div>
+
+          <!-- The review -->
+          <div class="rrow__body">
+            <p class="rrow__top">
+              <?= $stars($r['rating']) ?>
+              <span class="rrow__date"><?= h(date('j M Y', strtotime($r['created_at']))) ?></span>
+              <?php if ($isLow): ?>
+                <?= $r['followed_up'] ? '<span class="chip chip--done"><i></i>Followed up</span>' : '<span class="chip chip--assigned"><i></i>Needs follow-up</span>' ?>
               <?php endif; ?>
-            <?php endif; ?>
-          </footer>
+            </p>
+            <p class="rrow__text"><?= $r['comment'] ? h($r['comment']) : '<span class="tbl__none">No comment, rating only.</span>' ?></p>
+            <p class="rrow__meta">
+              <a href="<?= admin_url('booking', ['id' => $r['booking_id']]) ?>" data-tip="Open this booking" data-tip-pos="below">#<?= h(substr($r['reference'], -6)) ?></a>
+              · <?= h($r['package']) ?> · <?= icon('steering-wheel') ?><?= h($r['driver'] ?? '—') ?> · <?= h($r['car_wash'] ?? '—') ?>
+            </p>
+
+            <!-- Make public: shows the review on the home page.
+                 Reply: opens a new email to the customer (Gmail, Outlook or the mail app). -->
+            <div class="rrow__actions">
+              <button type="button" class="rrow__btn" data-public-toggle aria-pressed="false" data-tip="Show this review on the home page" data-tip-pos="below">
+                <?= icon('eye') ?><span>Make public</span>
+              </button>
+              <?php if ($mail): ?>
+                <div class="mailpick" data-mailpick>
+                  <button type="button" class="rrow__btn" aria-haspopup="true" aria-expanded="false" data-mailpick-btn><?= icon('mail') ?>Reply by email<?= icon('chevron-down', 'mailpick__chev') ?></button>
+                  <div class="mailpick__menu" role="menu" hidden>
+                    <p class="mailpick__to">To <b><?= h($email) ?></b></p>
+                    <a role="menuitem" href="<?= h($mail['gmail']) ?>" target="_blank" rel="noopener" data-no-spa><?= icon('mail') ?>Write in Gmail</a>
+                    <a role="menuitem" href="<?= h($mail['outlook']) ?>" target="_blank" rel="noopener" data-no-spa><?= icon('mail') ?>Write in Outlook</a>
+                    <a role="menuitem" href="<?= h($mail['app']) ?>" data-no-spa><?= icon('mail') ?>Open my email app</a>
+                    <button type="button" role="menuitem" data-copy="<?= h($email) ?>"><?= icon('check') ?>Copy email address</button>
+                  </div>
+                </div>
+              <?php else: ?>
+                <span class="rrow__btn is-disabled" data-tip="This customer has no email on file" data-tip-pos="below"><?= icon('mail') ?>Reply by email</span>
+              <?php endif; ?>
+            </div>
+          </div>
         </article>
       <?php endforeach; ?>
       <p class="tbl__empty" data-filter-empty hidden>No reviews match.</p>

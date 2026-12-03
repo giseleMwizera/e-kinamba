@@ -9,14 +9,14 @@ foreach (sample_bookings() as $b) {
               'k' => $b['reference'] . ' ' . $b['customer'] . ' ' . $b['car'], 'u' => '?page=booking&id=' . $b['id'], 'i' => 'calendar'];
 }
 foreach (sample_customers() as $c) {
-    $idx[] = ['g' => 'Customers', 't' => $c['name'], 's' => $c['phone'] . ($c['cars'] ? ' · ' . $c['cars'][0] : ''),
-              'k' => $c['name'] . ' ' . $c['phone'] . ' ' . implode(' ', $c['cars']), 'u' => '?page=customers', 'i' => 'users'];
+    $idx[] = ['g' => 'Customers', 't' => $c['full_name'], 's' => $c['phone'] . ($c['cars'] ? ' · ' . $c['cars'][0] : ''),
+              'k' => $c['full_name'] . ' ' . $c['phone'] . ' ' . implode(' ', $c['cars']), 'u' => '?page=customers', 'i' => 'users'];
 }
 foreach (sample_drivers() as $d) {
-    $idx[] = ['g' => 'Drivers', 't' => $d['name'], 's' => $d['phone'] . ' · ' . $d['area'], 'k' => $d['name'] . ' ' . $d['phone'] . ' ' . $d['area'], 'u' => '?page=drivers', 'i' => 'steering-wheel'];
+    $idx[] = ['g' => 'Drivers', 't' => $d['full_name'], 's' => $d['phone'] . ' · ' . $d['area'], 'k' => $d['full_name'] . ' ' . $d['phone'] . ' ' . $d['area'], 'u' => '?page=drivers', 'i' => 'steering-wheel'];
 }
 foreach (sample_car_washes() as $w) {
-    $idx[] = ['g' => 'Car washes', 't' => $w['name'], 's' => $w['area'] . ' · ' . $w['contact'], 'k' => $w['name'] . ' ' . $w['area'] . ' ' . $w['contact'], 'u' => '?page=car-washes', 'i' => 'car-wash'];
+    $idx[] = ['g' => 'Car washes', 't' => $w['name'], 's' => $w['area'] . ' · ' . $w['contact_name'], 'k' => $w['name'] . ' ' . $w['area'] . ' ' . $w['contact_name'], 'u' => '?page=car-washes', 'i' => 'car-wash'];
 }
 foreach (admin_nav() as $key => $item) {
     $idx[] = ['g' => 'Pages', 't' => $item['label'], 's' => 'Go to ' . $item['label'], 'k' => $item['label'], 'u' => '?page=' . $key, 'i' => $item['icon']];

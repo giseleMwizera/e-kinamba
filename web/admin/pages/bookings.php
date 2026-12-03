@@ -15,7 +15,7 @@ foreach ($all as $b) {
   <div class="tcard__bar">
     <label class="adm-search adm-search--box">
       <?= icon('search', 'adm-search__icon') ?>
-      <input type="search" placeholder="Search for booking reference, customer or plate" aria-label="Search bookings" data-filter-search>
+      <input type="search" placeholder="Reference, customer or plate" aria-label="Search bookings" data-filter-search>
     </label>
     <div class="tabs" role="tablist" aria-label="Filter bookings" data-filter-tabs>
       <?php foreach ($tabs as $key => $label): ?>
@@ -34,7 +34,7 @@ foreach ($all as $b) {
       </thead>
       <tbody>
         <?php foreach ($all as $b): ?>
-          <tr data-s-date="<?= h($b['created_at']) ?>" data-s-total="<?= (int) $b['total'] ?>" data-s-name="<?= h($b['customer']) ?>" data-stage="<?= h(ADMIN_STATUSES[$b['status']]['stage']) ?>"
+          <tr data-s-date="<?= h($b['created_at']) ?>" data-s-total="<?= (int) $b['total_amount'] ?>" data-s-name="<?= h($b['customer']) ?>" data-stage="<?= h(ADMIN_STATUSES[$b['status']]['stage']) ?>"
               data-text="<?= h(strtolower($b['reference'] . ' ' . $b['customer'] . ' ' . $b['car'])) ?>">
             <td><a class="tbl__ref" href="<?= admin_url('booking', ['id' => $b['id']]) ?>">#<?= h(substr($b['reference'], -6)) ?></a><small><?= h(admin_when($b['created_at'])) ?></small></td>
             <td><span class="tbl__person"><span class="adm-avatar adm-avatar--xs"><?= h(initials($b['customer'])) ?></span><span><?= h($b['customer']) ?><small><?= h($b['car']) ?></small></span></span></td>
@@ -42,7 +42,7 @@ foreach ($all as $b) {
             <td><?= $b['driver'] ? h($b['driver']) . '<small>' . h($b['car_wash']) . '</small>' : '<span class="tbl__none">Not assigned</span>' ?></td>
             <td><?= status_chip($b['status']) ?></td>
             <td><?= payment_chip($b['payment_status']) ?></td>
-            <td class="num"><?= rwf($b['total']) ?> RWF</td>
+            <td class="num"><?= rwf($b['total_amount']) ?> RWF</td>
             <td><a class="tbl__open" href="<?= admin_url('booking', ['id' => $b['id']]) ?>" aria-label="View booking <?= h($b['reference']) ?>" data-tip="View booking"><?= icon('eye') ?></a></td>
           </tr>
         <?php endforeach; ?>

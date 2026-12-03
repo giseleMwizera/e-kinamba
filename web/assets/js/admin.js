@@ -42,8 +42,7 @@
   function isAdminLink(a) {
     if (!a || a.hasAttribute('data-no-spa') || a.target === '_blank' || a.hasAttribute('download')) return false;
     var url = new URL(a.href, location.href);
-    return url.origin === location.origin && url.pathname === location.pathname &&
-           url.searchParams.get('page') !== 'login';
+    return url.origin === location.origin && url.pathname === location.pathname;
   }
 
   function setActive(url) {
@@ -80,8 +79,9 @@
         if (push) history.pushState({}, '', url.toString());
         main.classList.remove('is-loading');
         window.scrollTo(0, 0);
-        if (url.hash) { var t = document.getElementById(url.hash.slice(1)); if (t) t.scrollIntoView(); }
         initPage(main);
+        ntRefresh();
+        focusHash();
         var h = main.querySelector('h1, h2');
         if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
       })
@@ -140,15 +140,205 @@
       });
     });
 
+    /* Actions: close the dialog (if any) and confirm with a toast. The API calls plug in here. */
     scope.querySelectorAll('[data-demo-form]').forEach(function (box) {
-      var note = box.querySelector('[data-demo-note]');
-      var show = function (e) { if (e) e.preventDefault(); if (note) note.hidden = false; };
+      var done = function (src, e) {
+        if (e) e.preventDefault();
+        var dlg = src.closest('dialog');
+        if (dlg) dlg.close();
+        toast(src.getAttribute('data-done') || box.getAttribute('data-done') || 'Saved.');
+      };
       if (box.tagName === 'FORM') box.addEventListener('submit', function (e) {
         if (e.submitter && e.submitter.value === 'close') return;
-        show(e);
+        done(box, e);
       });
-      box.querySelectorAll('[data-demo-btn]').forEach(function (b) { b.addEventListener('click', show); });
+      box.querySelectorAll('[data-demo-btn]').forEach(function (b) {
+        b.addEventListener('click', function (e) { done(b, e); });
+      });
     });
+
+    /* Buttons with data-fill open a dialog and fill it: text of [data-f=key], form fields named key,
+       the confirm button's message (done) and its colour (danger). */
+    scope.querySelectorAll('[data-fill-dialog]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var dlg = document.getElementById(btn.getAttribute('data-fill-dialog'));
+        if (!dlg) return;
+        var d = JSON.parse(btn.getAttribute('data-fill') || '{}');
+        var form = dlg.querySelector('form');
+        if (form) form.reset();
+        Object.keys(d).forEach(function (k) {
+          dlg.querySelectorAll('[data-f="' + k + '"]').forEach(function (el) { el.textContent = d[k]; });
+          dlg.querySelectorAll('[data-f-show="' + k + '"]').forEach(function (el) { el.hidden = !d[k]; });
+          var field = form && form.elements[k];
+          if (field && field.type === 'checkbox') field.checked = !!d[k];
+          else if (field && 'value' in field) field.value = d[k];
+        });
+        dlg.querySelectorAll('[data-step]').forEach(function (st) { st.hidden = st.getAttribute('data-step') !== 'form'; });
+        dlg.querySelectorAll('[data-f-done]').forEach(function (b) {
+          if (d.done) b.setAttribute('data-done', d.done);
+          if ('danger' in d) { b.classList.toggle('btn-sm--danger', !!d.danger); b.classList.toggle('btn-sm--accent', !d.danger); }
+        });
+        dlg.showModal();
+      });
+    });
+
+    /* Two-step dialogs (refund): the first button asks "are you sure?", the second one does it. */
+    scope.querySelectorAll('[data-step-next], [data-step-back]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var dlg = btn.closest('dialog');
+        var toConfirm = btn.hasAttribute('data-step-next');
+        var form = dlg.querySelector('form');
+        dlg.querySelectorAll('[data-live]').forEach(function (el) {
+          var f = form.elements[el.getAttribute('data-live')];
+          el.textContent = Number(f && f.value || 0).toLocaleString('en-US');
+        });
+        dlg.querySelectorAll('[data-step]').forEach(function (st) {
+          st.hidden = (st.getAttribute('data-step') === 'confirm') !== toConfirm;
+        });
+        var first = dlg.querySelector('[data-step]:not([hidden]) button[data-step-back], [data-step]:not([hidden]) input');
+        if (first) first.focus();
+      });
+    });
+
+    /* Driver documents: fill the dialog from the row's data. */
+    scope.querySelectorAll('[data-docs]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var d = JSON.parse(btn.getAttribute('data-docs'));
+        var dlg = document.getElementById('driver-docs');
+        if (!dlg) return;
+        dlg.querySelectorAll('[data-doc]').forEach(function (el) {
+          var k = el.getAttribute('data-doc');
+          if (k in d) el.textContent = d[k];
+        });
+        var warn = dlg.querySelector('[data-doc-warn]');
+        warn.textContent = d.days <= 60 ? 'Expires soon' : 'Valid';
+        warn.className = 'chip chip--' + (d.days <= 60 ? 'assigned' : 'done');
+        warn.insertAdjacentHTML('afterbegin', '<i></i>');
+        var verify = dlg.querySelector('[data-doc-verify]');
+        verify.hidden = !!d.verified;
+        verify.setAttribute('data-done', d.name + ' is verified and can take jobs.');
+        dlg.showModal();
+      });
+    });
+  }
+
+  /* ---------- Notifications: the bell opens a list; the header is swapped, so use delegation.
+     A notification is read once it is opened or after Mark all as read: it then leaves the list for good
+     (read ids kept in localStorage until the API stores them). The bell shows how many are left. ---------- */
+  var NT_KEY = 'ek-admin-read';
+  function ntRead() { try { return JSON.parse(localStorage.getItem(NT_KEY) || '[]'); } catch (e) { return []; } }
+  function ntMark(ids) {
+    var all = ntRead();
+    ids.forEach(function (id) { if (all.indexOf(id) < 0) all.push(id); });
+    try { localStorage.setItem(NT_KEY, JSON.stringify(all)); } catch (e) {}
+  }
+  function ntRefresh() {
+    var box = document.querySelector('[data-nt]');
+    if (!box) return;
+    var read = ntRead();
+    box.querySelectorAll('[data-nt-id]').forEach(function (li) {
+      if (read.indexOf(li.getAttribute('data-nt-id')) >= 0) li.remove();
+    });
+    var n = box.querySelectorAll('[data-nt-id]').length;
+    var badge = box.querySelector('[data-nt-badge]');
+    badge.textContent = n > 9 ? '9+' : String(n);
+    badge.hidden = !n;
+    var count = box.querySelector('[data-nt-count]');
+    count.textContent = n + ' new';
+    count.hidden = !n;
+    box.querySelector('[data-nt-read]').hidden = !n;
+    box.querySelector('[data-nt-list]').hidden = !n;
+    box.querySelector('[data-nt-empty]').hidden = !!n;
+    box.querySelector('[data-nt-btn]').setAttribute('aria-label', 'Notifications (' + n + ' new)');
+  }
+  function ntClose() {
+    var open = document.querySelector('[data-nt-panel]:not([hidden])');
+    if (!open) return null;
+    open.hidden = true;
+    var b = open.parentNode.querySelector('[data-nt-btn]');
+    b.setAttribute('aria-expanded', 'false');
+    return b;
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t.closest) return;
+    var btn = t.closest('[data-nt-btn]');
+    if (btn) {
+      var panel = btn.parentNode.querySelector('[data-nt-panel]');
+      panel.hidden = !panel.hidden;
+      btn.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
+      return;
+    }
+    if (t.closest('[data-nt-read]')) {
+      var ids = [];
+      document.querySelectorAll('[data-nt] [data-nt-id]').forEach(function (li) { ids.push(li.getAttribute('data-nt-id')); });
+      ntMark(ids);
+      ntRefresh();
+      return;
+    }
+    var item = t.closest('[data-nt-id]');
+    if (item) { ntMark([item.getAttribute('data-nt-id')]); ntClose(); return; }   // the link itself navigates
+    if (!t.closest('[data-nt-panel]')) ntClose();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var b = ntClose();
+    if (b) b.focus();
+  });
+
+  /* Reply by email: a small menu (Gmail, Outlook, mail app, copy address). */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t.closest) return;
+    var btn = t.closest('[data-mailpick-btn]');
+    document.querySelectorAll('[data-mailpick] [role="menu"]:not([hidden])').forEach(function (m) {
+      if (!btn || m.parentNode !== btn.parentNode) { m.hidden = true; m.parentNode.querySelector('[data-mailpick-btn]').setAttribute('aria-expanded', 'false'); }
+    });
+    if (btn) {
+      var menu = btn.parentNode.querySelector('[role="menu"]');
+      menu.hidden = !menu.hidden;
+      btn.setAttribute('aria-expanded', menu.hidden ? 'false' : 'true');
+      return;
+    }
+    var copy = t.closest('[data-copy]');
+    if (copy) {
+      var text = copy.getAttribute('data-copy');
+      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(
+        function () { toast('Email address copied: ' + text); },
+        function () { toast(text); });
+    }
+  });
+
+  /* Jump to the row a link points at (#driver-14) and flash it. */
+  function focusHash() {
+    if (!location.hash) return;
+    var el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!el) return;
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.classList.remove('is-focus');
+    void el.offsetWidth;
+    el.classList.add('is-focus');
+    setTimeout(function () { el.classList.remove('is-focus'); }, 2600);
+  }
+
+  /* ---------- Toast: a short confirmation at the bottom right. ---------- */
+  var toastBox;
+  var toastTimer;
+  function toast(text) {
+    if (!toastBox) {
+      toastBox = document.createElement('div');
+      toastBox.className = 'adm-toast';
+      toastBox.setAttribute('role', 'status');
+      toastBox.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toastBox);
+    }
+    toastBox.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span></span>';
+    toastBox.querySelector('span').textContent = text;
+    toastBox.classList.remove('is-on');
+    void toastBox.offsetWidth;
+    toastBox.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastBox.classList.remove('is-on'); }, 3200);
   }
 
   /* ---------- 4. Global search (UI only): type in the header field, results drop down under it.
@@ -216,7 +406,68 @@
   var ICON_FILTER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>';
   var ICON_SORT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M4.5 7.5 8 4l3.5 3.5M16 20V4M12.5 16.5 16 20l3.5-3.5"/></svg>';
 
-  function menu(label, icon, options, onPick) {
+  var ICON_EXPORT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>';
+
+  /* Export: the table's visible rows → a CSV download, or a clean printable page (Save as PDF).
+     Columns without a heading (the eye / action column) and checkboxes are left out. */
+  function exportTable(table, kind) {
+    var title = (document.querySelector('.pg-head__title') || {}).textContent || 'Export';
+    if (!table.tBodies) {   // a card list: columns from data-cols, one row per visible card from data-row
+      var parse = function (v) { try { return JSON.parse(v); } catch (e) { return []; } };
+      var cards = Array.prototype.filter.call(table.querySelectorAll('[data-filter-item]'), function (el) { return !el.hidden; });
+      return writeExport(title, parse(table.getAttribute('data-cols')), cards.map(function (el) { return parse(el.getAttribute('data-row')).map(String); }), kind);
+    }
+    var heads = Array.prototype.map.call(table.tHead.rows[0].cells, function (th) { return th.textContent.trim(); });
+    var keep = heads.map(function (h, i) { return h !== '' && h !== 'Open' && h !== 'Actions' && !table.tHead.rows[0].cells[i].querySelector('input'); });
+    var cellText = function (td) {
+      var c = td.cloneNode(true);
+      c.querySelectorAll('.sr-only, svg, .adm-avatar').forEach(function (x) { x.remove(); });
+      c.querySelectorAll('small').forEach(function (x) { x.insertAdjacentText('beforebegin', ' · '); });
+      return c.textContent.replace(/\s+/g, ' ').replace(/^ · | · $/g, '').trim();
+    };
+    var rows = Array.prototype.filter.call(table.tBodies[0].rows, function (tr) { return !tr.hidden; }).map(function (tr) {
+      return Array.prototype.map.call(tr.cells, cellText).filter(function (v, i) { return keep[i]; });
+    });
+    var cols = heads.filter(function (h, i) { return keep[i]; });
+    writeExport(title, cols, rows, kind);
+  }
+
+  function writeExport(title, cols, rows, kind) {
+    var file = 'e-kinamba-' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + TODAY;
+
+    if (kind === 'csv') {
+      var q = function (v) { return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+      var csv = [cols].concat(rows).map(function (r) { return r.map(q).join(','); }).join('\r\n');
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+      a.download = file + '.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      return;
+    }
+
+    var esc = function (v) { return String(v).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); };
+    var html = '<!doctype html><html><head><meta charset="utf-8"><title>' + esc(file) + '</title><style>' +
+      '@page{size:A4 landscape;margin:14mm}body{font:12px/1.45 Inter,Segoe UI,Arial,sans-serif;color:#00262e}' +
+      'h1{margin:0;font-size:20px}p{margin:4px 0 14px;color:#4b6a72}table{width:100%;border-collapse:collapse}' +
+      'th{padding:7px 8px;border-bottom:2px solid #00bfe0;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#4b6a72}' +
+      'td{padding:7px 8px;border-bottom:1px solid #d6ecf2;vertical-align:top}</style></head><body>' +
+      '<h1>E-KINAMBA · ' + esc(title) + '</h1><p>' + rows.length + ' row' + (rows.length === 1 ? '' : 's') + ' · exported ' + esc(fmt(TODAY, true)) + '</p>' +
+      '<table><thead><tr>' + cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr>' + r.map(function (v) { return '<td>' + esc(v) + '</td>'; }).join('') + '</tr>'; }).join('') +
+      '</tbody></table></body></html>';
+    var frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+    document.body.appendChild(frame);
+    frame.contentDocument.open(); frame.contentDocument.write(html); frame.contentDocument.close();
+    setTimeout(function () {
+      frame.contentWindow.focus();
+      frame.contentWindow.print();   // the browser's print window: choose "Save as PDF"
+      setTimeout(function () { frame.remove(); }, 1000);
+    }, 200);
+  }
+
+  function menu(label, icon, options, onPick, isAction) {   // isAction: a list of commands (no ticked choice)
     // options: [{ label, count?, value }]; first one selected
     var wrap = document.createElement('div');
     wrap.className = 'dd dd--right ft';
@@ -237,15 +488,17 @@
       li.className = 'dd__opt';
       li.tabIndex = -1;
       li.setAttribute('role', 'option');
-      li.setAttribute('aria-selected', String(i === 0));
+      li.setAttribute('aria-selected', String(!isAction && i === 0));
       li.innerHTML = '<span></span>' + (o.count != null ? '<em class="ft__count"></em>' : '') + CHECK;
       li.querySelector('span').textContent = o.label;
       if (o.count != null) li.querySelector('.ft__count').textContent = o.count;
       li.addEventListener('click', function (e) {
         e.preventDefault(); e.stopPropagation();
-        panel.querySelectorAll('.dd__opt').forEach(function (x) { x.setAttribute('aria-selected', String(x === li)); });
-        btn.querySelector('.ft__dot').hidden = i === 0;   // a dot shows a non-default choice is active
-        btn.classList.toggle('is-on', i !== 0);
+        if (!isAction) {
+          panel.querySelectorAll('.dd__opt').forEach(function (x) { x.setAttribute('aria-selected', String(x === li)); });
+          btn.querySelector('.ft__dot').hidden = i === 0;   // a dot shows a non-default choice is active
+          btn.classList.toggle('is-on', i !== 0);
+        }
         closeDd();
         btn.focus();
         onPick(o.value);
@@ -267,7 +520,7 @@
       wrap.classList.add('is-open');
       btn.setAttribute('aria-expanded', 'true');
       openDd = wrap;
-      var cur = panel.querySelector('[aria-selected="true"]');
+      var cur = panel.querySelector('[aria-selected="true"]') || panel.querySelector('.dd__opt');
       if (cur) cur.focus();
     });
     wrap.appendChild(btn);
@@ -300,6 +553,14 @@
         var empty = holder.querySelector(':scope > .tbl__empty');
         items.forEach(function (el) { holder.insertBefore(el, empty || null); });
       }));
+    }
+
+    // Tables, and card lists that carry data-cols / data-row: Export the rows on screen as CSV or PDF
+    if (list.tBodies || list.hasAttribute('data-cols')) {
+      tools.appendChild(menu('Export', ICON_EXPORT, [
+        { label: 'Export as CSV', value: 'csv' },
+        { label: 'Export as PDF', value: 'pdf' }
+      ], function (kind) { exportTable(list, kind); }, true));
     }
 
     tabs.hidden = true;
@@ -423,7 +684,6 @@
         if (pos) el.setAttribute('data-tip-pos', pos);
       });
     };
-    set('.pg-icon[aria-label^="Notifications"]', 'Notifications: 2 new');
     set('.tbl__icon', null, 'left');
     set('.adm-dialog__x', 'Close without saving', 'below');
     set('.feed__go', function (el) { return 'Open ' + (el.getAttribute('aria-label') || '').toLowerCase(); }, 'left');
@@ -535,5 +795,18 @@
   document.addEventListener('click', closeDd);
 
   addTips(document.querySelector('[data-side]') || document);
+
+  /* ---------- Reviews: Make public (design only until the backend can publish reviews) ---------- */
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('[data-public-toggle]');
+    if (!btn) return;
+    var on = btn.getAttribute('aria-pressed') !== 'true';
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.querySelector('span').textContent = on ? 'Public on home' : 'Make public';
+    btn.setAttribute('data-tip', on ? 'Click to hide it from the home page' : 'Show this review on the home page');
+    toast(on ? 'This review now shows on the home page.' : 'This review is hidden from the home page.');
+  });
   initPage(main);
+  ntRefresh();
+  focusHash();
 })();
