@@ -1299,8 +1299,8 @@ span.badge { cursor: default; }
 /* Fields: the label turns cyan and the field gets a soft cyan ring while you type */
 .auth-field label, .reset__field-label { transition: color 180ms var(--ease); }
 .auth-field:focus-within > label { color: #007d93; }
-.auth-field .input, .reset__input { transition: border-color 180ms var(--ease), box-shadow 220ms var(--ease); }
-.auth-field .input:focus, .reset__input:focus { box-shadow: 0 0 0 4px rgba(0, 191, 224, 0.16); }
+.auth-field .input, .reset__input { transition: border-color 180ms var(--ease); }
+.auth-field .input:focus, .reset__input:focus { box-shadow: none; }
 
 /* Buttons: a light sweep across on hover, and a small press */
 .auth .auth__submit { position: relative; overflow: hidden; transition: background-color 150ms var(--ease), transform 150ms var(--ease); }

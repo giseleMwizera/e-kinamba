@@ -29,20 +29,20 @@ const ABOUT_FEATURES = [
  */
 const PACKAGES = [
     [
-        'name' => 'Basic Wash', 'short' => 'Basic', 'description' => 'Outside wash and drying', 'price' => 8000, 'icon' => 'car',
+        'name' => 'Basic Wash', 'short' => 'Basic', 'description' => 'Exterior wash and drying', 'price' => 8000, 'icon' => 'car',
         'features' => ['Exterior wash', 'Hand dry', 'Tyre rinse'],
     ],
     [
-        'name' => 'Standard Wash', 'short' => 'Standard', 'description' => 'Outside and inside cleaning', 'price' => 12000, 'icon' => 'sparkle-car',
+        'name' => 'Standard Wash', 'short' => 'Standard', 'description' => 'Exterior and interior cleaning', 'price' => 12000, 'icon' => 'sparkle-car',
         'features' => ['Everything in Basic', 'Interior vacuum', 'Dashboard wipe'],
         'popular' => true,
     ],
     [
-        'name' => 'Premium Wash', 'short' => 'Premium', 'description' => 'Deep clean inside and out', 'price' => 20000, 'icon' => 'diamond',
+        'name' => 'Premium Wash', 'short' => 'Premium', 'description' => 'Deep interior and exterior cleaning', 'price' => 20000, 'icon' => 'diamond',
         'features' => ['Everything in Standard', 'Seat deep clean', 'Wax finish'],
     ],
     [
-        'name' => 'Executive Detail', 'short' => 'Executive', 'description' => 'Full detailing, polish and interior treatment', 'price' => 45000, 'icon' => 'crown',
+        'name' => 'Executive Detail', 'short' => 'Executive', 'description' => 'Full detailing, polishing and interior treatment', 'price' => 45000, 'icon' => 'crown',
         'features' => ['Everything in Premium', 'Machine polish', 'Leather treatment'],
     ],
 ];
