@@ -244,20 +244,35 @@ class _WashBanner extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          const Positioned(
-            right: -38,
-            top: 14,
-            bottom: 4,
-            child: _Rise(
-              fromX: 24,
-              delay: 200,
-              child: Image(image: AssetImage('assets/img/car-wash.jpg'), fit: BoxFit.contain),
+          // Equal margins: the words start 20 px from the left edge and the car itself (not the photo's
+          // empty backdrop around it) ends 20 px from the right edge, centred top to bottom.
+          // In the photo the car spans 13.5%-88.1% across and 20.3%-84.5% down.
+          Positioned.fill(
+            child: LayoutBuilder(
+              builder: (_, c) {
+                const edge = 20.0;
+                final w = ((c.maxWidth - edge - 150 - 12 - edge) / 0.746).clamp(120.0, 196.0);
+                final h = w / 1.5;
+                return Stack(
+                  children: [
+                    Positioned(
+                      right: edge - 0.119 * w,
+                      top: c.maxHeight / 2 - 0.524 * h,
+                      child: _Rise(
+                        fromX: 24,
+                        delay: 200,
+                        child: Image(image: const AssetImage('assets/img/car-wash.jpg'), width: w, height: h, fit: BoxFit.contain),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
           Positioned(
-            left: 18,
-            top: 18,
-            bottom: 18,
+            left: 20,
+            top: 20,
+            bottom: 20,
             width: 150,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
