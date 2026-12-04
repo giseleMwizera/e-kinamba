@@ -140,7 +140,6 @@ class EkCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: Ek.line),
         boxShadow: Ek.cardShadow,
       ),
       child: child,
@@ -592,4 +591,90 @@ void showToast(BuildContext context, String text, {String icon = 'check'}) {
   );
   overlay.insert(e);
   Future.delayed(const Duration(milliseconds: 2400), e.remove);
+}
+
+/// Page background: the soft amber wash at the top fading into the page colour (as on the Jobs home).
+class WashPage extends StatelessWidget {
+  const WashPage({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFFCE7B8), Ek.bg],
+          stops: [0, 0.32],
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Light title row for pages on the wash: optional white back button, small caption, bold title,
+/// and something on the right (a pill or a tag).
+class PageTitle extends StatelessWidget {
+  const PageTitle({super.key, required this.caption, required this.title, this.onBack, this.trailing});
+  final String caption, title;
+  final VoidCallback? onBack;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(children: [
+      if (onBack != null) ...[
+        Pressable(
+          onTap: onBack,
+          child: Container(
+            width: 44,
+            height: 44,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white,
+              boxShadow: [BoxShadow(color: Ek.ink.withValues(alpha: 0.06), blurRadius: 12, offset: const Offset(0, 4))],
+            ),
+            child: Transform.flip(flipX: true, child: const EkIcon('chevron-right', size: 20)),
+          ),
+        ),
+        const SizedBox(width: 12),
+      ],
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(caption, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Ek.muted)),
+          const SizedBox(height: 1),
+          Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, height: 1.15)),
+        ]),
+      ),
+      ?trailing,
+    ]);
+  }
+}
+
+/// White pill for the right of a title row (a count, a date).
+class TitlePill extends StatelessWidget {
+  const TitlePill(this.text, {super.key, this.icon});
+  final String text;
+  final String? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 44,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: [BoxShadow(color: Ek.ink.withValues(alpha: 0.06), blurRadius: 12, offset: const Offset(0, 4))],
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (icon != null) ...[EkIcon(icon!, size: 16, color: Ek.accentDark), const SizedBox(width: 6)],
+        Text(text, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+      ]),
+    );
+  }
 }
