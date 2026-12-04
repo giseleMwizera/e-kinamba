@@ -48,23 +48,23 @@ const ADMIN_TRANSITIONS = [
 function sample_drivers(): array
 {
     return [
-        ['id' => 3,  'full_name' => 'Eric Niyonsaba',     'phone' => '+250 780 000 003', 'email' => 'driver@example.rw',
+        ['id' => 3,  'full_name' => 'Eric Niyonsaba',     'phone' => '+250 788 30X X01', 'email' => 'driver@example.rw',
          'availability' => 'busy',      'rating' => 4.8, 'total_jobs' => 126, 'is_verified' => true,
          'license_number' => 'RW-DL-004521', 'license_expiry' => '2028-05-01', 'national_id' => '1 1990 8 0012345 1 22',
          'area' => 'Kimihurura', 'created_at' => '2026-03-14', 'status' => 'active'],
-        ['id' => 7,  'full_name' => 'Claude Mugisha',     'phone' => '+250 788 210 455', 'email' => null,
+        ['id' => 7,  'full_name' => 'Claude Mugisha',     'phone' => '+250 788 30X X02', 'email' => null,
          'availability' => 'busy', 'rating' => 4.6, 'total_jobs' => 88,  'is_verified' => true,
          'license_number' => 'RW-DL-007730', 'license_expiry' => '2027-02-18', 'national_id' => '1 1993 8 0045671 0 14',
          'area' => 'Nyarutarama', 'created_at' => '2026-05-02', 'status' => 'active'],
-        ['id' => 9,  'full_name' => 'Olivier Hakizimana', 'phone' => '+250 785 662 019', 'email' => null,
+        ['id' => 9,  'full_name' => 'Olivier Hakizimana', 'phone' => '+250 788 30X X03', 'email' => null,
          'availability' => 'busy', 'rating' => 4.9, 'total_jobs' => 152, 'is_verified' => true,
          'license_number' => 'RW-DL-002198', 'license_expiry' => '2027-01-09', 'national_id' => '1 1988 8 0098812 1 05',
          'area' => 'Remera', 'created_at' => '2026-02-21', 'status' => 'active'],
-        ['id' => 11, 'full_name' => 'Grace Uwamahoro',    'phone' => '+250 789 004 773', 'email' => 'grace.u@example.rw',
+        ['id' => 11, 'full_name' => 'Grace Uwamahoro',    'phone' => '+250 788 30X X04', 'email' => 'grace.u@example.rw',
          'availability' => 'available',   'rating' => 4.7, 'total_jobs' => 64,  'is_verified' => true,
          'license_number' => 'RW-DL-009104', 'license_expiry' => '2026-12-20', 'national_id' => '1 1995 7 0033318 0 41',
          'area' => 'Kicukiro', 'created_at' => '2026-07-11', 'status' => 'active'],
-        ['id' => 14, 'full_name' => 'Jean Paul Ndayisaba','phone' => '+250 783 771 260', 'email' => null,
+        ['id' => 14, 'full_name' => 'Jean Paul Ndayisaba','phone' => '+250 788 30X X05', 'email' => null,
          'availability' => 'offline',   'rating' => 0.0, 'total_jobs' => 0,   'is_verified' => false,
          'license_number' => 'RW-DL-011582', 'license_expiry' => '2029-08-30', 'national_id' => '1 1997 8 0061127 1 63',
          'area' => 'Gisozi', 'created_at' => '2026-11-28', 'status' => 'pending'],
@@ -87,13 +87,13 @@ function sample_car_washes(): array
 {
     return [
         ['id' => 1, 'name' => 'Kigali Shine Auto Spa', 'area' => 'Kimihurura', 'address' => 'Kimihurura, Kigali',
-         'contact_name' => 'Patrick M.', 'phone' => '+250 788 111 222', 'lat' => -1.951, 'lng' => 30.096,
+         'contact_name' => 'Patrick M.', 'phone' => '+250 788 30X X06', 'lat' => -1.951, 'lng' => 30.096,
          'base_cost' => 6000, 'rating' => 4.6, 'status' => 'active', 'created_at' => '2026-02-10'],
         ['id' => 2, 'name' => 'Remera Car Care', 'area' => 'Remera', 'address' => 'Remera, Kigali',
-         'contact_name' => 'Alice U.', 'phone' => '+250 788 333 444', 'lat' => -1.957, 'lng' => 30.113,
+         'contact_name' => 'Alice U.', 'phone' => '+250 788 30X X07', 'lat' => -1.957, 'lng' => 30.113,
          'base_cost' => 5500, 'rating' => 4.4, 'status' => 'active', 'created_at' => '2026-03-02'],
         ['id' => 3, 'name' => 'Nyamirambo Auto Wash', 'area' => 'Nyamirambo', 'address' => 'Nyamirambo, Kigali',
-         'contact_name' => 'Hassan K.', 'phone' => '+250 788 555 019', 'lat' => -1.979, 'lng' => 30.044,
+         'contact_name' => 'Hassan K.', 'phone' => '+250 788 30X X08', 'lat' => -1.979, 'lng' => 30.044,
          'base_cost' => 5000, 'rating' => 4.1, 'status' => 'inactive', 'created_at' => '2026-09-18'],
     ];
 }
@@ -111,18 +111,18 @@ function sample_bookings(): array
     }
     $raw = [
         // ref no, customer, phone, package id, status, payment, driver id, wash id, created, pickup, car
-        [148, 'Aline Uwase',      '+250 788 123 456', 2, 'requested',          'pending', null, null, '2026-12-02 09:42', 'Kacyiru, KG 7 Ave',     'Toyota RAV4 · RAD 123 A'],
-        [147, 'Patrick Nshuti',   '+250 783 554 120', 4, 'payment_confirmed',  'paid',    null, null, '2026-12-02 09:15', 'Kiyovu, KN 3 Rd',       'Mercedes GLE · RAF 870 C'],
-        [146, 'Diane Ingabire',   '+250 787 991 302', 1, 'driver_en_route',    'paid',    7,    1,    '2026-12-02 08:51', 'Nyarutarama, KG 9 Ave', 'Suzuki Swift · RAE 442 B'],
-        [145, 'Jean Habimana',    '+250 780 000 002', 2, 'washing',            'paid',    3,    1,    '2026-12-02 08:05', 'Kimihurura, KG 5 Ave',  'Toyota RAV4 · RAD 123 A'],
-        [144, 'Samuel Mutabazi',  '+250 784 330 671', 3, 'ready_for_delivery', 'paid',    9,    2,    '2026-12-02 07:40', 'Remera, KG 11 Ave',     'Hyundai Tucson · RAC 905 D'],
-        [143, 'Esther Mukamana',  '+250 788 760 018', 2, 'returning',          'paid',    9,    2,    '2026-12-01 16:22', 'Gisozi, KG 14 Ave',     'Kia Sportage · RAB 218 F'],
-        [142, 'Kevin Nkurunziza', '+250 789 145 903', 1, 'completed',          'paid',    7,    1,    '2026-12-01 14:10', 'Kicukiro, KK 15 Rd',    'Toyota Corolla · RAA 661 E'],
-        [141, 'Aline Uwase',      '+250 788 123 456', 4, 'completed',          'paid',    3,    1,    '2026-12-01 11:30', 'Kacyiru, KG 7 Ave',     'Toyota RAV4 · RAD 123 A'],
-        [140, 'Yves Iradukunda',  '+250 786 207 554', 2, 'cancelled',          'refunded',null, null, '2026-12-01 10:05', 'Gikondo, KK 31 Ave',    'Nissan X-Trail · RAG 310 A'],
-        [139, 'Chantal Uwimana',  '+250 782 615 447', 3, 'completed',          'paid',    9,    2,    '2026-11-30 15:48', 'Kibagabaga, KG 20 Ave', 'Honda CR-V · RAF 117 B'],
-        [138, 'Patrick Nshuti',   '+250 783 554 120', 2, 'completed',          'paid',    7,    1,    '2026-11-30 09:20', 'Kiyovu, KN 3 Rd',       'Mercedes GLE · RAF 870 C'],
-        [137, 'Moses Habyarimana','+250 785 909 236', 1, 'completed',          'paid',    3,    2,    '2026-11-29 13:12', 'Kanombe, KK 19 Ave',    'Toyota Vitz · RAD 778 C'],
+        [148, 'Aline Uwase',      '+250 788 30X X09', 2, 'requested',          'pending', null, null, '2026-12-02 09:42', 'Kacyiru, KG 7 Ave',     'Toyota RAV4 · RAD 123 A'],
+        [147, 'Patrick Nshuti',   '+250 788 30X X10', 4, 'payment_confirmed',  'paid',    null, null, '2026-12-02 09:15', 'Kiyovu, KN 3 Rd',       'Mercedes GLE · RAF 870 C'],
+        [146, 'Diane Ingabire',   '+250 788 30X X11', 1, 'driver_en_route',    'paid',    7,    1,    '2026-12-02 08:51', 'Nyarutarama, KG 9 Ave', 'Suzuki Swift · RAE 442 B'],
+        [145, 'Jean Habimana',    '+250 788 30X X12', 2, 'washing',            'paid',    3,    1,    '2026-12-02 08:05', 'Kimihurura, KG 5 Ave',  'Toyota RAV4 · RAD 123 A'],
+        [144, 'Samuel Mutabazi',  '+250 788 30X X13', 3, 'ready_for_delivery', 'paid',    9,    2,    '2026-12-02 07:40', 'Remera, KG 11 Ave',     'Hyundai Tucson · RAC 905 D'],
+        [143, 'Esther Mukamana',  '+250 788 30X X14', 2, 'returning',          'paid',    9,    2,    '2026-12-01 16:22', 'Gisozi, KG 14 Ave',     'Kia Sportage · RAB 218 F'],
+        [142, 'Kevin Nkurunziza', '+250 788 30X X15', 1, 'completed',          'paid',    7,    1,    '2026-12-01 14:10', 'Kicukiro, KK 15 Rd',    'Toyota Corolla · RAA 661 E'],
+        [141, 'Aline Uwase',      '+250 788 30X X09', 4, 'completed',          'paid',    3,    1,    '2026-12-01 11:30', 'Kacyiru, KG 7 Ave',     'Toyota RAV4 · RAD 123 A'],
+        [140, 'Yves Iradukunda',  '+250 788 30X X16', 2, 'cancelled',          'refunded',null, null, '2026-12-01 10:05', 'Gikondo, KK 31 Ave',    'Nissan X-Trail · RAG 310 A'],
+        [139, 'Chantal Uwimana',  '+250 788 30X X17', 3, 'completed',          'paid',    9,    2,    '2026-11-30 15:48', 'Kibagabaga, KG 20 Ave', 'Honda CR-V · RAF 117 B'],
+        [138, 'Patrick Nshuti',   '+250 788 30X X10', 2, 'completed',          'paid',    7,    1,    '2026-11-30 09:20', 'Kiyovu, KN 3 Rd',       'Mercedes GLE · RAF 870 C'],
+        [137, 'Moses Habyarimana','+250 788 30X X18', 1, 'completed',          'paid',    3,    2,    '2026-11-29 13:12', 'Kanombe, KK 19 Ave',    'Toyota Vitz · RAD 778 C'],
     ];
     $drivers = array_column(sample_drivers(), null, 'id');
     $washes  = array_column(sample_car_washes(), null, 'id');
@@ -183,17 +183,17 @@ function sample_history(array $b): array
 function sample_customers(): array
 {
     $base = [
-        ['full_name' => 'Aline Uwase',        'phone' => '+250 788 123 456', 'email' => 'aline.u@example.rw', 'created_at' => '2026-09-04', 'status' => 'active',    'cars' => ['Toyota RAV4 · RAD 123 A']],
-        ['full_name' => 'Patrick Nshuti',     'phone' => '+250 783 554 120', 'email' => null,                 'created_at' => '2026-10-12', 'status' => 'active',    'cars' => ['Mercedes GLE · RAF 870 C']],
-        ['full_name' => 'Diane Ingabire',     'phone' => '+250 787 991 302', 'email' => 'diane.i@example.rw', 'created_at' => '2026-11-20', 'status' => 'active',    'cars' => ['Suzuki Swift · RAE 442 B']],
-        ['full_name' => 'Jean Habimana',      'phone' => '+250 780 000 002', 'email' => 'customer@example.rw','created_at' => '2026-06-30', 'status' => 'active',    'cars' => ['Toyota RAV4 · RAD 123 A', 'Toyota Prado · RAC 019 B']],
-        ['full_name' => 'Samuel Mutabazi',    'phone' => '+250 784 330 671', 'email' => null,                 'created_at' => '2026-11-28', 'status' => 'active',    'cars' => ['Hyundai Tucson · RAC 905 D']],
-        ['full_name' => 'Esther Mukamana',    'phone' => '+250 788 760 018', 'email' => 'esther.m@example.rw','created_at' => '2026-08-15', 'status' => 'active',    'cars' => ['Kia Sportage · RAB 218 F']],
-        ['full_name' => 'Kevin Nkurunziza',   'phone' => '+250 789 145 903', 'email' => null,                 'created_at' => '2026-07-02', 'status' => 'active',    'cars' => ['Toyota Corolla · RAA 661 E']],
-        ['full_name' => 'Yves Iradukunda',    'phone' => '+250 786 207 554', 'email' => null,                 'created_at' => '2026-11-30', 'status' => 'suspended', 'cars' => ['Nissan X-Trail · RAG 310 A']],
-        ['full_name' => 'Chantal Uwimana',    'phone' => '+250 782 615 447', 'email' => 'chantal@example.rw', 'created_at' => '2026-05-21', 'status' => 'active',    'cars' => ['Honda CR-V · RAF 117 B']],
-        ['full_name' => 'Moses Habyarimana',  'phone' => '+250 785 909 236', 'email' => null,                 'created_at' => '2026-10-03', 'status' => 'active',    'cars' => ['Toyota Vitz · RAD 778 C']],
-        ['full_name' => 'Claudine Mukeshimana','phone' => '+250 781 442 090','email' => null,                 'created_at' => '2026-12-01', 'status' => 'pending',   'cars' => []],
+        ['full_name' => 'Aline Uwase',        'phone' => '+250 788 30X X09', 'email' => 'aline.u@example.rw', 'created_at' => '2026-09-04', 'status' => 'active',    'cars' => ['Toyota RAV4 · RAD 123 A']],
+        ['full_name' => 'Patrick Nshuti',     'phone' => '+250 788 30X X10', 'email' => null,                 'created_at' => '2026-10-12', 'status' => 'active',    'cars' => ['Mercedes GLE · RAF 870 C']],
+        ['full_name' => 'Diane Ingabire',     'phone' => '+250 788 30X X11', 'email' => 'diane.i@example.rw', 'created_at' => '2026-11-20', 'status' => 'active',    'cars' => ['Suzuki Swift · RAE 442 B']],
+        ['full_name' => 'Jean Habimana',      'phone' => '+250 788 30X X12', 'email' => 'customer@example.rw','created_at' => '2026-06-30', 'status' => 'active',    'cars' => ['Toyota RAV4 · RAD 123 A', 'Toyota Prado · RAC 019 B']],
+        ['full_name' => 'Samuel Mutabazi',    'phone' => '+250 788 30X X13', 'email' => null,                 'created_at' => '2026-11-28', 'status' => 'active',    'cars' => ['Hyundai Tucson · RAC 905 D']],
+        ['full_name' => 'Esther Mukamana',    'phone' => '+250 788 30X X14', 'email' => 'esther.m@example.rw','created_at' => '2026-08-15', 'status' => 'active',    'cars' => ['Kia Sportage · RAB 218 F']],
+        ['full_name' => 'Kevin Nkurunziza',   'phone' => '+250 788 30X X15', 'email' => null,                 'created_at' => '2026-07-02', 'status' => 'active',    'cars' => ['Toyota Corolla · RAA 661 E']],
+        ['full_name' => 'Yves Iradukunda',    'phone' => '+250 788 30X X16', 'email' => null,                 'created_at' => '2026-11-30', 'status' => 'suspended', 'cars' => ['Nissan X-Trail · RAG 310 A']],
+        ['full_name' => 'Chantal Uwimana',    'phone' => '+250 788 30X X17', 'email' => 'chantal@example.rw', 'created_at' => '2026-05-21', 'status' => 'active',    'cars' => ['Honda CR-V · RAF 117 B']],
+        ['full_name' => 'Moses Habyarimana',  'phone' => '+250 788 30X X18', 'email' => null,                 'created_at' => '2026-10-03', 'status' => 'active',    'cars' => ['Toyota Vitz · RAD 778 C']],
+        ['full_name' => 'Claudine Mukeshimana','phone' => '+250 788 30X X19','email' => null,                 'created_at' => '2026-12-01', 'status' => 'pending',   'cars' => []],
     ];
     $out = [];
     foreach ($base as $c) {
@@ -218,7 +218,7 @@ const ADMIN_ROLES = [
 function sample_staff(): array
 {
     return [
-        ['full_name' => 'E-KINAMBA Admin',   'email' => 'admin@ekinamba.rw',   'phone' => '+250 780 000 001', 'role' => 'super_admin', 'status' => 'active',    'last' => '2026-12-02 09:40'],
+        ['full_name' => 'E-KINAMBA Admin',   'email' => 'admin@ekinamba.rw',   'phone' => '+250 788 30X X20', 'role' => 'super_admin', 'status' => 'active',    'last' => '2026-12-02 09:40'],
     ];
 }
 

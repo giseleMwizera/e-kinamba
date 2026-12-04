@@ -29,20 +29,20 @@ const ABOUT_FEATURES = [
  */
 const PACKAGES = [
     [
-        'name' => 'Basic Wash', 'short' => 'Basic', 'description' => 'Exterior wash and drying', 'price' => 8000, 'icon' => 'car',
+        'name' => 'Basic Wash', 'short' => 'Basic', 'description' => 'Exterior wash and drying', 'price' => 8000, 'duration_minutes' => 30, 'icon' => 'car',
         'features' => ['Exterior wash', 'Hand dry', 'Tyre rinse'],
     ],
     [
-        'name' => 'Standard Wash', 'short' => 'Standard', 'description' => 'Exterior and interior cleaning', 'price' => 12000, 'icon' => 'sparkle-car',
+        'name' => 'Standard Wash', 'short' => 'Standard', 'description' => 'Exterior and interior cleaning', 'price' => 12000, 'duration_minutes' => 45, 'icon' => 'sparkle-car',
         'features' => ['Everything in Basic', 'Interior vacuum', 'Dashboard wipe'],
         'popular' => true,
     ],
     [
-        'name' => 'Premium Wash', 'short' => 'Premium', 'description' => 'Deep interior and exterior cleaning', 'price' => 20000, 'icon' => 'diamond',
+        'name' => 'Premium Wash', 'short' => 'Premium', 'description' => 'Deep interior and exterior cleaning', 'price' => 20000, 'duration_minutes' => 75, 'icon' => 'diamond',
         'features' => ['Everything in Standard', 'Seat deep clean', 'Wax finish'],
     ],
     [
-        'name' => 'Executive Detail', 'short' => 'Executive', 'description' => 'Full detailing, polishing and interior treatment', 'price' => 45000, 'icon' => 'crown',
+        'name' => 'Executive Detail', 'short' => 'Executive', 'description' => 'Full detailing, polishing and interior treatment', 'price' => 45000, 'duration_minutes' => 150, 'icon' => 'crown',
         'features' => ['Everything in Premium', 'Machine polish', 'Leather treatment'],
     ],
 ];
@@ -76,10 +76,10 @@ const CONTACT_SUBJECTS = [
 
 /*
  * Contact details shown in the Contact section.
- * PLACEHOLDER: replace CONTACT_EMAIL with E-KINAMBA's real address (CONTACT_PHONE is set)
- * before going live (example.com is a reserved test domain). The address can be made more precise.
+ * PLACEHOLDER: CONTACT_PHONE and CONTACT_EMAIL are not real yet. Put E-KINAMBA's real number and
+ * address here before going live (the X digits never dial anyone; example.com is a reserved test domain).
  */
-const CONTACT_PHONE   = '+250 788 304 050';
+const CONTACT_PHONE   = '+250 788 30X XXX';
 const CONTACT_EMAIL   = 'hello@example.com';
 const CONTACT_ADDRESS = 'Kigali, Rwanda';
 
