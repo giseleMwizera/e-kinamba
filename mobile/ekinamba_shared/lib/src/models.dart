@@ -115,6 +115,11 @@ class Booking {
   final String? deliveryAddress;
   final String? customerName;
   final String? driverName;
+  final String? customerPhone; // GET /api/bookings/{id}
+  final String? carWashName; // GET /api/bookings/{id}
+  final String? customerNotes;
+  final String? scheduledAt; // 'YYYY-MM-DD HH:MM:SS', null = as soon as possible
+  final String? createdAt;
   final List<BookingHistory> history;
 
   Booking({
@@ -131,6 +136,11 @@ class Booking {
     this.deliveryAddress,
     this.customerName,
     this.driverName,
+    this.customerPhone,
+    this.carWashName,
+    this.customerNotes,
+    this.scheduledAt,
+    this.createdAt,
     this.history = const [],
   });
 
@@ -152,6 +162,11 @@ class Booking {
         deliveryAddress: j['delivery_address'] as String?,
         customerName: j['customer_name'] as String?,
         driverName: j['driver_name'] as String?,
+        customerPhone: j['customer_phone'] as String?,
+        carWashName: j['car_wash_name'] as String?,
+        customerNotes: j['customer_notes'] as String?,
+        scheduledAt: j['scheduled_at'] as String?,
+        createdAt: j['created_at'] as String?,
         history: (j['history'] as List?)
                 ?.map((h) => BookingHistory.fromJson(h as Map<String, dynamic>))
                 .toList() ??
