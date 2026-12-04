@@ -156,21 +156,18 @@ class _CardPayScreenState extends State<CardPayScreen> {
                             margin: const EdgeInsets.only(top: 16),
                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.08),
+                              color: Colors.white,
                               borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+                              boxShadow: Ek.cardShadow,
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Amount to pay', style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.7))),
+                                const Text('Amount to pay', style: TextStyle(fontSize: 12, color: Ek.muted)),
                                 const SizedBox(height: 2),
-                                Text(
-                                  _amount,
-                                  style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white, height: 1.15),
-                                ),
+                                Text(_amount, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, height: 1.15)),
                                 const SizedBox(height: 2),
-                                Text(widget.label, style: TextStyle(fontSize: 12.5, color: Colors.white.withValues(alpha: 0.7))),
+                                Text(widget.label, style: const TextStyle(fontSize: 12.5, color: Ek.muted)),
                               ],
                             ),
                           ),
@@ -252,7 +249,7 @@ class _CardPayScreenState extends State<CardPayScreen> {
     final back = _cvvFocus.hasFocus;
     return ListView(
       key: const ValueKey('card'),
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
+      padding: const EdgeInsets.fromLTRB(18, 24, 18, 8),
       children: [
         // The card that fills in as you type (turns over for the CVV)
         TweenAnimationBuilder<double>(

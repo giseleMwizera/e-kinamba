@@ -24,19 +24,10 @@ class Ek {
   static const ease = Cubic(0.4, 0, 0.2, 1);
 
   /// Dark teal with a cyan glow (headers, popular cards).
-  static const tealGradient = LinearGradient(
-    begin: Alignment(-0.6, -1),
-    end: Alignment(0.6, 1),
-    colors: [teal, ink],
-    stops: [0, 0.75],
-  );
+  static const tealGradient = LinearGradient(begin: Alignment(-0.6, -1), end: Alignment(0.6, 1), colors: [teal, ink], stops: [0, 0.75]);
 
-  static List<BoxShadow> cardShadow = [
-    BoxShadow(color: ink.withValues(alpha: 0.06), blurRadius: 24, offset: const Offset(0, 8)),
-  ];
-  static List<BoxShadow> accentShadow = [
-    BoxShadow(color: accent.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 8)),
-  ];
+  static List<BoxShadow> cardShadow = [BoxShadow(color: ink.withValues(alpha: 0.06), blurRadius: 24, offset: const Offset(0, 8))];
+  static List<BoxShadow> accentShadow = [BoxShadow(color: accent.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 8))];
 }
 
 ThemeData ekTheme() {
@@ -51,10 +42,9 @@ ThemeData ekTheme() {
   return base.copyWith(
     textTheme: base.textTheme.apply(bodyColor: Ek.ink, displayColor: Ek.ink),
     textSelectionTheme: const TextSelectionThemeData(cursorColor: Ek.accentDark, selectionColor: Color(0x5500BFE0)),
-    pageTransitionsTheme: const PageTransitionsTheme(builders: {
-      TargetPlatform.android: CupertinoPageTransitionsBuilder(),
-      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-    }),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {TargetPlatform.android: CupertinoPageTransitionsBuilder(), TargetPlatform.iOS: CupertinoPageTransitionsBuilder()},
+    ),
   );
 }
 
@@ -71,7 +61,12 @@ class EkIcon extends StatelessWidget {
     var svg = kIconSvg[name] ?? kIconSvg['close']!;
     if (stroke != null) svg = svg.replaceFirst(RegExp(r'stroke-width="[\d.]+"'), 'stroke-width="$stroke"');
     final c = color ?? IconTheme.of(context).color ?? Ek.ink;
-    return SvgPicture.string(svg, width: size, height: size, theme: SvgTheme(currentColor: c));
+    return SvgPicture.string(
+      svg,
+      width: size,
+      height: size,
+      theme: SvgTheme(currentColor: c),
+    );
   }
 }
 
@@ -136,12 +131,7 @@ class EkCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: padding,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: Ek.line),
-        boxShadow: Ek.cardShadow,
-      ),
+      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(radius), boxShadow: Ek.cardShadow),
       child: child,
     );
   }
@@ -185,16 +175,27 @@ class SectionHead extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         children: [
-          Expanded(child: Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Ek.ink))),
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Ek.ink),
+            ),
+          ),
           if (note != null) Text(note!, style: const TextStyle(fontSize: 12, color: Ek.muted)),
           if (action != null)
             Pressable(
               onTap: onAction,
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                if (leadingIcon) EkIcon(actionIcon ?? 'plus', size: 16, color: Ek.accentDark),
-                Text(action!, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Ek.accentDark)),
-                if (!leadingIcon) const EkIcon('chevron-right', size: 16, color: Ek.accentDark),
-              ]),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (leadingIcon) EkIcon(actionIcon ?? 'plus', size: 16, color: Ek.accentDark),
+                  Text(
+                    action!,
+                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Ek.accentDark),
+                  ),
+                  if (!leadingIcon) const EkIcon('chevron-right', size: 16, color: Ek.accentDark),
+                ],
+              ),
             ),
         ],
       ),
@@ -204,7 +205,17 @@ class SectionHead extends StatelessWidget {
 
 /// Big cyan button (uppercase), optional icon on the left or right.
 class CyanButton extends StatelessWidget {
-  const CyanButton(this.label, {super.key, this.onTap, this.icon, this.iconRight, this.full = false, this.busy = false, this.upper = true, this.height = 52});
+  const CyanButton(
+    this.label, {
+    super.key,
+    this.onTap,
+    this.icon,
+    this.iconRight,
+    this.full = false,
+    this.busy = false,
+    this.upper = true,
+    this.height = 52,
+  });
   final String label;
   final VoidCallback? onTap;
   final String? icon, iconRight;
@@ -247,36 +258,63 @@ class CyanButton extends StatelessWidget {
 class TealHeader extends StatelessWidget {
   const TealHeader({super.key, required this.child, this.radius = 28});
   final Widget child;
-  final double radius;
+  final double radius; // kept for older calls; the light header has no corners
+
+  /// The soft cyan wash at the top of a page (as on Home); it fades into the page colour.
+  static const wash = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFFCFF3FA), Color(0x00EFFBFE)],
+  );
 
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
-    return Container(
-      padding: EdgeInsets.fromLTRB(18, top + 14, 18, 16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(radius)),
-        gradient: Ek.tealGradient,
-        boxShadow: [BoxShadow(color: Ek.ink.withValues(alpha: 0.18), blurRadius: 24, offset: const Offset(0, 10))],
-      ),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned(
-            right: -60,
-            top: -top - 40,
-            child: IgnorePointer(
-              child: Container(
-                width: 220,
-                height: 180,
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(colors: [Ek.accent.withValues(alpha: 0.3), Ek.accent.withValues(alpha: 0)]),
-                ),
-              ),
-            ),
+    // Light page top, laid out like Home: the wash runs down behind the start of the page,
+    // the title row sits 18 px from each side.
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        const Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          height: 300,
+          child: IgnorePointer(
+            child: DecoratedBox(decoration: BoxDecoration(gradient: wash)),
           ),
-          DefaultTextStyle.merge(style: const TextStyle(color: Colors.white), child: child),
-        ],
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(18, top + 14, 18, 6),
+          child: DefaultTextStyle.merge(
+            style: const TextStyle(color: Ek.ink),
+            child: child,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Round white back button for the light page top.
+class BackCircle extends StatelessWidget {
+  const BackCircle({super.key, this.onTap});
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Pressable(
+      onTap: onTap,
+      child: Container(
+        width: 44,
+        height: 44,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white,
+          boxShadow: [BoxShadow(color: Ek.ink.withValues(alpha: 0.06), blurRadius: 12, offset: const Offset(0, 4))],
+        ),
+        child: Transform.flip(flipX: true, child: const EkIcon('chevron-right', size: 20)),
       ),
     );
   }
@@ -303,13 +341,16 @@ class GlassButton extends StatelessWidget {
           color: Colors.white.withValues(alpha: 0.1),
           border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
         ),
-        child: Transform.flip(flipX: flip, child: EkIcon(icon, size: 20, color: Colors.white)),
+        child: Transform.flip(
+          flipX: flip,
+          child: EkIcon(icon, size: 20, color: Colors.white),
+        ),
       ),
     );
   }
 }
 
-/// Header row: back button, small cyan caption, big title.
+/// Header row (as on Home): white back button, small grey caption, bold title, something on the right.
 class HeaderTitle extends StatelessWidget {
   const HeaderTitle({super.key, required this.caption, required this.title, this.onBack, this.trailing});
   final String caption, title;
@@ -318,22 +359,36 @@ class HeaderTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(children: [
-      if (onBack != null) ...[GlassButton(icon: 'chevron-right', flip: true, onTap: onBack), const SizedBox(width: 12)],
-      Expanded(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(caption.toUpperCase(),
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Ek.accent, letterSpacing: 1)),
-          const SizedBox(height: 2),
-          Text(title, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Colors.white, height: 1.15)),
-        ]),
-      ),
-      ?trailing,
-    ]);
+    return Row(
+      children: [
+        if (onBack != null) ...[BackCircle(onTap: onBack), const SizedBox(width: 12)],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                caption,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12, color: Ek.muted),
+              ),
+              const SizedBox(height: 1),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Ek.ink, height: 1.15),
+              ),
+            ],
+          ),
+        ),
+        ?trailing,
+      ],
+    );
   }
 }
 
-/// Two-option pill switch on dark headers (Active / Past, Prices / How it works).
+/// Two-option pill switch on the light page top (Active / Past, Prices / How it works).
 class HeaderTabs extends StatelessWidget {
   const HeaderTabs({super.key, required this.labels, required this.index, required this.onChanged, this.counts});
   final List<String> labels;
@@ -344,53 +399,52 @@ class HeaderTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(top: 16),
+      margin: const EdgeInsets.only(top: 18),
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(999),
-        color: Colors.white.withValues(alpha: 0.1),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+        color: Colors.white,
+        boxShadow: [BoxShadow(color: Ek.ink.withValues(alpha: 0.06), blurRadius: 12, offset: const Offset(0, 4))],
       ),
-      child: Row(children: [
-        for (var i = 0; i < labels.length; i++)
-          Expanded(
-            child: GestureDetector(
-              onTap: () => onChanged(i),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                curve: Ek.ease,
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                decoration: BoxDecoration(
-                  color: i == index ? Colors.white : Colors.transparent,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Text(labels[i],
-                      style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: i == index ? Ek.ink : Colors.white.withValues(alpha: 0.75))),
-                  if (counts != null) ...[
-                    const SizedBox(width: 8),
-                    Container(
-                      constraints: const BoxConstraints(minWidth: 22),
-                      height: 22,
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(999),
-                        color: i == index ? Ek.accent : Colors.white.withValues(alpha: 0.14),
+      child: Row(
+        children: [
+          for (var i = 0; i < labels.length; i++)
+            Expanded(
+              child: GestureDetector(
+                onTap: () => onChanged(i),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Ek.ease,
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  decoration: BoxDecoration(color: i == index ? Ek.ink : Colors.transparent, borderRadius: BorderRadius.circular(999)),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        labels[i],
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: i == index ? Colors.white : Ek.muted),
                       ),
-                      child: Text('${counts![i]}',
-                          style: TextStyle(
-                              fontSize: 11.5, fontWeight: FontWeight.w700, color: i == index ? Ek.ink : Colors.white)),
-                    ),
-                  ],
-                ]),
+                      if (counts != null) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          constraints: const BoxConstraints(minWidth: 22),
+                          height: 22,
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), color: i == index ? Ek.accent : Ek.sunken),
+                          child: Text(
+                            '${counts![i]}',
+                            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: i == index ? Ek.ink : Ek.accentDark),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
               ),
             ),
-          ),
-      ]),
+        ],
+      ),
     );
   }
 }
@@ -410,17 +464,21 @@ Future<T?> showEkSheet<T>(BuildContext context, {required WidgetBuilder builder,
         constraints: BoxConstraints(minHeight: tall ? MediaQuery.sizeOf(ctx).height * 0.46 : 0),
         child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(18, 10, 18, 18 + MediaQuery.paddingOf(ctx).bottom),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Center(
-              child: Container(
-                width: 44,
-                height: 5,
-                margin: const EdgeInsets.only(bottom: 14),
-                decoration: BoxDecoration(color: const Color(0xFFC7DFE5), borderRadius: BorderRadius.circular(5)),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 44,
+                  height: 5,
+                  margin: const EdgeInsets.only(bottom: 14),
+                  decoration: BoxDecoration(color: const Color(0xFFC7DFE5), borderRadius: BorderRadius.circular(5)),
+                ),
               ),
-            ),
-            builder(ctx),
-          ]),
+              builder(ctx),
+            ],
+          ),
         ),
       ),
     ),
@@ -437,17 +495,22 @@ class SheetHead extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 18),
-      child: Row(children: [
-        IconTile(icon, dark: true, iconSize: 26),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
-            if (sub != null) Text(sub!, style: const TextStyle(fontSize: 12.5, color: Ek.muted)),
-          ]),
-        ),
-        const CloseCircle(),
-      ]),
+      child: Row(
+        children: [
+          IconTile(icon, dark: true, iconSize: 26),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+                if (sub != null) Text(sub!, style: const TextStyle(fontSize: 12.5, color: Ek.muted)),
+              ],
+            ),
+          ),
+          const CloseCircle(),
+        ],
+      ),
     );
   }
 }
@@ -464,7 +527,11 @@ class CloseCircle extends StatelessWidget {
         width: 38,
         height: 38,
         alignment: Alignment.center,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white, border: Border.all(color: Ek.line)),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white,
+          border: Border.all(color: Ek.line),
+        ),
         child: const EkIcon('close', size: 16),
       ),
     );
@@ -510,46 +577,68 @@ class EkField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    OutlineInputBorder border(Color c) =>
-        OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c, width: 1.5));
+    OutlineInputBorder border(Color c) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide(color: c, width: 1.5),
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text.rich(TextSpan(children: [
-          TextSpan(text: label),
-          if (optional) const TextSpan(text: ' (optional)', style: TextStyle(fontWeight: FontWeight.w500, color: Ek.muted)),
-        ]), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 6),
-        TextField(
-          controller: controller,
-          focusNode: focusNode,
-          keyboardType: keyboard,
-          maxLines: maxLines,
-          textCapitalization: caps,
-          onChanged: onChanged,
-          obscureText: obscure,
-          autofillHints: autofill,
-          textAlign: textAlign,
-          inputFormatters: formatters?.cast(),
-          maxLength: maxLength,
-          style: style ?? const TextStyle(fontSize: 15, color: Ek.ink),
-          decoration: InputDecoration(
-            counterText: '',
-            isDense: true,
-            hintText: hint,
-            hintStyle: const TextStyle(color: Ek.grey),
-            filled: true,
-            fillColor: Colors.white,
-            contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: maxLines > 1 ? 12 : 14),
-            prefixIcon: icon == null ? null : Padding(padding: const EdgeInsets.only(left: 14, right: 8), child: EkIcon(icon!, size: 19, color: Ek.accentDark)),
-            prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
-            enabledBorder: border(error != null ? Ek.error : Ek.line),
-            focusedBorder: border(error != null ? Ek.error : Ek.accent),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: label),
+                if (optional)
+                  const TextSpan(
+                    text: ' (optional)',
+                    style: TextStyle(fontWeight: FontWeight.w500, color: Ek.muted),
+                  ),
+              ],
+            ),
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
           ),
-        ),
-        if (error != null)
-          Padding(padding: const EdgeInsets.only(top: 6), child: Text(error!, style: const TextStyle(fontSize: 12.5, color: Ek.error))),
-      ]),
+          const SizedBox(height: 6),
+          TextField(
+            controller: controller,
+            focusNode: focusNode,
+            keyboardType: keyboard,
+            maxLines: maxLines,
+            textCapitalization: caps,
+            onChanged: onChanged,
+            obscureText: obscure,
+            autofillHints: autofill,
+            textAlign: textAlign,
+            inputFormatters: formatters?.cast(),
+            maxLength: maxLength,
+            style: style ?? const TextStyle(fontSize: 15, color: Ek.ink),
+            decoration: InputDecoration(
+              counterText: '',
+              isDense: true,
+              hintText: hint,
+              hintStyle: const TextStyle(color: Ek.grey),
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: maxLines > 1 ? 12 : 14),
+              prefixIcon: icon == null
+                  ? null
+                  : Padding(
+                      padding: const EdgeInsets.only(left: 14, right: 8),
+                      child: EkIcon(icon!, size: 19, color: Ek.accentDark),
+                    ),
+              prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
+              enabledBorder: border(error != null ? Ek.error : Ek.line),
+              focusedBorder: border(error != null ? Ek.error : Ek.accent),
+            ),
+          ),
+          if (error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(error!, style: const TextStyle(fontSize: 12.5, color: Ek.error)),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -568,7 +657,10 @@ void showToast(BuildContext context, String text, {String icon = 'check'}) {
           tween: Tween(begin: 0, end: 1),
           duration: const Duration(milliseconds: 300),
           curve: Ek.ease,
-          builder: (_, v, child) => Opacity(opacity: v, child: Transform.translate(offset: Offset(0, -12 * (1 - v)), child: child)),
+          builder: (_, v, child) => Opacity(
+            opacity: v,
+            child: Transform.translate(offset: Offset(0, -12 * (1 - v)), child: child),
+          ),
           child: Material(
             color: Colors.transparent,
             child: Container(
@@ -578,11 +670,17 @@ void showToast(BuildContext context, String text, {String icon = 'check'}) {
                 borderRadius: BorderRadius.circular(999),
                 boxShadow: [BoxShadow(color: Ek.ink.withValues(alpha: 0.3), blurRadius: 28, offset: const Offset(0, 12))],
               ),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                EkIcon(icon, size: 18, color: Ek.accent, stroke: 2.6),
-                const SizedBox(width: 8),
-                Text(text, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
-              ]),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  EkIcon(icon, size: 18, color: Ek.accent, stroke: 2.6),
+                  const SizedBox(width: 8),
+                  Text(
+                    text,
+                    style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

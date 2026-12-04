@@ -321,7 +321,7 @@ class _BookScreenState extends State<BookScreen> {
                     borderRadius: BorderRadius.circular(5),
                     child: Container(
                       height: 5,
-                      color: Colors.white.withValues(alpha: 0.14),
+                      color: Colors.white,
                       alignment: Alignment.centerLeft,
                       child: AnimatedFractionallySizedBox(
                         duration: const Duration(milliseconds: 400),
@@ -350,7 +350,7 @@ class _BookScreenState extends State<BookScreen> {
                 ),
                 child: ListView(
                   key: ValueKey(_step),
-                  padding: const EdgeInsets.fromLTRB(18, 18, 18, 120),
+                  padding: const EdgeInsets.fromLTRB(18, 24, 18, 120),
                   children: switch (_step) {
                     0 => _stepPackage(state),
                     1 => _stepCar(state),
