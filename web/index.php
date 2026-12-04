@@ -26,6 +26,12 @@ $contact = contact_handle_request();
   <link rel="icon" type="image/svg+xml" href="<?= asset('assets/img/favicon.svg') ?>">
   <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="<?= asset('assets/css/style.css') ?>">
+  <script>
+    /* Phones see the welcome screen (welcome.php) first, once per visit. */
+    try {
+      if (window.matchMedia('(max-width: 599px)').matches && !sessionStorage.getItem('ek-welcomed')) location.replace('welcome.php');
+    } catch (e) {}
+  </script>
   <script src="<?= asset('assets/js/main.js') ?>" defer></script>
 </head>
 <body>

@@ -31,17 +31,21 @@ $phoneTel = preg_replace('/[^\d+]/', '', CONTACT_PHONE);
       <img src="<?= asset('assets/img/car-wash.jpg') ?>" alt="Black SUV covered in soap foam with a green wash sponge on the bonnet"
            width="1536" height="1024">
     </div>
+
   </aside>
 
   <!-- Right: the form -->
   <main class="auth__main">
-    <a href="./" class="auth__home"><?= icon('arrow-right', 'auth__home-icon') ?>Back to home</a>
+    <a href="./" class="auth__home" data-href-phone="welcome.php" aria-label="Back"><?= icon('arrow-right', 'auth__home-icon') ?><span>Back to home</span></a>
 
     <div class="auth__box">
     <?php if (!$isForgot): ?>
       <div data-auth-form-wrap>
         <div class="auth__enter">
-          <h1 class="auth__title"><?= $isSignup ? 'Create your account' : 'Welcome back' ?></h1>
+          <h1 class="auth__title">
+            <span class="auth__title-wide"><?= $isSignup ? 'Create your account' : 'Welcome back' ?></span>
+            <span class="auth__title-phone"><?= $isSignup ? 'Join E-KINAMBA' : 'Login to E-KINAMBA' ?></span>
+          </h1>
           <p class="auth__lead">
             <?= $isSignup
                 ? 'Sign up to book a wash and follow your car from pickup to delivery.'
@@ -52,32 +56,33 @@ $phoneTel = preg_replace('/[^\d+]/', '', CONTACT_PHONE);
             <?php if ($isSignup): ?>
               <div class="auth-field">
                 <label for="a-name">Full name</label>
-                <input id="a-name" name="full_name" class="input" autocomplete="name" placeholder="Jean Habimana" required>
+                <div class="auth-field__box"><?= icon('user', 'auth-field__icon') ?><input id="a-name" name="full_name" class="input" autocomplete="name" placeholder="Jean Habimana" data-ph-phone="Full name" required></div>
                 <p class="auth-field__error" data-error-for="full_name"></p>
               </div>
               <div class="auth-field">
                 <label for="a-phone">Phone number</label>
-                <input id="a-phone" name="phone" type="tel" class="input" autocomplete="tel" placeholder="078 123 4567" required>
+                <div class="auth-field__box"><svg class="auth-field__icon auth-field__flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false"><rect width="30" height="10" fill="#00a1de"/><rect y="10" width="30" height="5" fill="#fad201"/><rect y="15" width="30" height="5" fill="#20603d"/><circle cx="24" cy="5" r="2.4" fill="#e5be01"/></svg><input id="a-phone" name="phone" type="tel" class="input" autocomplete="tel" placeholder="078 123 4567" data-ph-phone="Phone number" required></div>
                 <p class="auth-field__error" data-error-for="phone"></p>
               </div>
               <div class="auth-field">
                 <label for="a-email">Email <span>(optional)</span></label>
-                <input id="a-email" name="email" type="email" class="input" autocomplete="email" placeholder="you@example.com">
+                <div class="auth-field__box"><?= icon('mail', 'auth-field__icon') ?><input id="a-email" name="email" type="email" class="input" autocomplete="email" placeholder="you@example.com" data-ph-phone="Email (optional)"></div>
                 <p class="auth-field__error" data-error-for="email"></p>
               </div>
             <?php else: ?>
               <div class="auth-field">
                 <label for="a-id">Phone or email</label>
-                <input id="a-id" name="identifier" class="input" autocomplete="username" placeholder="078 123 4567 or you@example.com" required>
+                <div class="auth-field__box"><?= icon('user', 'auth-field__icon') ?><input id="a-id" name="identifier" class="input" autocomplete="username" placeholder="078 123 4567 or you@example.com" data-ph-phone="Phone or email" required></div>
                 <p class="auth-field__error" data-error-for="identifier"></p>
               </div>
             <?php endif; ?>
 
             <div class="auth-field">
               <label for="a-pass">Password <?php if ($isSignup): ?><span>(at least 6 characters)</span><?php endif; ?></label>
-              <div class="auth-field__pass">
+              <div class="auth-field__pass auth-field__box">
+                <?= icon('lock', 'auth-field__icon') ?>
                 <input id="a-pass" name="password" type="password" class="input" required
-                       autocomplete="<?= $isSignup ? 'new-password' : 'current-password' ?>" placeholder="Your password">
+                       autocomplete="<?= $isSignup ? 'new-password' : 'current-password' ?>" placeholder="Your password" data-ph-phone="<?= $isSignup ? 'Password (6+ characters)' : 'Password' ?>">
                 <button type="button" class="auth-field__toggle" data-toggle-pass aria-label="Show password" aria-pressed="false"><?= icon('eye') ?></button>
               </div>
               <p class="auth-field__error" data-error-for="password"></p>

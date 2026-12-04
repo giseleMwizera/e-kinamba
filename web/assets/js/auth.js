@@ -129,12 +129,15 @@
     var keys = Object.keys(errors);
     if (keys.length) { field(keys[0]).focus(); return; }
 
-    // DESIGN MODE (no API yet): Login with anything typed opens the admin dashboard.
-    // Remove this block when sign in is connected to POST /auth/login.
+    // DESIGN MODE (no API yet): the admin account (admin@ekinamba.rw in the seed) opens the admin
+    // dashboard; anyone else is a customer and is sent to get the E-KINAMBA app (the customer app is
+    // the Flutter app in mobile/customer_app). Remove this block when sign in is connected to
+    // POST /auth/login and the user's role decides where to go.
     if (mode === 'signin') {
       submitButton.disabled = true;
       submitLabel.textContent = 'Logging in…';
-      window.location.href = 'admin/';
+      var who = data.identifier.toLowerCase().replace(/\s/g, '');
+      window.location.href = who.indexOf('admin') === 0 ? 'admin/' : 'get-the-app.php';
       return;
     }
 
@@ -189,6 +192,22 @@
         TODO when the backend adds them: send the requests where the steps
         change below (request a code, check the code, save the password).
      ------------------------------------------------------------------ */
+  /* Phones: labels are hidden (icons + placeholders instead), so swap in the short placeholders. */
+  (function () {
+    var mq = window.matchMedia('(max-width: 599px)');
+    var fields = root.querySelectorAll('[data-ph-phone]');
+    fields.forEach(function (f) { f.setAttribute('data-ph-wide', f.getAttribute('placeholder') || ''); });
+    // Back: phones return to the welcome screen, wide screens to the home page
+    var links = document.querySelectorAll('[data-href-phone]');
+    links.forEach(function (a) { a.setAttribute('data-href-wide', a.getAttribute('href')); });
+    function apply() {
+      fields.forEach(function (f) { f.setAttribute('placeholder', f.getAttribute(mq.matches ? 'data-ph-phone' : 'data-ph-wide')); });
+      links.forEach(function (a) { a.setAttribute('href', a.getAttribute(mq.matches ? 'data-href-phone' : 'data-href-wide')); });
+    }
+    apply();
+    if (mq.addEventListener) mq.addEventListener('change', apply); else mq.addListener(apply);
+  })();
+
   function initReset() {
     var enabled = root.getAttribute('data-reset-enabled') === '1';
     var current = 'request';

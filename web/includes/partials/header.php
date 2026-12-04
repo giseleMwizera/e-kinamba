@@ -57,7 +57,11 @@ $base = $base ?? '';
     </div>
   </div>
 
-  <!-- Mobile menu panel (phones & tablets) -->
+  <!-- Mobile menu (phones & tablets): a card under the header. Each section is a row with an icon;
+       Packages shows the four washes as small tiles; Sign in and Book Now sit side by side at the bottom.
+       The page behind is dimmed; tapping it closes the menu (main.js). -->
+  <?php $menuIcons = ['home' => 'car', 'about' => 'users', 'packages' => 'diamond', 'how-it-works' => 'route', 'contact' => 'chat']; ?>
+  <div class="mobile-menu-backdrop" data-menu-close aria-hidden="true"></div>
   <div id="mobile-menu" class="mobile-menu">
     <nav aria-label="Mobile">
       <ul class="mobile-menu__list">
@@ -67,26 +71,34 @@ $base = $base ?? '';
                class="mobile-link<?= $i === 0 && $base === '' ? ' is-active' : '' ?>"
                data-section="<?= h($link['id']) ?>"
                tabindex="-1"
-               <?= $i === 0 ? 'aria-current="location"' : '' ?>>
-              <?= h($link['label']) ?>
+               <?= $i === 0 && $base === '' ? 'aria-current="location"' : '' ?>>
+              <span class="mobile-link__icon"><?= icon($menuIcons[$link['id']] ?? 'chevron-right') ?></span>
+              <span class="mobile-link__label"><?= h($link['label']) ?></span>
+              <?= icon('chevron-right', 'mobile-link__go') ?>
             </a>
             <?php if ($link['id'] === 'packages'): ?>
               <ul class="mobile-sublist">
                 <?php foreach (PACKAGES as $package): ?>
-                  <li><a href="<?= $base ?>#package-<?= h(package_slug($package)) ?>" class="mobile-sublink" data-package="<?= h(package_slug($package)) ?>" tabindex="-1"><?= h($package['name']) ?><span><?= rwf($package['price']) ?> RWF</span></a></li>
+                  <li>
+                    <a href="<?= $base ?>#package-<?= h(package_slug($package)) ?>" class="mobile-sublink" data-package="<?= h(package_slug($package)) ?>" tabindex="-1">
+                      <?= icon($package['icon'], 'mobile-sublink__icon') ?>
+                      <span class="mobile-sublink__name"><?= h($package['short'] ?? $package['name']) ?></span>
+                      <span class="mobile-sublink__price"><?= rwf($package['price']) ?> RWF</span>
+                    </a>
+                  </li>
                 <?php endforeach; ?>
               </ul>
             <?php endif; ?>
           </li>
         <?php endforeach; ?>
       </ul>
-      <!-- TEMPORARY: Sign in link (remove later) -->
-      <div class="mobile-menu__book mobile-menu__signin"><a href="sign-in.php" class="btn btn--ghost btn--block" tabindex="-1">Sign in</a></div>
-      <?php if (empty($hideBook)): ?>
-        <div class="mobile-menu__book">
-          <a href="get-the-app.php" class="btn btn--primary btn--block" tabindex="-1">Book Now</a>
-        </div>
-      <?php endif; ?>
+      <div class="mobile-menu__actions">
+        <!-- TEMPORARY: Sign in link (remove later) -->
+        <a href="sign-in.php" class="mobile-menu__btn" tabindex="-1"><?= icon('user') ?>Sign in</a>
+        <?php if (empty($hideBook)): ?>
+          <a href="get-the-app.php" class="mobile-menu__btn mobile-menu__btn--accent" tabindex="-1">Book Now<?= icon('arrow-right') ?></a>
+        <?php endif; ?>
+      </div>
     </nav>
   </div>
 </header>

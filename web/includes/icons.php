@@ -45,6 +45,11 @@ function icon(string $name, string $class = ''): string
         'car-wash' => [$line, '<g transform="translate(2.4 4.6) scale(.8)">' . $carBody . '</g>'
             . '<path d="M7.4 1.8c0 0-1.5 1.9-1.5 2.9a1.5 1.5 0 0 0 3 0c0-1-1.5-2.9-1.5-2.9z"/><path d="M12 0.9c0 0-1.5 1.9-1.5 2.9a1.5 1.5 0 0 0 3 0c0-1-1.5-2.9-1.5-2.9z"/><path d="M16.6 1.8c0 0-1.5 1.9-1.5 2.9a1.5 1.5 0 0 0 3 0c0-1-1.5-2.9-1.5-2.9z"/>'],
         'route' => [$line, '<circle cx="6" cy="18" r="2.2"/><path d="M8.2 18h7.3a3 3 0 0 0 0-6h-7a3 3 0 0 1 0-6H15"/><path d="M18 9.4c-1.6 0-2.9-1.3-2.9-2.9S16.4 3.6 18 3.6s2.9 1.3 2.9 2.9-2.9 4.6-2.9 4.6"/><circle cx="18" cy="6.5" r=".8" fill="currentColor"/>'],
+        'home' => [$line, '<path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5h-6v5.5H5.5A1.5 1.5 0 0 1 4 19z"/>'],
+        'clock' => [$line, '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'],
+        'whatsapp' => [$line, '<path d="M4.2 19.8 5.3 16A8.5 8.5 0 1 1 8.4 19z"/><path d="M9.3 8.4c-.4 0-.9.4-.9 1.2 0 1.6 1.7 3.6 3.4 4.6 1.2.7 2.4.9 2.9.4l.6-.7c.2-.3.1-.6-.2-.8l-1.2-.7c-.3-.1-.5 0-.7.2l-.3.4c-.7-.2-1.7-1.1-2-1.9l.4-.3c.2-.2.3-.4.2-.7l-.6-1.3c-.1-.3-.4-.4-.7-.4z" fill="currentColor" stroke="none"/>'],
+        'sms' => [$line, '<rect x="3.5" y="5" width="17" height="12.5" rx="3"/><path d="m8 17.5-2.5 3v-3"/><path d="M7.5 10h9M7.5 13h5.5"/>'],
+        'lock' => [$line, '<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><path d="M12 14.6v2"/>'],
         'id-card' => [$line, '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.5-1.5 1.7-2.3 3.2-2.3s2.7.8 3.2 2.3M14.5 10h3.5M14.5 13.5h3.5"/>'],
         'grid' => [$line, '<rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/>'],
         'search' => [$line, '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>'],

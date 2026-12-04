@@ -195,6 +195,9 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') setMenu(false);
     });
+    document.querySelectorAll('[data-menu-close]').forEach(function (el) {   // tap the dimmed page to close
+      el.addEventListener('click', function () { setMenu(false); });
+    });
     var desktop = window.matchMedia('(min-width: 1024px)');
     var onDesktop = function () { if (desktop.matches) setMenu(false); };
     if (desktop.addEventListener) desktop.addEventListener('change', onDesktop);
