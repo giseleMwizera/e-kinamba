@@ -7,8 +7,8 @@ import '../ui/logo.dart';
 import '../ui/reach_sheet.dart';
 import '../ui/theme.dart';
 
-/// Driver sign in: warm dark screen with an amber glow, white logo with the DRIVER tag, glass pill
-/// fields, an amber pill button. Drivers get their account from E-KINAMBA staff (no sign up), and the
+/// Driver sign in: dark teal screen with a cyan glow, white logo with the DRIVER tag, glass pill
+/// fields, a cyan pill button. Drivers get their account from E-KINAMBA staff (no sign up), and the
 /// API has no password reset yet, so the bottom link calls E-KINAMBA.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -61,13 +61,13 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final pad = MediaQuery.paddingOf(context);
     return Scaffold(
-      backgroundColor: const Color(0xFF140F03),
+      backgroundColor: const Color(0xFF001A20),
       body: Container(
         decoration: const BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Ek.ink, Color(0xFF140F03)]),
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Ek.ink, Color(0xFF001A20)]),
         ),
         child: Stack(children: [
-          // The amber glow on the right
+          // The cyan glow on the right
           Positioned(
             right: -160,
             top: MediaQuery.sizeOf(context).height * 0.3,
