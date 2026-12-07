@@ -2,20 +2,22 @@
 /*
  * Packages: KPI cards, one card per package (price, duration, what's included, bookings and
  * revenue from it), the pickup & delivery fee, and an Edit / New package form.
- * Prices and packages are the real ones (includes/data.php = GET /api/packages, durations from
- * the backend seed). Editing needs an API the backend partner will add: DESIGN ONLY, nothing saved.
+ * Names, descriptions, prices and durations: GET /api/packages (admin_packages()); the icon, short
+ * name and "what's included" are the website's own (PACKAGES in includes/data.php).
+ * The bookings / revenue figures are still SAMPLE DATA: the admin bookings list from the backend
+ * has no package name yet. Editing needs an API the backend partner will add: DESIGN ONLY.
  */
-$durations = [30, 45, 75, 150];
+$packages = admin_packages();
 $bookings = sample_bookings();
 $paid = array_filter($bookings, fn ($b) => $b['payment_status'] === 'paid');
 $rows = [];
-foreach (PACKAGES as $i => $p) {
+foreach ($packages as $i => $p) {
     $mine = array_filter($bookings, fn ($b) => $b['package'] === $p['name']);
     $rev = array_sum(array_column(array_filter($paid, fn ($b) => $b['package'] === $p['name']), 'package_price'));
-    $rows[] = $p + ['duration_minutes' => $durations[$i] ?? 60, 'count' => count($mine), 'revenue' => $rev, 'n' => $i + 1];
+    $rows[] = $p + ['count' => count($mine), 'revenue' => $rev, 'n' => $i + 1];
 }
 $totalBookings = array_sum(array_column($rows, 'count'));
-$top = $rows; usort($top, fn ($a, $b) => $b['count'] <=> $a['count']); $top = $top[0];
+$top = $rows; usort($top, fn ($a, $b) => $b['count'] <=> $a['count']); $top = $top[0] ?? ['short' => '—', 'count' => 0];
 $avg = $paid ? array_sum(array_column($paid, 'total_amount')) / count($paid) : 0;
 $fmtMin = fn (int $m) => $m >= 60 ? intdiv($m, 60) . ' h' . ($m % 60 ? ' ' . ($m % 60) . ' min' : '') : $m . ' min';
 ?>
@@ -43,7 +45,7 @@ $fmtMin = fn (int $m) => $m >= 60 ? intdiv($m, 60) . ' h' . ($m % 60 ? ' ' . ($m
 </section>
 
 <div class="adm-toolbar">
-  <p class="adm-hello">Customers see these packages, in this order, on the website and in the app.</p>
+  <p class="adm-hello">Customers see these packages, in this order, on the website and in the app.<?= API_CONNECTED ? ' Bookings and revenue figures are sample data for now.' : '' ?></p>
   <button type="button" class="btn-sm btn-sm--dark btn-sm--lg" data-fill-dialog="edit-package" data-fill='{"title": "New package", "action": "Add package", "done": "Package added."}'><?= icon('plus') ?>New package</button>
 </div>
 
