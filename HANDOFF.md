@@ -94,7 +94,7 @@ says what each feature would become.
 | `main.js` (342 lines) | `index.php`, `get-the-app.php` | The nav underline follows the section on screen. Phone menu (open/close). Custom dropdown on the contact form. Fade-in animations on scroll. Selects a package card from `#package-<slug>` in the URL. Instant contact-form checks (the server checks the same rules again). | Menu → CSS-only menu or always visible. Dropdown → the browser's normal `<select>`. Form checks → already done by PHP, the errors just show after submitting. Underline, animations → removed. |
 | `auth.js` (~300 lines) | `sign-in.php`, `sign-up.php`, `forgot-password.php` | Show/hide password. Login ↔ sign-up switch with a fade. Instant field checks (same rules as `AuthController.php`); if they pass, the form is sent normally to PHP. It **no longer talks to the API** (moved to PHP on 2026-12-07). Forgot-password steps: code boxes (auto-advance, paste), 30 s resend countdown, live password checklist. | Login/register **already work without JavaScript** (PHP checks the same rules). Forgot-password steps → one PHP page per step. Show/hide password, code-box niceties, countdown → removed. |
 | `welcome.js` (60 lines) | `welcome.php` (phones) | Welcome slideshow: auto-advance, swipe, pause when the tab is hidden. | Static slides (or a CSS-only animation). Swipe would be removed. |
-| `admin.js` (812 lines) | `web/admin/` | Sidebar collapse (remembered in `localStorage`). Opens pages without a full reload. Action dialogs filled from the clicked row, and the two-step confirm (refund). Toast messages. Notification bell list. Global search dropdown. Filter and Sort menus. **Export the table as CSV or a printable page (PDF)**. Calendar pickers on date fields. Styled dropdowns on `<select>`. Hover hints on icon buttons. "Make public" on reviews. | Pages → normal links (full reload). Dialogs → separate pages or forms. Filter/sort/search → `?filter=&sort=&q=` handled by PHP. CSV export → a PHP download. Date and select fields → the browser's own inputs. Toasts → a message after redirect. Bell, hover hints, sidebar collapse → removed or a simpler version. |
+| `admin.js` (812 lines) | `web/admin/` | Sidebar collapse (remembered in `localStorage`). Opens pages without a full reload. Action dialogs filled from the clicked row, and the two-step confirm (refund). Toast messages. Notification bell list. Global search dropdown. Filter and Sort menus. **Export the table as CSV or a printable page (PDF)**. Calendar pickers on date fields. Styled dropdowns on `<select>`. Hover hints on icon buttons. "Make public" on reviews. **Pages of 10 rows on every table.** **Live booking page** (re-checks every 10 s). | Pages → normal links (full reload). Dialogs → separate pages or forms. Filter/sort/search → `?filter=&sort=&q=` handled by PHP. CSV export → a PHP download. Pages of 10 → `?p=2` handled by PHP. Live booking page → reload by hand (or a `<meta http-equiv="refresh">`). Date and select fields → the browser's own inputs. Toasts → a message after redirect. Bell, hover hints, sidebar collapse → removed or a simpler version. |
 
 There are also two small inline `<script>` tags: in `index.php` and `welcome.php`
 (page setup) and in `web/admin/index.php` (restores the collapsed sidebar before the
@@ -133,6 +133,19 @@ page shows). The admin search data is put into the page as JSON in
     number and expired form show clear messages.
 - **Still sample data:** overview, customers, drivers, car washes, payments, reviews, staff,
   the notifications bell, the header search and the date chip.
+- **Live booking page (2026-12-07, no backend change):** `admin.js` re-fetches the open booking page every
+  10 s and redraws it when the status or the number of timeline steps changes (the `data-live-key`
+  on `.bk-head` in `pages/booking.php`). So steps the driver taps appear without a reload. It waits
+  while a dialog is open or a field has focus, pauses when the tab is hidden, and only runs with
+  `API_CONNECTED = true`. Tested: booking 6 moved to "Driver en route" by the driver showed up in about 10 s.
+- **Pagination (2026-12-07):** every admin table and card list (bookings, customers, drivers, staff,
+  payments, car washes, reviews) shows **10 per page** (`makePager` / `PER_PAGE` in `admin.js`,
+  `.pager` in `admin.css`). Filter, search and sort go back to page 1. Export still exports every
+  matching row, not only the visible page. The pager hides when there are 10 rows or fewer.
+  Paging is done in the browser for now; once the lists come from the API with many rows, the
+  backend should page them (`?page=&per_page=`) and PHP should render the pager.
+- **Form fields (2026-12-07):** admin form fields (`.adm-field .input`, selects, textareas) use 14px
+  text and 40px height, smaller than the website's 16px fields.
 - The sidebar's Bookings counter ("2 need a driver") was **removed**. It was sample data. Add it back
   (`.adm-side__count` in `partials/sidebar.php`) once the backend gives that count.
 - These can go live with the **existing** API: the bookings list (`GET /api/bookings`),
@@ -151,6 +164,11 @@ page shows). The admin search data is put into the page as JSON in
 - Already wired in `lib/app_state.dart` through `ekinamba_shared`'s `ApiClient`:
   login, register, me, logout, packages, vehicles (list + add), bookings
   (list + create). The track screen reads `GET /api/bookings/{id}` + `history`.
+- **Live tracking (2026-12-07, no backend change):** the track screen loads the booking as soon as it
+  opens and then every 10 s (`refreshBooking` in `app_state.dart`, timer in `track_screen.dart`).
+  It stops once the booking is completed or cancelled. This also fills the "Updates" timeline:
+  the bookings **list** from the API has no `history`, so before this the timeline stayed empty.
+  The admin page, the customer app and the driver app all read the same `GET /api/bookings/{id}`.
 - **Connected and tested on a phone (2026-12-07):** a customer login works. A driver login gets
   "Wrong phone, email or password." (only the `customer` role is let in, at login and when
   a saved login is restored).
@@ -221,11 +239,13 @@ named after what they connect: `feat/payments-integration`, `feat/photos-integra
    open the booking, click **Mark as payment confirmed**, then type **3** in Driver number and
    click **Assign driver**.
 3. Driver app (`:5070`, `driver@example.rw` / `password`): the job appears. Tap through to "Delivered".
-4. Customer app: the booking's Track screen shows the progress.
-5. Admin: open the booking again and click **Mark as completed**.
+4. Customer app and admin booking page: keep them open. Each step the driver taps shows up within
+   about 10 s, without a reload.
+5. Admin: click **Mark as completed**.
 
 Shortcuts for now: payment isn't real (the admin confirms it), and the driver is typed as a number.
 Test booking **id 2** (EK-2026-588902) was created and completed this way on 2026-12-07.
+Test booking **id 6** (test customer, driver 3) was left at "Driver en route" to try the live updates.
 
 **Next:** nothing more can be connected until the backend adds the endpoints below. Then:
 payments, the drivers list (replace the driver-number box with a dropdown), car washes, photos,
@@ -301,6 +321,10 @@ Found while connecting the admin (2026-12-07):
 8. **Packages:** create, edit, activate/deactivate (admin).
 9. **Contact form:** `POST /api/contact`.
 10. **Notifications:** booking status updates for the customer, new jobs for the driver.
+    Today the screens check every 10 s instead (see "Live booking page" / "Live tracking"). Push
+    (WebSocket, server-sent events or FCM) can replace that later. Optional and cheap meanwhile:
+    `history` in the `GET /api/bookings` list, or `?updated_since=` so a check returns nothing when
+    nothing changed.
 11. **Staff management:** create admin users with a role.
 
 ## How to run
