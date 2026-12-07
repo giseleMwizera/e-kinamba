@@ -132,7 +132,9 @@ page shows). The admin search data is put into the page as JSON in
     assigns driver 3 + car wash 1 → driver moves it to delivered → admin completes. Wrong driver
     number and expired form show clear messages.
 - **Still sample data:** overview, customers, drivers, car washes, payments, reviews, staff,
-  the notifications bell, the header search, the date chip and the sidebar's "need a driver" count.
+  the notifications bell, the header search and the date chip.
+- The sidebar's Bookings counter ("2 need a driver") was **removed**. It was sample data. Add it back
+  (`.adm-side__count` in `partials/sidebar.php`) once the backend gives that count.
 - These can go live with the **existing** API: the bookings list (`GET /api/bookings`),
   booking details (`GET /api/bookings/{id}`), status changes
   (`PATCH /api/bookings/{id}/status`), assigning a driver (`POST /api/bookings/{id}/assign`,
