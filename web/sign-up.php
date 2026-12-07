@@ -1,13 +1,17 @@
 <?php
 /**
  * E-KINAMBA — Create an account page. The layout and form live in includes/partials/auth.php,
- * the sending and checks in assets/js/auth.js.
+ * the sending in includes/auth.php (PHP calls the API), instant field checks in assets/js/auth.js.
  */
 
 declare(strict_types=1);
 
 require __DIR__ . '/includes/helpers.php';
 require __DIR__ . '/includes/data.php';
+require __DIR__ . '/includes/auth.php';
+
+auth_session_start();
+$auth = auth_handle_request('signup');
 ?>
 <!doctype html>
 <html lang="en">
@@ -22,6 +26,6 @@ require __DIR__ . '/includes/data.php';
   <script src="<?= asset('assets/js/auth.js') ?>" defer></script>
 </head>
 <body class="auth-page">
-  <?php partial('auth', ['mode' => 'signup']); ?>
+  <?php partial('auth', ['mode' => 'signup', 'auth' => $auth]); ?>
 </body>
 </html>

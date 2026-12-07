@@ -2,10 +2,9 @@
  *
  * 1. Show / hide password.
  * 2. Login ↔ Create account links: the form fades out, the next page fades in.
- * 3. Sign in / sign up: checks the fields with the same rules as the API, sends them as JSON,
- *    shows the API's field errors under each field, and on success stores the token.
- *      sign in  → POST {API}/auth/login     { identifier, password }
- *      sign up  → POST {API}/auth/register  { full_name, phone, email?, password }
+ * 3. Sign in / sign up: checks the fields instantly with the same rules as the API. If they pass,
+ *    the form is sent normally to the page; PHP (includes/auth.php) calls the API and keeps the
+ *    token in the session. Without JavaScript the form still works: PHP checks the same rules.
  * 4. Forgot password: request → code → new password → done (see initReset).
  */
 (function () {
@@ -15,7 +14,6 @@
   if (!root) return;
 
   var mode = root.getAttribute('data-auth');          // 'signin' | 'signup' | 'forgot'
-  var api = (root.getAttribute('data-api') || '').replace(/\/+$/, '');
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ------------------------------------------------------------------
@@ -112,76 +110,24 @@
     return data;
   }
 
-  function showDone(user) {
-    var first = user && user.full_name ? user.full_name.split(' ')[0] : '';
-    root.querySelector('[data-done-title]').textContent =
-      (mode === 'signup' ? 'Welcome' : 'Welcome back') + (first ? ', ' + first : '') + '!';
-    (root.querySelector('[data-auth-form-wrap]') || form).hidden = true;
-    root.querySelector('[data-auth-done]').hidden = false;
-  }
-
   form.addEventListener('submit', function (e) {
-    e.preventDefault();
     setMessage('');
     var data = collect();
     var errors = validate(data);
     ['full_name', 'phone', 'email', 'identifier', 'password'].forEach(function (k) { setError(k, errors[k]); });
     var keys = Object.keys(errors);
-    if (keys.length) { field(keys[0]).focus(); return; }
+    if (keys.length) { e.preventDefault(); field(keys[0]).focus(); return; }
 
-    // DESIGN MODE (no API yet): the admin account (admin@ekinamba.rw in the seed) opens the admin
-    // dashboard; anyone else is a customer and is sent to get the E-KINAMBA app (the customer app is
-    // the Flutter app in mobile/customer_app). Remove this block when sign in is connected to
-    // POST /auth/login and the user's role decides where to go.
-    if (mode === 'signin') {
-      submitButton.disabled = true;
-      submitLabel.textContent = 'Logging in…';
-      var who = data.identifier.toLowerCase().replace(/\s/g, '');
-      window.location.href = who.indexOf('admin') === 0 ? 'admin/' : 'get-the-app.php';
-      return;
-    }
-
-    if (mode === 'signup' && !data.email) delete data.email;
-    data.device_name = 'web';
-
+    // Valid: let the browser send the form to PHP. Stop a second click from sending it twice.
+    if (submitButton.disabled) { e.preventDefault(); return; }
     submitButton.disabled = true;
     submitLabel.textContent = mode === 'signup' ? 'Creating account…' : 'Logging in…';
+  });
 
-    fetch(api + (mode === 'signup' ? '/auth/register' : '/auth/login'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(data)
-    })
-      .then(function (res) {
-        return res.json().catch(function () { return {}; }).then(function (body) { return { status: res.status, body: body }; });
-      })
-      .then(function (r) {
-        var body = r.body || {};
-        if (r.status >= 200 && r.status < 300) {
-          var payload = body.data || body;
-          try {
-            if (payload.token) localStorage.setItem('ekinamba_token', payload.token);
-          } catch (err) { /* storage blocked: the account still works, just not remembered */ }
-          showDone(payload.user);
-          return;
-        }
-        // Field errors from the API (422), otherwise one message
-        var apiErrors = body.errors || (body.data && body.data.errors) || {};
-        Object.keys(apiErrors).forEach(function (k) {
-          setError(k, Array.isArray(apiErrors[k]) ? apiErrors[k][0] : apiErrors[k]);
-        });
-        if (!Object.keys(apiErrors).length) {
-          if (r.status === 401) setMessage('That phone/email and password don’t match. Please try again.');
-          else setMessage(body.message || 'Something went wrong. Please try again.');
-        }
-      })
-      .catch(function () {
-        setMessage('We couldn’t reach E-KINAMBA right now. Check your connection and try again.');
-      })
-      .then(function () {
-        submitButton.disabled = false;
-        submitLabel.textContent = defaultLabel;
-      });
+  // Back/forward cache: a page restored after leaving it must have its button usable again.
+  window.addEventListener('pageshow', function () {
+    submitButton.disabled = false;
+    submitLabel.textContent = defaultLabel;
   });
 
   /* ------------------------------------------------------------------

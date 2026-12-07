@@ -6,9 +6,11 @@
  * car-washes | packages | payments | reviews | staff
  *
  * DESIGN MODE: everything shown comes from admin/includes/sample.php (sample data shaped like the
- * backend tables) and no action is saved. Sign-in is the website's own page (sign-in.php): the admin account lands here.
- * When the API is connected: POST /api/auth/login sends the admin role here, bookings from
- * GET /api/bookings, assign via POST /api/bookings/{id}/assign, status via PATCH /api/bookings/{id}/status.
+ * backend tables) and no action is saved.
+ * SIGN-IN IS LIVE: only someone signed in through the website's sign-in.php with an admin role
+ * (includes/auth.php, PHP session) can open these pages; anyone else is sent to sign in.
+ * auth_token() is the API token to send with the admin's API calls once they are connected:
+ * bookings from GET /api/bookings, assign via POST /api/bookings/{id}/assign, status via PATCH /api/bookings/{id}/status.
  * The other sections need endpoints the backend partner will add.
  */
 
@@ -16,8 +18,20 @@ declare(strict_types=1);
 
 require __DIR__ . '/../includes/helpers.php';
 require __DIR__ . '/../includes/data.php';
+require __DIR__ . '/../includes/auth.php';
 require __DIR__ . '/includes/sample.php';
 require __DIR__ . '/includes/ui.php';
+
+auth_session_start();
+if (!auth_is_admin()) {
+    if (isset($_GET['partial'])) {          // admin.js then does a normal load, which lands here again
+        http_response_code(401);
+        exit;
+    }
+    header('Location: ../sign-in.php', true, 303);
+    exit;
+}
+$me = auth_user();
 
 $page = (string) ($_GET['page'] ?? 'overview');
 $nav = admin_nav();

@@ -34,10 +34,15 @@ foreach (admin_nav() as $key => $item) {
 
   <div class="adm-side__foot">
     <div class="adm-side__me">
-      <span class="adm-avatar">EA</span>
-      <span class="adm-side__who"><b>E-KINAMBA Admin</b><small>Admin</small></span>
+      <?php
+        $meName = (string) ($me['full_name'] ?? 'E-KINAMBA Admin');
+        $meInitials = implode('', array_map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)), array_slice(preg_split('/\s+/', trim($meName)) ?: [], 0, 2)));
+        $meRole = ucwords(str_replace('_', ' ', (string) ($me['role'] ?? 'admin')));
+      ?>
+      <span class="adm-avatar"><?= h($meInitials) ?></span>
+      <span class="adm-side__who"><b><?= h($meName) ?></b><small><?= h($meRole) ?></small></span>
     </div>
-    <a href="../sign-in.php" class="adm-side__link adm-side__out" data-no-spa title="Log out"><?= icon('logout') ?><span>Log out</span></a>
+    <a href="../sign-out.php" class="adm-side__link adm-side__out" data-no-spa title="Log out"><?= icon('logout') ?><span>Log out</span></a>
   </div>
 </aside>
 <button type="button" class="adm-menu" data-side-open aria-controls="adm-side" aria-expanded="false" aria-label="Open menu"><?= icon('menu') ?></button>

@@ -8,10 +8,11 @@
 
 declare(strict_types=1);
 
-session_start();
-
 require __DIR__ . '/includes/helpers.php';
 require __DIR__ . '/includes/data.php';
+require __DIR__ . '/includes/auth.php';
+
+auth_session_start();
 require __DIR__ . '/includes/contact.php';
 
 $contact = contact_handle_request();

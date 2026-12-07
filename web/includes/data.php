@@ -102,10 +102,19 @@ function package_slug(array $package): string
 }
 
 /**
- * E-KINAMBA API used by the sign-in and sign-up pages (backend/public/index.php).
- * Local dev: php -S 127.0.0.1:8099 backend/public/index.php. Change this for production.
+ * E-KINAMBA API (backend/public/index.php). PHP calls it from the server (includes/auth.php), so
+ * the browser never talks to it directly. Local dev: php -S 127.0.0.1:8099 backend/public/index.php. Change this for production.
  */
 const API_URL = 'http://127.0.0.1:8099/api';
+
+/**
+ * Is the website connected to the API?
+ * true  = sign in / sign up / sign out call the API at API_URL (includes/auth.php). The backend
+ *         and database must be running.
+ * false = DESIGN MODE: sign in / sign up don't call the API. Any password works; an identifier
+ *         starting with "admin" opens the admin, anything else goes to get-the-app.php.
+ */
+const API_CONNECTED = true;
 
 /**
  * Password reset (forgot-password.php).
