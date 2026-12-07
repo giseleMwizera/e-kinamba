@@ -164,6 +164,30 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// Re-read one booking (GET /api/bookings/{id}, the same endpoint the driver app and the admin use).
+  /// The list endpoint has no history, so this is what fills the timeline. Only notifies when something
+  /// changed (status or a new step), so an open screen does not redraw for nothing. Errors are ignored:
+  /// the caller simply tries again on its next tick.
+  Future<void> refreshBooking(int id) async {
+    if (!AppConfig.useApi || !signedIn) return;
+    try {
+      final fresh = _fromApi(await client.booking(id));
+      final i = bookings.indexWhere((b) => b.id == id);
+      if (i >= 0) {
+        final old = bookings[i];
+        if (old.status == fresh.status && old.history.length == fresh.history.length &&
+            old.driver?.name == fresh.driver?.name && old.paymentStatus == fresh.paymentStatus) {
+          return;
+        }
+      }
+      bookings = [
+        for (final b in bookings) b.id == id ? fresh : b,
+        if (i < 0) fresh,
+      ];
+      notifyListeners();
+    } catch (_) {}
+  }
+
   Future<void> _loadFromApi() async {
     final results = await Future.wait([client.packages(), client.vehicles(), client.bookings()]);
     final apiPackages = results[0] as List<api.Package>;
