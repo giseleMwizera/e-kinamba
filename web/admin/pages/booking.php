@@ -1,22 +1,35 @@
 <?php
 /*
  * One booking: summary, customer & car, assign driver + car wash, move status, timeline.
- * Later: GET /api/bookings/{id}, POST /api/bookings/{id}/assign, PATCH /api/bookings/{id}/status.
- * DESIGN MODE: the buttons show a note instead of saving.
+ * Data: GET /api/bookings/{id} (admin_booking()). The buttons are forms that post to
+ * admin/actions.php, which calls POST /api/bookings/{id}/assign or PATCH /api/bookings/{id}/status
+ * and comes back here with a one-time message.
+ * TEMPORARY: the driver is typed as a number until the backend has a drivers list (GET /api/drivers).
+ * The car wash list is still sample data (ids 1 and 2 match the seed) until GET /api/car-washes exists.
  */
-$b = sample_booking((int) ($_GET['id'] ?? 0));
+$flash = admin_flash();
+['booking' => $b, 'error' => $loadError] = admin_booking((int) ($_GET['id'] ?? 0));
+if ($loadError) {
+    echo '<p class="flash flash--error" role="alert">' . h($loadError) . '</p>';
+    echo '<a class="adm-back" href="' . admin_url('bookings') . '">' . icon('arrow-right') . 'All bookings</a>';
+    return;
+}
 if (!$b) {
     echo '<section class="panel"><p>Booking not found. <a class="panel__link" href="' . admin_url('bookings') . '">Back to bookings</a></p></section>';
     return;
 }
 $next = ADMIN_TRANSITIONS[$b['status']];
-$history = sample_history($b);
+$history = admin_history($b);
+$csrf = auth_csrf_token();
 $order = array_keys(ADMIN_STATUSES);
 $canAssign = in_array($b['status'], ['requested', 'payment_confirmed'], true);
 ?>
 <a class="adm-back" href="<?= admin_url('bookings') ?>"><?= icon('arrow-right') ?>All bookings</a>
+<?php if ($flash): ?><p class="flash<?= $flash['type'] === 'error' ? ' flash--error' : '' ?>" role="<?= $flash['type'] === 'error' ? 'alert' : 'status' ?>"><?= h($flash['text']) ?></p><?php endif; ?>
 
-<section class="bk-head">
+<?php /* data-live-key: admin.js re-checks this page every 10 s and redraws it when the status or timeline changes
+         (e.g. the driver moved the job on). Same endpoint as the customer and driver apps: GET /api/bookings/{id}. */ ?>
+<section class="bk-head"<?= API_CONNECTED ? ' data-live-key="' . h($b['status'] . '|' . count($history)) . '"' : '' ?>>
   <div>
     <p class="bk-head__ref"><?= h($b['reference']) ?></p>
     <h2 class="bk-head__title"><?= h($b['package']) ?> for <?= h($b['customer']) ?></h2>
@@ -31,21 +44,20 @@ $canAssign = in_array($b['status'], ['requested', 'payment_confirmed'], true);
     <section class="panel<?= $canAssign ? ' panel--attention' : '' ?>" id="assign">
       <header class="panel__head"><span class="panel__icon"><?= icon('steering-wheel') ?></span><h2>Driver &amp; car wash</h2></header>
       <?php if ($canAssign): ?>
-        <form class="assign" data-demo-form data-done="Driver assigned. They see the job in the driver app.">
+        <form class="assign" method="post" action="actions.php">
+          <input type="hidden" name="csrf" value="<?= h($csrf) ?>">
+          <input type="hidden" name="action" value="assign">
+          <input type="hidden" name="id" value="<?= (int) $b['id'] ?>">
+          <!-- TEMPORARY: a number until the backend has a drivers list (GET /api/drivers) -->
           <label class="adm-field">
-            <span>Driver</span>
-            <select class="input">
-              <option value="">Choose a driver</option>
-              <?php foreach (sample_drivers() as $d): ?>
-                <option <?= $d['availability'] !== 'available' ? 'disabled' : '' ?>><?= h($d['full_name']) ?> · <?= h(ucfirst($d['availability'])) ?></option>
-              <?php endforeach; ?>
-            </select>
+            <span>Driver number <em>(ID, e.g. 3 for the demo driver)</em></span>
+            <input class="input" type="number" name="driver_id" min="1" step="1" inputmode="numeric" placeholder="3" required>
           </label>
           <label class="adm-field">
             <span>Partner car wash <em>(optional)</em></span>
-            <select class="input">
+            <select class="input" name="car_wash_id">
               <option value="">No car wash yet</option>
-              <?php foreach (sample_car_washes() as $w): ?><option><?= h($w['name']) ?> · <?= h($w['area']) ?></option><?php endforeach; ?>
+              <?php foreach (sample_car_washes() as $w): if ($w['status'] !== 'active') continue; ?><option value="<?= (int) $w['id'] ?>"><?= h($w['name']) ?> · <?= h($w['area']) ?></option><?php endforeach; ?>
             </select>
           </label>
           <button type="submit" class="btn-sm btn-sm--accent btn-sm--lg">Assign driver</button>
@@ -62,15 +74,18 @@ $canAssign = in_array($b['status'], ['requested', 'payment_confirmed'], true);
     <section class="panel">
       <header class="panel__head"><span class="panel__icon"><?= icon('route') ?></span><h2>Update status</h2></header>
       <?php if ($next): ?>
-        <div class="moves" data-demo-form>
+        <form class="moves" method="post" action="actions.php">
+          <input type="hidden" name="csrf" value="<?= h($csrf) ?>">
+          <input type="hidden" name="action" value="status">
+          <input type="hidden" name="id" value="<?= (int) $b['id'] ?>">
           <?php foreach ($next as $to): ?>
             <?php if ($to === 'cancelled'): ?>
               <button type="button" class="btn-sm btn-sm--danger" data-dialog-open="cancel-booking">Cancel booking</button>
             <?php else: ?>
-              <button type="button" class="btn-sm btn-sm--accent" data-demo-btn data-done="Status changed to <?= h(strtolower(ADMIN_STATUSES[$to]['label'])) ?>.">Mark as <?= h(strtolower(ADMIN_STATUSES[$to]['label'])) ?></button>
+              <button type="submit" class="btn-sm btn-sm--accent" name="status" value="<?= h($to) ?>">Mark as <?= h(strtolower(ADMIN_STATUSES[$to]['label'])) ?></button>
             <?php endif; ?>
           <?php endforeach; ?>
-        </div>
+        </form>
       <?php else: ?>
         <p class="panel__text">This booking is <?= h(strtolower(ADMIN_STATUSES[$b['status']]['label'])) ?>. No further steps.</p>
       <?php endif; ?>
@@ -111,7 +126,7 @@ $canAssign = in_array($b['status'], ['requested', 'payment_confirmed'], true);
         <div><dt><?= h($b['package']) ?></dt><dd><?= rwf($b['package_price']) ?> RWF</dd></div>
         <div><dt>Pickup &amp; delivery</dt><dd><?= rwf($b['collection_fee']) ?> RWF</dd></div>
         <div class="facts__total"><dt>Total</dt><dd><?= rwf($b['total_amount']) ?> RWF</dd></div>
-        <div><dt>Method</dt><dd><?= $b['payment_method'] ? 'MTN MoMo' : '<span class="tbl__none">Not paid yet</span>' ?></dd></div>
+        <div><dt>Method</dt><dd><?= $b['payment_method'] ? h(PAYMENT_METHODS[$b['payment_method']] ?? $b['payment_method']) : '<span class="tbl__none">Not paid yet</span>' ?></dd></div>
         <div><dt>Status</dt><dd><?= payment_chip($b['payment_status']) ?></dd></div>
       </dl>
     </section>
@@ -130,10 +145,13 @@ $canAssign = in_array($b['status'], ['requested', 'payment_confirmed'], true);
 <?php if (in_array('cancelled', $next ?? [], true)): $isPaid = $b['payment_status'] === 'paid'; ?>
 <!-- Cancel booking: reason (bookings.cancel_reason) and, when paid, the refund -->
 <dialog class="adm-dialog adm-dialog--sm" id="cancel-booking" aria-labelledby="cancel-title">
-  <form method="dialog" class="adm-dialog__box" data-demo-form>
+  <form method="post" action="actions.php" class="adm-dialog__box">
+    <input type="hidden" name="csrf" value="<?= h($csrf) ?>">
+    <input type="hidden" name="action" value="status">
+    <input type="hidden" name="id" value="<?= (int) $b['id'] ?>">
     <header class="adm-dialog__head">
       <h2 id="cancel-title">Cancel booking <?= h($b['reference']) ?>?</h2>
-      <button type="submit" value="close" class="adm-dialog__x" aria-label="Close"><?= icon('close') ?></button>
+      <button type="submit" formmethod="dialog" formnovalidate value="close" class="adm-dialog__x" aria-label="Close"><?= icon('close') ?></button>
     </header>
     <dl class="sumbox">
       <div><dt>Customer</dt><dd><?= h($b['customer']) ?></dd></div>
@@ -151,13 +169,15 @@ $canAssign = in_array($b['status'], ['requested', 'payment_confirmed'], true);
       </select>
     </label>
     <label class="adm-field"><span>Note to the customer <em>(optional)</em></span><textarea class="input input--textarea" rows="3" name="note" placeholder="We are sorry, …"></textarea></label>
-    <?php if ($isPaid): ?>
+    <?php if ($isPaid && !API_CONNECTED): ?>
       <label class="adm-check"><input type="checkbox" name="refund" checked> Refund <?= rwf($b['total_amount']) ?> RWF to the customer</label>
+    <?php elseif ($isPaid): ?>
+      <p class="adm-dialog__hint">Refunds can't be made here yet (the backend has no refund endpoint). Refund <?= rwf($b['total_amount']) ?> RWF by hand.</p>
     <?php endif; ?>
-    <p class="adm-dialog__hint">The customer gets a text message. A cancelled booking cannot be opened again.</p>
+    <p class="adm-dialog__hint"><?= API_CONNECTED ? 'The customer sees it in the app.' : 'The customer gets a text message.' ?> A cancelled booking cannot be opened again.</p>
     <footer class="adm-dialog__foot">
-      <button type="submit" value="close" class="btn-sm btn-sm--lg">Keep booking</button>
-      <button type="button" class="btn-sm btn-sm--danger btn-sm--lg" data-demo-btn data-done="Booking cancelled. The customer gets a message.">Cancel booking</button>
+      <button type="submit" formmethod="dialog" formnovalidate value="close" class="btn-sm btn-sm--lg">Keep booking</button>
+      <button type="submit" name="status" value="cancelled" class="btn-sm btn-sm--danger btn-sm--lg">Cancel booking</button>
     </footer>
   </form>
 </dialog>

@@ -24,7 +24,7 @@ foreach (admin_nav() as $key => $item) {
             <a href="<?= admin_url($key) ?>" class="adm-side__link<?= $key === $current ? ' is-active' : '' ?>" data-nav="<?= h($key) ?>"
                data-tip="<?= h($item['label']) ?>" data-tip-pos="right" <?= $key === $current ? 'aria-current="page"' : '' ?>>
               <?= icon($item['icon']) ?><span><?= h($item['label']) ?></span>
-              <?php if ($key === 'bookings'): ?><em class="adm-side__count" aria-label="2 need a driver">2</em><?php endif; ?>
+              <?php /* Bookings counter ("N need a driver", .adm-side__count): add it back once the backend gives that count. */ ?>
             </a>
           </li>
         <?php endforeach; ?>

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../data/models.dart';
@@ -10,9 +12,42 @@ import 'home_screen.dart' show DriverRow;
 /// One booking: the trip drawn as a map, where the car is now, the five steps, the driver,
 /// photos at pickup, every update with its time, the details and the bill.
 /// GET /api/bookings/{id} (status, history, driver, car wash, payment).
-class TrackScreen extends StatelessWidget {
+class TrackScreen extends StatefulWidget {
   const TrackScreen({super.key, required this.booking});
   final Booking booking;
+
+  @override
+  State<TrackScreen> createState() => _TrackScreenState();
+}
+
+/// Live: re-reads this booking now and every 10 s while the screen is open, so steps the driver
+/// taps show up on their own. Stops once the booking is finished (completed or cancelled).
+class _TrackScreenState extends State<TrackScreen> {
+  static const _every = Duration(seconds: 10);
+  Timer? _timer;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_timer != null) return;
+    final state = AppScope.of(context);
+    state.refreshBooking(widget.booking.id);
+    _timer = Timer.periodic(_every, (_) {
+      if (!mounted) return;
+      final b = state.bookings.where((x) => x.id == widget.booking.id).firstOrNull;
+      if (b != null && (b.status == 'completed' || b.status == 'cancelled')) {
+        _timer?.cancel();
+        return;
+      }
+      state.refreshBooking(widget.booking.id);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
 
   static const _flow = [
     'requested',
@@ -33,7 +68,7 @@ class TrackScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     // Read the live copy (status may have changed since the screen opened)
-    final b = state.bookings.firstWhere((x) => x.id == booking.id, orElse: () => booking);
+    final b = state.bookings.firstWhere((x) => x.id == widget.booking.id, orElse: () => widget.booking);
     final cancelled = b.status == 'cancelled';
     final active = b.isActive;
     final step = stepIndex(b.status);

@@ -94,7 +94,7 @@ says what each feature would become.
 | `main.js` (342 lines) | `index.php`, `get-the-app.php` | The nav underline follows the section on screen. Phone menu (open/close). Custom dropdown on the contact form. Fade-in animations on scroll. Selects a package card from `#package-<slug>` in the URL. Instant contact-form checks (the server checks the same rules again). | Menu → CSS-only menu or always visible. Dropdown → the browser's normal `<select>`. Form checks → already done by PHP, the errors just show after submitting. Underline, animations → removed. |
 | `auth.js` (~300 lines) | `sign-in.php`, `sign-up.php`, `forgot-password.php` | Show/hide password. Login ↔ sign-up switch with a fade. Instant field checks (same rules as `AuthController.php`); if they pass, the form is sent normally to PHP. It **no longer talks to the API** (moved to PHP on 2026-12-07). Forgot-password steps: code boxes (auto-advance, paste), 30 s resend countdown, live password checklist. | Login/register **already work without JavaScript** (PHP checks the same rules). Forgot-password steps → one PHP page per step. Show/hide password, code-box niceties, countdown → removed. |
 | `welcome.js` (60 lines) | `welcome.php` (phones) | Welcome slideshow: auto-advance, swipe, pause when the tab is hidden. | Static slides (or a CSS-only animation). Swipe would be removed. |
-| `admin.js` (812 lines) | `web/admin/` | Sidebar collapse (remembered in `localStorage`). Opens pages without a full reload. Action dialogs filled from the clicked row, and the two-step confirm (refund). Toast messages. Notification bell list. Global search dropdown. Filter and Sort menus. **Export the table as CSV or a printable page (PDF)**. Calendar pickers on date fields. Styled dropdowns on `<select>`. Hover hints on icon buttons. "Make public" on reviews. | Pages → normal links (full reload). Dialogs → separate pages or forms. Filter/sort/search → `?filter=&sort=&q=` handled by PHP. CSV export → a PHP download. Date and select fields → the browser's own inputs. Toasts → a message after redirect. Bell, hover hints, sidebar collapse → removed or a simpler version. |
+| `admin.js` (812 lines) | `web/admin/` | Sidebar collapse (remembered in `localStorage`). Opens pages without a full reload. Action dialogs filled from the clicked row, and the two-step confirm (refund). Toast messages. Notification bell list. Global search dropdown. Filter and Sort menus. **Export the table as CSV or a printable page (PDF)**. Calendar pickers on date fields. Styled dropdowns on `<select>`. Hover hints on icon buttons. "Make public" on reviews. **Pages of 10 rows on every table.** **Live booking page** (re-checks every 10 s). | Pages → normal links (full reload). Dialogs → separate pages or forms. Filter/sort/search → `?filter=&sort=&q=` handled by PHP. CSV export → a PHP download. Pages of 10 → `?p=2` handled by PHP. Live booking page → reload by hand (or a `<meta http-equiv="refresh">`). Date and select fields → the browser's own inputs. Toasts → a message after redirect. Bell, hover hints, sidebar collapse → removed or a simpler version. |
 
 There are also two small inline `<script>` tags: in `index.php` and `welcome.php`
 (page setup) and in `web/admin/index.php` (restores the collapsed sidebar before the
@@ -115,8 +115,39 @@ page shows). The admin search data is put into the page as JSON in
 - Fixed 2026-12-07: the notifications panel and search results opened **behind** the cards.
   Every block has a rise-in animation, which gives each one its own layer. `.pg-head` in
   `admin.css` now has `position: relative; z-index: 20`, so the header's panels sit on top.
-- **The pages are still design mode:** data comes from `web/admin/includes/sample.php`
-  (shaped like the DB tables), and no action is saved.
+- **Connected to the backend (branch `feat/admin-bookings-integration`):**
+  - `web/admin/includes/api.php` calls the API with the admin's token and returns data in the same
+    shape as the sample data, so the templates barely changed. With `API_CONNECTED = false`
+    it returns the sample data.
+  - **Bookings list** (`pages/bookings.php`) ← `GET /api/bookings`.
+  - **Booking details + timeline** (`pages/booking.php`) ← `GET /api/bookings/{id}`.
+  - **Buttons** are real forms posting to `web/admin/actions.php` (CSRF, Post/Redirect/Get, one-time
+    message): "Mark as …" and "Cancel booking" → `PATCH /api/bookings/{id}/status`, "Assign driver"
+    → `POST /api/bookings/{id}/assign`.
+  - **TEMPORARY:** the driver is typed as a **number** (seed driver = 3) because there's no drivers
+    list endpoint. The car wash dropdown is still sample data (ids 1 and 2 match the seed).
+  - **Packages page** names, descriptions, prices and durations ← `GET /api/packages`. Its bookings
+    and revenue figures are still sample data.
+  - Tested 2026-12-07 against the real backend: customer books → admin confirms payment →
+    assigns driver 3 + car wash 1 → driver moves it to delivered → admin completes. Wrong driver
+    number and expired form show clear messages.
+- **Still sample data:** overview, customers, drivers, car washes, payments, reviews, staff,
+  the notifications bell, the header search and the date chip.
+- **Live booking page (2026-12-07, no backend change):** `admin.js` re-fetches the open booking page every
+  10 s and redraws it when the status or the number of timeline steps changes (the `data-live-key`
+  on `.bk-head` in `pages/booking.php`). So steps the driver taps appear without a reload. It waits
+  while a dialog is open or a field has focus, pauses when the tab is hidden, and only runs with
+  `API_CONNECTED = true`. Tested: booking 6 moved to "Driver en route" by the driver showed up in about 10 s.
+- **Pagination (2026-12-07):** every admin table and card list (bookings, customers, drivers, staff,
+  payments, car washes, reviews) shows **10 per page** (`makePager` / `PER_PAGE` in `admin.js`,
+  `.pager` in `admin.css`). Filter, search and sort go back to page 1. Export still exports every
+  matching row, not only the visible page. The pager hides when there are 10 rows or fewer.
+  Paging is done in the browser for now; once the lists come from the API with many rows, the
+  backend should page them (`?page=&per_page=`) and PHP should render the pager.
+- **Form fields (2026-12-07):** admin form fields (`.adm-field .input`, selects, textareas) use 14px
+  text and 40px height, smaller than the website's 16px fields.
+- The sidebar's Bookings counter ("2 need a driver") was **removed**. It was sample data. Add it back
+  (`.adm-side__count` in `partials/sidebar.php`) once the backend gives that count.
 - These can go live with the **existing** API: the bookings list (`GET /api/bookings`),
   booking details (`GET /api/bookings/{id}`), status changes
   (`PATCH /api/bookings/{id}/status`), assigning a driver (`POST /api/bookings/{id}/assign`,
@@ -133,6 +164,11 @@ page shows). The admin search data is put into the page as JSON in
 - Already wired in `lib/app_state.dart` through `ekinamba_shared`'s `ApiClient`:
   login, register, me, logout, packages, vehicles (list + add), bookings
   (list + create). The track screen reads `GET /api/bookings/{id}` + `history`.
+- **Live tracking (2026-12-07, no backend change):** the track screen loads the booking as soon as it
+  opens and then every 10 s (`refreshBooking` in `app_state.dart`, timer in `track_screen.dart`).
+  It stops once the booking is completed or cancelled. This also fills the "Updates" timeline:
+  the bookings **list** from the API has no `history`, so before this the timeline stayed empty.
+  The admin page, the customer app and the driver app all read the same `GET /api/bookings/{id}`.
 - **Connected and tested on a phone (2026-12-07):** a customer login works. A driver login gets
   "Wrong phone, email or password." (only the `customer` role is let in, at login and when
   a saved login is restored).
@@ -184,26 +220,42 @@ page shows). The admin search data is put into the page as JSON in
   that an account exists or which role it has (2026-12-07).
 
 ### Integration status
-Integration has **started** (2026-12-07):
+**Everything the backend can do today is connected** (2026-12-07). Branches:
+`frontend-design` (merged into `main`: screens, website sign-in in PHP, both apps connected) and
+`feat/admin-bookings-integration` (admin bookings and packages). Later rounds get their own branch
+named after what they connect: `feat/payments-integration`, `feat/photos-integration`, and so on.
 
 | Part | Connected to the backend? | Tested |
 |---|---|---|
 | Website sign in / sign up / sign out (PHP) | ✅ Yes (`API_CONNECTED = true`) | Admin login against the real backend |
-| Admin dashboard pages | ❌ Not yet (sample data). Only the sign-in protecting it is real | — |
+| Admin bookings list, booking details, status, assign, packages | ✅ Yes | Full booking flow against the real backend |
+| Other admin pages | ❌ Not yet (no backend endpoints) | — |
 | Customer app | ✅ Yes (login, register, packages, cars, bookings, tracking) | Logins and the role check on a phone |
 | Driver app | ✅ Yes (login, jobs, job details, status steps) | Logins and the role check on a phone |
 
-Next frontend steps:
-1. Test the whole flow with real data: a customer books → admin confirms payment and assigns
-   the driver → the driver moves the job step by step → the customer sees it on Track.
-   (Until the admin pages are connected, the admin steps have to go through the API directly.)
-2. Connect the admin pages that have endpoints: the bookings list, booking details, status, assign
-   driver (needs a drivers list from the backend) and packages.
-3. Everything else waits for the backend endpoints listed below.
+**Test the whole flow in the screens:**
+1. Customer app (`:5050`, `customer@example.rw` / `password`): book a wash.
+2. Website admin (`127.0.0.1:8000/sign-in.php`, `admin@ekinamba.rw` / `admin123`): go to Bookings,
+   open the booking, click **Mark as payment confirmed**, then type **3** in Driver number and
+   click **Assign driver**.
+3. Driver app (`:5070`, `driver@example.rw` / `password`): the job appears. Tap through to "Delivered".
+4. Customer app and admin booking page: keep them open. Each step the driver taps shows up within
+   about 10 s, without a reload.
+5. Admin: click **Mark as completed**.
+
+Shortcuts for now: payment isn't real (the admin confirms it), and the driver is typed as a number.
+Test booking **id 2** (EK-2026-588902) was created and completed this way on 2026-12-07.
+Test booking **id 6** (test customer, driver 3) was left at "Driver en route" to try the live updates.
+
+**Next:** nothing more can be connected until the backend adds the endpoints below. Then:
+payments, the drivers list (replace the driver-number box with a dropdown), car washes, photos,
+reviews, account settings, and the remaining admin pages.
 
 **Server setup for testing:** MariaDB running; API with `php -S 0.0.0.0:8099 backend/public/index.php`
-(`0.0.0.0` so phones can reach it); website with `php -S 127.0.0.1:8000 -t web`; app builds on
-5050 / 5070 (see "Running the apps on a phone").
+(`0.0.0.0` so phones can reach it); website with `php -S 127.0.0.1:8000 -t web`; app builds with
+`php -S 0.0.0.0:5050 -t mobile/customer_app/build/web` and
+`php -S 0.0.0.0:5070 -t mobile/driver_app/build/web` (see "Running the apps on a phone").
+These servers stop when their window closes, so start them again before testing.
 
 ## Backend: what's ready and what's missing (as of 2026-12-07)
 
@@ -235,12 +287,31 @@ others in the schema). There is no plain `admin` role.
 4. **`POST /api/bookings` ignores `pickup_lat/lng` and `delivery_lat/lng`** even though
    the columns exist, so the location picked on the customer app's map is lost.
 
+Found while connecting the admin (2026-12-07):
+
+5. **The admin bookings list is missing fields.** For admins, `GET /api/bookings` returns no car
+   (make/model/plate), package name or car wash name (customers and drivers do get car and
+   package). The admin table shows "—" for them, and the packages page can't count bookings.
+6. **Confirming payment doesn't mark it paid.** Moving a booking to `payment_confirmed` leaves
+   `payment_status = 'pending'`, so a completed booking still shows "Pending" payment.
+7. **Cancelling doesn't save the reason.** The status endpoint only stores a `note` in the history;
+   `bookings.cancel_reason` is never filled (the admin sends "reason: note" as the note for now).
+   There's also no refund endpoint.
+8. **The history has no names.** `history[]` gives `changed_by` as a user id only. The admin shows
+   the customer, driver or signed-in admin when the id matches one of them, otherwise "Admin".
+9. **Admin roles don't match.** The website lets 7 admin roles into the dashboard, but the backend
+   allows only `super_admin`, `operations_manager`, `dispatcher` and `customer_support` to
+   change status or assign. `finance_officer`, `driver_manager` and `partner_manager` get
+   "Your role is not allowed to do this."
+10. **No car washes list** (`GET /api/car-washes`) for the "Partner car wash" dropdown.
+
 ### Endpoints the frontend still needs (priority order)
 1. **Payments:** start a MoMo / Airtel / card payment, then handle the provider's callback.
    The callback writes to `payments`, sets `bookings.payment_status`/`payment_method` and moves the
    booking to `payment_confirmed`.
 2. **Admin lists:** drivers (with availability), customers, car washes, payments,
-   plus dashboard overview stats.
+   plus dashboard overview stats. **The drivers list is the most urgent:** until it exists, the
+   admin types the driver's number to assign a booking.
 3. **Before/after photos:** upload (driver) + list (`booking_photos`, `storage/uploads/`).
 4. **Reviews:** a customer rates a completed booking. Admin lists reviews.
 5. **Driver profile:** read and update `driver_profiles` (availability, rating, total jobs).
@@ -250,6 +321,10 @@ others in the schema). There is no plain `admin` role.
 8. **Packages:** create, edit, activate/deactivate (admin).
 9. **Contact form:** `POST /api/contact`.
 10. **Notifications:** booking status updates for the customer, new jobs for the driver.
+    Today the screens check every 10 s instead (see "Live booking page" / "Live tracking"). Push
+    (WebSocket, server-sent events or FCM) can replace that later. Optional and cheap meanwhile:
+    `history` in the `GET /api/bookings` list, or `?updated_since=` so a check returns nothing when
+    nothing changed.
 11. **Staff management:** create admin users with a role.
 
 ## How to run

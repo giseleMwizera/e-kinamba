@@ -62,10 +62,11 @@ function availability_chip(string $a): string
     return '<span class="chip chip--' . ($map[$a] ?? 'muted') . '"><i></i>' . h(ucfirst($a)) . '</span>';
 }
 
-/** "2026-12-02 09:42" → "Today, 09:42" / "Yesterday, 16:22" / "29 Nov, 13:12" (sample "today" = 2 Dec 2026). */
+/** "2026-12-02 09:42" → "Today, 09:42" / "Yesterday, 16:22" / "29 Nov, 13:12". Today is the real date when the
+    API is connected, 2 Dec 2026 for the sample data. */
 function admin_when(string $dt): string
 {
-    $today = '2026-12-02';
+    $today = API_CONNECTED ? date('Y-m-d') : '2026-12-02';
     $d = substr($dt, 0, 10);
     $t = substr($dt, 11, 5);
     if ($d === $today) {
