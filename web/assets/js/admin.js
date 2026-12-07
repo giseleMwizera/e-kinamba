@@ -97,6 +97,37 @@
   });
   window.addEventListener('popstate', function () { go(location.href, false); });
 
+  /* ---------- Live booking page ----------
+   * On a booking page ([data-live-key]) re-fetch the same page every 10 s. When the key (status + number of
+   * timeline steps) changed, e.g. the driver tapped the next step, swap in the new content.
+   * Skipped while the tab is hidden, a dialog is open, or the admin is typing in a field. */
+  var LIVE_MS = 10000;
+  setInterval(function () {
+    var mark = main.querySelector('[data-live-key]');
+    if (!mark || document.hidden || main.classList.contains('is-loading')) return;
+    if (main.querySelector('dialog[open]')) return;
+    var f = document.activeElement;
+    if (f && main.contains(f) && f.matches('input, textarea, select')) return;
+    var mine = ticket;
+    var partial = new URL(location.href);
+    partial.searchParams.set('partial', '1');
+    partial.hash = '';
+    fetch(partial.toString())
+      .then(function (res) { if (!res.ok) throw new Error(String(res.status)); return res.text(); })
+      .then(function (html) {
+        if (mine !== ticket) return;                 // admin navigated meanwhile
+        var box = document.createElement('div');
+        box.innerHTML = html;
+        var fresh = box.querySelector('[data-live-key]');
+        var now = main.querySelector('[data-live-key]');
+        if (!fresh || !now || fresh.getAttribute('data-live-key') === now.getAttribute('data-live-key')) return;
+        if (main.querySelector('dialog[open]')) return;
+        main.innerHTML = html;
+        initPage(main);
+      })
+      .catch(function () { /* try again on the next tick */ });
+  }, LIVE_MS);
+
   /* ---------- 3. Per-page behaviour ---------- */
   function initPage(scope) {
     enhanceSelects(scope);

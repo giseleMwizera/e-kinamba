@@ -27,7 +27,9 @@ $canAssign = in_array($b['status'], ['requested', 'payment_confirmed'], true);
 <a class="adm-back" href="<?= admin_url('bookings') ?>"><?= icon('arrow-right') ?>All bookings</a>
 <?php if ($flash): ?><p class="flash<?= $flash['type'] === 'error' ? ' flash--error' : '' ?>" role="<?= $flash['type'] === 'error' ? 'alert' : 'status' ?>"><?= h($flash['text']) ?></p><?php endif; ?>
 
-<section class="bk-head">
+<?php /* data-live-key: admin.js re-checks this page every 10 s and redraws it when the status or timeline changes
+         (e.g. the driver moved the job on). Same endpoint as the customer and driver apps: GET /api/bookings/{id}. */ ?>
+<section class="bk-head"<?= API_CONNECTED ? ' data-live-key="' . h($b['status'] . '|' . count($history)) . '"' : '' ?>>
   <div>
     <p class="bk-head__ref"><?= h($b['reference']) ?></p>
     <h2 class="bk-head__title"><?= h($b['package']) ?> for <?= h($b['customer']) ?></h2>
