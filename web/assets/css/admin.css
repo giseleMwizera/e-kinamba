@@ -1047,3 +1047,7 @@ tr.is-focus > td:first-child { animation: row-focus 2.6s var(--ease), row-focus-
   .meters li:nth-child(4) .meters__track i { animation-delay: 560ms; }
   .meters li:nth-child(5) .meters__track i { animation-delay: 630ms; }
 }
+
+/* One-time message after an admin action (admin/actions.php) or a failed API call. */
+.flash { margin: 0 0 16px; padding: 12px 16px; border-radius: 14px; font-size: 14px; font-weight: 500; background: #e3f7ee; color: #14643f; box-shadow: 0 0 0 1px #bfe8d3; }
+.flash--error { background: #fdecea; color: #a3261b; box-shadow: 0 0 0 1px #f6c9c4; }

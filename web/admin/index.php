@@ -20,6 +20,7 @@ require __DIR__ . '/../includes/helpers.php';
 require __DIR__ . '/../includes/data.php';
 require __DIR__ . '/../includes/auth.php';
 require __DIR__ . '/includes/sample.php';
+require __DIR__ . '/includes/api.php';
 require __DIR__ . '/includes/ui.php';
 
 auth_session_start();
