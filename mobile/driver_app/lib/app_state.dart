@@ -72,12 +72,15 @@ class AppState extends ChangeNotifier {
   Future<void> login(String identifier, String password) async {
     if (AppConfig.useApi) {
       final u = await client.login(identifier, password);
+      // Only drivers use this app: other accounts are signed out again at once and get the
+      // SAME error as a wrong password (401), so the app never reveals that the account exists
+      // or which role it has.
       if (u.role != 'driver') {
         try {
           await client.logout();
         } catch (_) {}
         client.setToken(null);
-        throw api.ApiException(403, 'This app is for E-KINAMBA drivers. Customers use the E-KINAMBA app.');
+        throw api.ApiException(401, 'Invalid credentials.');
       }
       _setUser(u);
       await refresh();

@@ -46,7 +46,9 @@ class AppState extends ChangeNotifier {
       if (token != null) {
         client.setToken(token);
         try {
-          _setUser(await client.me());
+          final u = await client.me();
+          if (u.role != 'customer') throw StateError('not a customer');
+          _setUser(u);
           await _loadFromApi();
           signedIn = true;
         } catch (_) {
@@ -78,7 +80,18 @@ class AppState extends ChangeNotifier {
 
   Future<void> login(String identifier, String password) async {
     if (AppConfig.useApi) {
-      _setUser(await client.login(identifier, password));
+      final u = await client.login(identifier, password);
+      // Only customers use this app: other accounts are signed out again at once and get the
+      // SAME error as a wrong password (401), so the app never reveals that the account exists
+      // or which role it has.
+      if (u.role != 'customer') {
+        try {
+          await client.logout();
+        } catch (_) {}
+        client.setToken(null);
+        throw api.ApiException(401, 'Invalid credentials.');
+      }
+      _setUser(u);
       await _afterApiSignIn();
     } else {
       await Future.delayed(const Duration(milliseconds: 600));
