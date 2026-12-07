@@ -73,7 +73,10 @@
 .adm__main > * { min-width: 0; }
 @media (min-width: 1024px) { .adm__main { padding: 22px 28px 48px; } }
 
-.pg-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; padding-left: 52px; }
+/* position + z-index: the header's search results and notifications open over the cards below.
+   Every block in .adm__main has the rise-in animation, which makes each one its own layer, so
+   without this the later cards are painted on top of the header's panels. */
+.pg-head { position: relative; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; padding-left: 52px; }
 @media (min-width: 1024px) { .pg-head { padding-left: 0; } }
 .pg-head__title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
 .pg-head__title:focus { outline: none; }
