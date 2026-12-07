@@ -95,3 +95,25 @@ New files: `DriverController`, `CarWashController`, `CustomerController`, `Admin
 - **After each phase,** the frontend connects to it on its own branch, e.g. `feat/payments-integration`.
 
 **Order:** 0, then 1, then 2, then 3, then 4–9 as needed, and 10 before going live.
+
+---
+
+## When to integrate: one feature at a time
+Integrate as you go, one feature (a group of endpoints) at a time. Don't build the whole backend first.
+
+**Why not build everything first and integrate later:**
+- Problems show up late. We already saw this: the bookings list was missing the package and car, and history had no names. With everything built first, dozens of gaps like that would appear at the end, all at once.
+- Nothing works end to end for months, so the PM can't see real progress.
+- Fixing a design mistake late means changing many endpoints that depend on it.
+
+**Why not integrate after every single endpoint:**
+- One endpoint alone is often not useful. Payments need "start payment", "callback" and "list" together before the screen works.
+- Too many tiny PRs and too much switching back and forth.
+
+**The way we work:**
+1. Backend builds one feature, e.g. the **drivers list** (Phase 1), and merges it.
+2. Frontend connects it right away on its own branch (`feat/drivers-integration`).
+3. Test the full flow on screen. Any gap goes straight back to the backend while it's fresh.
+4. Move to the next feature.
+
+**Work in parallel:** while the backend builds feature 2, the frontend integrates feature 1. Agree on the request and response shape (fields and example JSON) **before** the backend starts each feature. Then the frontend can prepare the screen early, and nobody waits.
