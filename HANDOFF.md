@@ -200,7 +200,10 @@ page shows). The admin search data is put into the page as JSON in
   that an account exists or which role it has (2026-12-07).
 
 ### Integration status
-Integration has **started** (2026-12-07):
+**Everything the backend can do today is connected** (2026-12-07). Branches:
+`frontend-design` (merged into `main`: screens, website sign-in in PHP, both apps connected) and
+`feat/admin-bookings-integration` (admin bookings and packages). Later rounds get their own branch
+named after what they connect: `feat/payments-integration`, `feat/photos-integration`, and so on.
 
 | Part | Connected to the backend? | Tested |
 |---|---|---|
@@ -210,17 +213,27 @@ Integration has **started** (2026-12-07):
 | Customer app | ✅ Yes (login, register, packages, cars, bookings, tracking) | Logins and the role check on a phone |
 | Driver app | ✅ Yes (login, jobs, job details, status steps) | Logins and the role check on a phone |
 
-Next frontend steps:
-1. Test the whole flow with real data: a customer books → admin confirms payment and assigns
-   the driver → the driver moves the job step by step → the customer sees it on Track.
-   (Until the admin pages are connected, the admin steps have to go through the API directly.)
-2. Connect the admin pages that have endpoints: the bookings list, booking details, status, assign
-   driver (needs a drivers list from the backend) and packages.
-3. Everything else waits for the backend endpoints listed below.
+**Test the whole flow in the screens:**
+1. Customer app (`:5050`, `customer@example.rw` / `password`): book a wash.
+2. Website admin (`127.0.0.1:8000/sign-in.php`, `admin@ekinamba.rw` / `admin123`): go to Bookings,
+   open the booking, click **Mark as payment confirmed**, then type **3** in Driver number and
+   click **Assign driver**.
+3. Driver app (`:5070`, `driver@example.rw` / `password`): the job appears. Tap through to "Delivered".
+4. Customer app: the booking's Track screen shows the progress.
+5. Admin: open the booking again and click **Mark as completed**.
+
+Shortcuts for now: payment isn't real (the admin confirms it), and the driver is typed as a number.
+Test booking **id 2** (EK-2026-588902) was created and completed this way on 2026-12-07.
+
+**Next:** nothing more can be connected until the backend adds the endpoints below. Then:
+payments, the drivers list (replace the driver-number box with a dropdown), car washes, photos,
+reviews, account settings, and the remaining admin pages.
 
 **Server setup for testing:** MariaDB running; API with `php -S 0.0.0.0:8099 backend/public/index.php`
-(`0.0.0.0` so phones can reach it); website with `php -S 127.0.0.1:8000 -t web`; app builds on
-5050 / 5070 (see "Running the apps on a phone").
+(`0.0.0.0` so phones can reach it); website with `php -S 127.0.0.1:8000 -t web`; app builds with
+`php -S 0.0.0.0:5050 -t mobile/customer_app/build/web` and
+`php -S 0.0.0.0:5070 -t mobile/driver_app/build/web` (see "Running the apps on a phone").
+These servers stop when their window closes, so start them again before testing.
 
 ## Backend: what's ready and what's missing (as of 2026-12-07)
 
@@ -275,7 +288,8 @@ Found while connecting the admin (2026-12-07):
    The callback writes to `payments`, sets `bookings.payment_status`/`payment_method` and moves the
    booking to `payment_confirmed`.
 2. **Admin lists:** drivers (with availability), customers, car washes, payments,
-   plus dashboard overview stats.
+   plus dashboard overview stats. **The drivers list is the most urgent:** until it exists, the
+   admin types the driver's number to assign a booking.
 3. **Before/after photos:** upload (driver) + list (`booking_photos`, `storage/uploads/`).
 4. **Reviews:** a customer rates a completed booking. Admin lists reviews.
 5. **Driver profile:** read and update `driver_profiles` (availability, rating, total jobs).
