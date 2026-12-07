@@ -108,6 +108,7 @@
       var search = scope.querySelector('[data-filter-search]');
       var empty = scope.querySelector('[data-filter-empty]');
       var stage = 'all';
+      var pager = makePager(list);
       var apply = function () {
         var q = (search && search.value || '').trim().toLowerCase();
         var shown = 0;
@@ -118,10 +119,13 @@
           if (ok) shown += 1;
         });
         if (empty) empty.hidden = shown > 0;
+        pager.go(1);   // a new filter or search starts again on page 1
       };
       // Filter + Sort buttons on the right (they replace the tabs, which stay in the page as data).
       buildTools(tabs, list, search, function (st) { stage = st; apply(); });
       if (search) search.addEventListener('input', apply);
+      list.addEventListener('ek:sorted', function () { pager.go(1); });
+      pager.go(1);
     }
 
     scope.querySelectorAll('[data-check-all]').forEach(function (all) {
@@ -528,6 +532,81 @@
     return wrap;
   }
 
+  /* ---------- Pagination: 10 rows per page, after filter, search and sort ----------
+     Rows the filter hides keep `hidden`; rows on other pages get .is-paged-out instead, so
+     Export still takes every row that matches, not only the page on screen. */
+  var PER_PAGE = 10;
+  function makePager(list) {
+    var nav = document.createElement('nav');
+    nav.className = 'pager';
+    nav.setAttribute('aria-label', 'Pages');
+    nav.hidden = true;
+    (list.closest('.table-wrap') || list).insertAdjacentElement('afterend', nav);
+    var page = 1;
+
+    function rows() {
+      return Array.prototype.filter.call(list.querySelectorAll('tbody tr, [data-filter-item]'), function (r) { return !r.hidden; });
+    }
+    function button(label, to, opts) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pager__btn' + (opts.current ? ' is-current' : '');
+      b.innerHTML = label;
+      if (opts.aria) b.setAttribute('aria-label', opts.aria);
+      if (opts.current) b.setAttribute('aria-current', 'page');
+      if (opts.disabled) b.disabled = true;
+      else b.addEventListener('click', function () { go(to, true); });
+      return b;
+    }
+    function go(p, fromClick) {
+      list.querySelectorAll('.is-paged-out').forEach(function (r) { r.classList.remove('is-paged-out'); });
+      var all = rows();
+      var pages = Math.max(1, Math.ceil(all.length / PER_PAGE));
+      page = Math.min(Math.max(1, p), pages);
+      all.forEach(function (r, i) {
+        if (i < (page - 1) * PER_PAGE || i >= page * PER_PAGE) r.classList.add('is-paged-out');
+      });
+
+      nav.innerHTML = '';
+      nav.hidden = all.length <= PER_PAGE;
+      if (nav.hidden) return;
+      var from = (page - 1) * PER_PAGE + 1, to = Math.min(page * PER_PAGE, all.length);
+      var info = document.createElement('p');
+      info.className = 'pager__info';
+      info.textContent = from + '–' + to + ' of ' + all.length;
+      var btns = document.createElement('div');
+      btns.className = 'pager__btns';
+      btns.appendChild(button('&lsaquo;', page - 1, { aria: 'Previous page', disabled: page === 1 }));
+      // First, last, and the pages around the current one; "…" for the gaps.
+      var last = 0;
+      for (var n = 1; n <= pages; n++) {
+        if (n === 1 || n === pages || Math.abs(n - page) <= 1) {
+          if (n - last > 1) {
+            var gap = document.createElement('span');
+            gap.className = 'pager__gap';
+            gap.textContent = '…';
+            btns.appendChild(gap);
+          }
+          btns.appendChild(button(String(n), n, { aria: 'Page ' + n, current: n === page }));
+          last = n;
+        }
+      }
+      btns.appendChild(button('&rsaquo;', page + 1, { aria: 'Next page', disabled: page === pages }));
+      nav.appendChild(info);
+      nav.appendChild(btns);
+
+      // After a click, bring the top of the list back into view if it scrolled away.
+      if (fromClick) {
+        var top = (list.closest('.tcard') || list).getBoundingClientRect().top;
+        if (top < 0) (list.closest('.tcard') || list).scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
+      }
+    }
+    return { go: go };
+  }
+  function reduceMotion() {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
   function buildTools(tabs, list, search, setStage) {
     var tools = document.createElement('div');
     tools.className = 'ftools';
@@ -552,6 +631,7 @@
         });
         var empty = holder.querySelector(':scope > .tbl__empty');
         items.forEach(function (el) { holder.insertBefore(el, empty || null); });
+        list.dispatchEvent(new CustomEvent('ek:sorted'));   // the pager goes back to page 1
       }));
     }
 
