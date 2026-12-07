@@ -1,0 +1,7 @@
+<?php /* E-KINAMBA mark: side-view car driving left to right inside two circling arrows
+         (pickup → wash → return). Ink = --ink (#00262e), or white with $light (no accent colour). */ ?>
+<?php $ink = !empty($light) ? '#ffffff' : '#00262e'; /* $light: white version for dark backgrounds */ ?>
+<a href="./" class="logo<?= !empty($light) ? ' logo--light' : '' ?>" aria-label="E-KINAMBA home">
+  <svg viewBox="0 0 48 48" class="logo__mark" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10.21 12.43A18 18 0 0 1 41.61 20.26M37.79 35.57A18 18 0 0 1 6.39 27.74" stroke-width="2.4"/><g stroke-width="1.75" transform="translate(23.6 24.5) scale(1.2) translate(-24.2 -24.5)"><path d="M14.6 29H13.4c-.6 0-1-.4-1-1v-3.6c0-.7.5-1.3 1.2-1.4l3.2-.6 2.7-3.7c.5-.6 1.2-1 2-1h5.3c.8 0 1.5.3 2 .9l3.2 3.8 3.7.8c.7.2 1.3.8 1.3 1.6V28c0 .6-.4 1-1 1h-.9A3.4 3.4 0 0 0 27.1 29h-5.7A3.4 3.4 0 0 0 14.6 29z"/><path d="M17.4 22.4h13.1M24.2 18.6v3.8"/><circle cx="18" cy="29" r="2.3"/><circle cx="30.5" cy="29" r="2.3"/></g></g><path d="M42.56 24.76L44.75 19.18L38.3 20.55zM5.44 23.24L3.25 28.82L9.7 27.45z" fill="currentColor" stroke="currentColor" stroke-width=".8" stroke-linejoin="round"/></svg>
+  <span class="logo__text">E-KINAMBA</span>
+</a>

@@ -1,14 +1,13 @@
 /// App configuration.
 ///
-/// Point this at your running E-KINAMBA backend (the public/ directory).
-///   - MAMP Apache:              http://localhost:8888/ekinamba/backend/public
-///   - php -S (dev):             http://localhost:8099
-///   - Android emulator -> host: http://10.0.2.2:8888/ekinamba/backend/public
+/// Run against the E-KINAMBA API by giving its address:
+///   flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8099
+///     - php -S (dev):             http://127.0.0.1:8099
+///     - Android emulator -> host: http://10.0.2.2:8099
+/// Without API_BASE_URL the app runs in design mode on sample data (any sign in works).
 class AppConfig {
-  static const String apiBaseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: 'http://localhost:8888/ekinamba/backend/public',
-  );
+  static const String apiBaseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: '');
+  static bool get useApi => apiBaseUrl.isNotEmpty;
 
   static const String brandName = 'E-KINAMBA';
   static const String tagline = 'Book. We Pick. We Wash. We Deliver.';

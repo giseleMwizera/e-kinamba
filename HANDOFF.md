@@ -1,6 +1,6 @@
 # HANDOFF — E-KINAMBA
 
-_Last updated: 2026-11-23_
+_Last updated: 2026-12-07 (frontend update added below; the sections from 2026-11-23 are kept as they were)_
 
 ## What this project is
 On-demand car wash + vehicle pickup/delivery platform for Rwanda (Kigali).
@@ -35,13 +35,239 @@ Full concept & discovery questionnaire summarised in the first session; see
 - All three pass `flutter analyze` with only cosmetic `info` lints (no errors).
   **Not yet run on a device/emulator or against the live API** — only analyzed.
 
+## Update 2026-12-07: frontend built (branch `frontend-design`)
+
+Since 2026-11-23 the **frontend** was built on branch `frontend-design`: the website,
+a new admin dashboard and both Flutter apps. **No backend code was changed.** The only file
+added under `backend/` is `backend/config/config.local.php` (gitignored, local machine only),
+which sets the blank XAMPP database password.
+
+Working rules for anyone continuing the frontend:
+- `web/` is **plain PHP + CSS** (PM requirement): no React/Node, no build step. It also
+  has some plain JavaScript, which is waiting for the PM's decision (see "JavaScript in `web/`" below).
+- Customer app screens live in Flutter (`mobile/customer_app`), not in `web/`.
+- The driver app keeps its **amber** accent. On phones both apps use a floating bottom
+  tab bar with a raised centre button, not a hamburger menu.
+- Wherever the API has no endpoint yet, the frontend runs on **sample data** and says
+  so in a comment at the top of the file ("DESIGN MODE"). The comment names the
+  endpoint to call once it exists.
+
+### Website (`web/`)
+- Pages: `index.php` (hero slideshow, About, Packages, How it works, Contact),
+  `sign-in.php`, `sign-up.php`, `forgot-password.php`, `get-the-app.php`, and `welcome.php`
+  (a phone-only welcome screen).
+- The API address is set in **one place**: `API_URL` in `web/includes/data.php`
+  (`http://127.0.0.1:8099/api`).
+- **Sign in / sign up / sign out are done by PHP** (`web/includes/auth.php`, changed on
+  2026-12-07; it used to be JavaScript `fetch` with the token in `localStorage`):
+  1. The form posts to its own page (`sign-in.php` / `sign-up.php`) with a CSRF token.
+  2. PHP checks the fields (same rules as `AuthController.php`) and calls
+     `POST /api/auth/login` | `/api/auth/register` with cURL (`device_name: "web"`).
+  3. The API token and user are kept in the PHP session (`$_SESSION['ek_token']`,
+     `$_SESSION['ek_user']`). The session cookie is HttpOnly, so the token never reaches the browser.
+  4. Admin roles go to `admin/`; everyone else goes to `get-the-app.php`. A sign-up shows
+     "Welcome, <name>!" (Post/Redirect/Get). API field errors (422) show under each field,
+     and other errors (401, 409, API down) show as one message.
+  - `sign-out.php` calls `POST /api/auth/logout` and clears the session.
+  - Helpers for later API calls: `api_request()`, `auth_user()`, `auth_token()`, `auth_is_admin()`.
+  - **Connected to the real backend:** `API_CONNECTED = true` in `web/includes/data.php`. The
+    backend + MariaDB must run, with `backend/config/config.local.php` for the blank XAMPP
+    password. Tested against the real backend on 2026-12-07 (admin login worked).
+  - Setting `API_CONNECTED = false` switches to design mode: no API call, any password works,
+    "admin…" opens the admin, anything else goes to `get-the-app.php` (`auth_design_response()`).
+- **Forgot password:** the screens are built (request → code → new password), but
+  they're disabled (`data-reset-enabled="0"`) because the API has no reset endpoints.
+  Add `?preview=1` to the URL to walk through them.
+- **Contact form:** it validates input, has CSRF protection and uses Post/Redirect/Get,
+  but **messages aren't delivered anywhere**. `send_contact_message()` in
+  `web/includes/contact.php` is waiting for a `POST /api/contact`.
+
+### JavaScript in `web/` 
+The PM asked for **plain PHP**. JavaScript was **not** asked for: it was added during
+the frontend build for things that happen in the browser without reloading the page.
+There are 4 files in `web/assets/js/`, about 1,550 lines, with no libraries, no npm and no build step.
+If the PM wants no JavaScript, these files can be removed. The "PHP instead?" column
+says what each feature would become.
+
+| File | Used on | What it does | PHP instead? |
+|---|---|---|---|
+| `main.js` (342 lines) | `index.php`, `get-the-app.php` | The nav underline follows the section on screen. Phone menu (open/close). Custom dropdown on the contact form. Fade-in animations on scroll. Selects a package card from `#package-<slug>` in the URL. Instant contact-form checks (the server checks the same rules again). | Menu → CSS-only menu or always visible. Dropdown → the browser's normal `<select>`. Form checks → already done by PHP, the errors just show after submitting. Underline, animations → removed. |
+| `auth.js` (~300 lines) | `sign-in.php`, `sign-up.php`, `forgot-password.php` | Show/hide password. Login ↔ sign-up switch with a fade. Instant field checks (same rules as `AuthController.php`); if they pass, the form is sent normally to PHP. It **no longer talks to the API** (moved to PHP on 2026-12-07). Forgot-password steps: code boxes (auto-advance, paste), 30 s resend countdown, live password checklist. | Login/register **already work without JavaScript** (PHP checks the same rules). Forgot-password steps → one PHP page per step. Show/hide password, code-box niceties, countdown → removed. |
+| `welcome.js` (60 lines) | `welcome.php` (phones) | Welcome slideshow: auto-advance, swipe, pause when the tab is hidden. | Static slides (or a CSS-only animation). Swipe would be removed. |
+| `admin.js` (812 lines) | `web/admin/` | Sidebar collapse (remembered in `localStorage`). Opens pages without a full reload. Action dialogs filled from the clicked row, and the two-step confirm (refund). Toast messages. Notification bell list. Global search dropdown. Filter and Sort menus. **Export the table as CSV or a printable page (PDF)**. Calendar pickers on date fields. Styled dropdowns on `<select>`. Hover hints on icon buttons. "Make public" on reviews. | Pages → normal links (full reload). Dialogs → separate pages or forms. Filter/sort/search → `?filter=&sort=&q=` handled by PHP. CSV export → a PHP download. Date and select fields → the browser's own inputs. Toasts → a message after redirect. Bell, hover hints, sidebar collapse → removed or a simpler version. |
+
+There are also two small inline `<script>` tags: in `index.php` and `welcome.php`
+(page setup) and in `web/admin/index.php` (restores the collapsed sidebar before the
+page shows). The admin search data is put into the page as JSON in
+`web/admin/partials/search.php`.
+
+### Admin dashboard (`web/admin/`), the new admin
+- It replaces the older `backend/admin/index.php`, which is still in the repo but
+  is no longer the one being designed. There is **one sign-in** (the website's
+  `sign-in.php`), and admin roles land on `web/admin/`.
+- **Protected:** `web/admin/index.php` lets in only a signed-in admin role (PHP session).
+  Anyone else is sent to `sign-in.php` (or gets a 401 for `?partial=1`). The sidebar shows
+  the signed-in name and role, and "Log out" goes to `sign-out.php`. Signing in needs the
+  backend running (seed admin: `admin@ekinamba.rw` / `admin123`). Send `auth_token()` with the
+  admin's API calls once they're connected.
+- Pages (`?page=`): overview (charts), bookings, booking (`&id=`), customers,
+  drivers, car-washes, packages, payments, reviews, staff.
+- Fixed 2026-12-07: the notifications panel and search results opened **behind** the cards.
+  Every block has a rise-in animation, which gives each one its own layer. `.pg-head` in
+  `admin.css` now has `position: relative; z-index: 20`, so the header's panels sit on top.
+- **The pages are still design mode:** data comes from `web/admin/includes/sample.php`
+  (shaped like the DB tables), and no action is saved.
+- These can go live with the **existing** API: the bookings list (`GET /api/bookings`),
+  booking details (`GET /api/bookings/{id}`), status changes
+  (`PATCH /api/bookings/{id}/status`), assigning a driver (`POST /api/bookings/{id}/assign`,
+  but see the driver-list gap below) and the packages list (`GET /api/packages`).
+- These **need new endpoints**: overview stats, customers, drivers, car washes,
+  payments, reviews, staff, and package create/edit.
+
+### Customer app (`mobile/customer_app`)
+- Screens: welcome, login/register, home, packages, book (car + package + map
+  pickup + time), card pay, my bookings, track (status timeline), cars (list + add),
+  profile, and a notifications sheet.
+- It has **two modes** (`lib/config.dart`). With `--dart-define=API_BASE_URL=…` it
+  calls the API; without it, it runs on `lib/data/sample.dart` and any sign-in works.
+- Already wired in `lib/app_state.dart` through `ekinamba_shared`'s `ApiClient`:
+  login, register, me, logout, packages, vehicles (list + add), bookings
+  (list + create). The track screen reads `GET /api/bookings/{id}` + `history`.
+- **Connected and tested on a phone (2026-12-07):** a customer login works. A driver login gets
+  "Wrong phone, email or password." (only the `customer` role is let in, at login and when
+  a saved login is restored).
+- **Design only (no API yet):** card payment (`card_pay_screen.dart`). Nothing is charged,
+  and the card number must never be sent to our API; a payment provider's form/SDK
+  takes it. Also design only: notifications, profile edit / change password, and
+  editing or deleting a car.
+
+### Driver app (`mobile/driver_app`)
+- Screens: sign in, jobs (home), job details (step-by-step status), history and profile.
+- Same two modes. Already wired: login (it accepts only the `driver` role), me,
+  logout, `GET /api/bookings`, `GET /api/bookings/{id}` and
+  `PATCH /api/bookings/{id}/status`. The next-step buttons match the moves the backend allows
+  drivers (`driver_en_route` → … → `delivered`). `completed` is set by an admin.
+- **Connected and tested on a phone (2026-12-07):** a driver login works. A customer login gets
+  "Wrong phone, email or password.". The jobs list is empty because the seed driver has no jobs yet.
+- **Design only:** before/after photos, availability (online/offline), rating and
+  total jobs on the profile.
+
+### Shared package (`mobile/ekinamba_shared`)
+- `ApiClient` + models cover **all 13 current routes**. It now also reads the booking
+  details fields (driver/customer phone, car wash name, history).
+
+### Running the apps on a phone (no APK, same Wi-Fi)
+- **Don't use `flutter run -d chrome`** for the phone. That's a debug build that only works in
+  the Chrome window on the PC, so it shows a blank page on the phone.
+- Build once, then serve the build to the network (`.claude/launch.json` has both):
+  - `cd mobile/customer_app; flutter build web --release` → `php -S 0.0.0.0:5050 -t mobile/customer_app/build/web`
+  - `cd mobile/driver_app; flutter build web --release` → `php -S 0.0.0.0:5070 -t mobile/driver_app/build/web`
+  - On the phone: `http://<PC Wi-Fi IP>:5050` and `:5070` (the IP was `192.168.2.168` on 2026-12-07).
+- To connect an app to the backend, build it with
+  `--dart-define=API_BASE_URL=http://<PC Wi-Fi IP>:8099` (not `127.0.0.1`, which is the phone itself)
+  and run the API with `php -S 0.0.0.0:8099 backend/public/index.php`. Without it, the app is in
+  **design mode** (sample data, any login works).
+- State on 2026-12-07: **both app builds are connected** to the backend
+  (`API_BASE_URL=http://192.168.2.168:8099`).
+- The seed driver has **no jobs** yet. To see one in the driver app: create a booking in the
+  customer app, then (as admin) move it to `payment_confirmed` and assign driver id 3
+  (`POST /api/bookings/{id}/assign`).
+- With both apps open in two phone tabs, Chrome may blank the one in the background
+  (graphics memory). Reload it, or keep one tab open.
+- **After every rebuild, clear the phone's saved copy.** Flutter apps keep the old build in the
+  browser: Chrome → Site settings → All sites → `192.168.2.168` → Clear & reset, then reload.
+  Otherwise the phone keeps running the old version.
+- Seed logins: customer `customer@example.rw` / `password`, driver `driver@example.rw` / `password`
+  (phones `+250780000002` / `+250780000003` also work).
+- Each app only lets in its own role. Another role is signed out at once and gets the **same**
+  error as a wrong password ("Wrong phone, email or password.", 401), so the app never reveals
+  that an account exists or which role it has (2026-12-07).
+
+### Integration status
+Integration has **started** (2026-12-07):
+
+| Part | Connected to the backend? | Tested |
+|---|---|---|
+| Website sign in / sign up / sign out (PHP) | ✅ Yes (`API_CONNECTED = true`) | Admin login against the real backend |
+| Admin dashboard pages | ❌ Not yet (sample data). Only the sign-in protecting it is real | — |
+| Customer app | ✅ Yes (login, register, packages, cars, bookings, tracking) | Logins and the role check on a phone |
+| Driver app | ✅ Yes (login, jobs, job details, status steps) | Logins and the role check on a phone |
+
+Next frontend steps:
+1. Test the whole flow with real data: a customer books → admin confirms payment and assigns
+   the driver → the driver moves the job step by step → the customer sees it on Track.
+   (Until the admin pages are connected, the admin steps have to go through the API directly.)
+2. Connect the admin pages that have endpoints: the bookings list, booking details, status, assign
+   driver (needs a drivers list from the backend) and packages.
+3. Everything else waits for the backend endpoints listed below.
+
+**Server setup for testing:** MariaDB running; API with `php -S 0.0.0.0:8099 backend/public/index.php`
+(`0.0.0.0` so phones can reach it); website with `php -S 127.0.0.1:8000 -t web`; app builds on
+5050 / 5070 (see "Running the apps on a phone").
+
+## Backend: what's ready and what's missing (as of 2026-12-07)
+
+### Ready to integrate (complete: validation, role checks, full data)
+| Endpoint | Who | Notes |
+|---|---|---|
+| `POST /api/auth/register` | public | Creates a **customer** only. Body: `full_name, phone, password (≥6), email?, device_name?`. 409 if the phone or email is already used. |
+| `POST /api/auth/login` | public | `identifier` (phone **or** email) + `password` → `{token, user}`. Works for all roles. |
+| `POST /api/auth/logout` · `GET /api/me` | token | |
+| `GET /api/packages` | public | Active packages only. |
+| `GET /api/vehicles` · `POST /api/vehicles` | token | The user's own cars. `vehicle_type`: sedan/suv/pickup/van/other. |
+| `GET /api/bookings` | token | Depends on role: a customer gets their own bookings, a driver their assigned jobs, an admin everything. |
+| `GET /api/bookings/{id}` | token | Booking details + `history[]`. |
+| `POST /api/bookings` | customer | Total = package price + 3,000 RWF collection fee. Status starts as `requested`. |
+| `PATCH /api/bookings/{id}/status` | driver/admin | Moves only to the next allowed status (see `Models/Booking.php`). Drivers can set `driver_en_route` through `delivered` only. |
+| `POST /api/bookings/{id}/assign` | admin | `driver_id` + `car_wash_id?` → `driver_assigned`. |
+
+Response shape: `{success, message, data}`. Errors: `{success:false, message, errors?}`.
+Admin roles are `super_admin, operations_manager, dispatcher, customer_support` (plus
+others in the schema). There is no plain `admin` role.
+
+### Problems found in the current backend (please fix)
+1. **The flow gets stuck on payment.** A booking must go `requested → payment_confirmed`
+   before a driver can be assigned, but there's no payment endpoint and only an admin can
+   set `payment_confirmed`. So every booking waits for an admin to move it by hand.
+2. **There's no way to list drivers**, so the admin can't choose a `driver_id` for `/assign`.
+3. **`/assign` doesn't check the current status.** It sets `driver_assigned` even on a
+   completed or cancelled booking.
+4. **`POST /api/bookings` ignores `pickup_lat/lng` and `delivery_lat/lng`** even though
+   the columns exist, so the location picked on the customer app's map is lost.
+
+### Endpoints the frontend still needs (priority order)
+1. **Payments:** start a MoMo / Airtel / card payment, then handle the provider's callback.
+   The callback writes to `payments`, sets `bookings.payment_status`/`payment_method` and moves the
+   booking to `payment_confirmed`.
+2. **Admin lists:** drivers (with availability), customers, car washes, payments,
+   plus dashboard overview stats.
+3. **Before/after photos:** upload (driver) + list (`booking_photos`, `storage/uploads/`).
+4. **Reviews:** a customer rates a completed booking. Admin lists reviews.
+5. **Driver profile:** read and update `driver_profiles` (availability, rating, total jobs).
+6. **Account:** edit profile, change password, forgot password (request code → verify →
+   reset), phone/email verification.
+7. **Cars:** edit and delete (`PATCH/DELETE /api/vehicles/{id}`).
+8. **Packages:** create, edit, activate/deactivate (admin).
+9. **Contact form:** `POST /api/contact`.
+10. **Notifications:** booking status updates for the customer, new jobs for the driver.
+11. **Staff management:** create admin users with a role.
+
 ## How to run
+- **This Windows machine (since 2026-11-26):** XAMPP MariaDB, `root` with a **blank**
+  password, so create `backend/config/config.local.php` (gitignored) returning
+  `['db' => ['pass' => '']]`. Run the API with `php -S 127.0.0.1:8099 backend/public/index.php`.
+  Run the customer app with `flutter run -d chrome --web-port 5050 --dart-define=API_BASE_URL=http://127.0.0.1:8099`
+  in `mobile/customer_app`. A built driver app is served on port 5070 (see `.claude/launch.json`).
 - DB + backend + apps: see **Quick start** in `README.md`.
 - Dev API server used in testing: `php -S 127.0.0.1:8099 backend/public/index.php`
 - Demo logins: admin@ekinamba.rw/admin123, customer@example.rw/password,
   driver@example.rw/password.
 
 ## Known gaps / next steps (priority order)
+_As of 2026-12-07: items 5 and 6 below are done on the frontend side (the admin screens and
+the cars screen). Item 8 is out of date because the customer app was rebuilt. For the
+current list, see "Endpoints the frontend still needs" above._
+
 1. **Run the Flutter apps** on an emulator/web against the live API and fix any
    runtime wiring (base URL per platform: Android emulator uses `10.0.2.2`).
 2. **Payments**: no gateway yet. `payment_status` is set manually by admin;
