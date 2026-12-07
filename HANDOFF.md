@@ -115,8 +115,24 @@ page shows). The admin search data is put into the page as JSON in
 - Fixed 2026-12-07: the notifications panel and search results opened **behind** the cards.
   Every block has a rise-in animation, which gives each one its own layer. `.pg-head` in
   `admin.css` now has `position: relative; z-index: 20`, so the header's panels sit on top.
-- **The pages are still design mode:** data comes from `web/admin/includes/sample.php`
-  (shaped like the DB tables), and no action is saved.
+- **Connected to the backend (branch `feat/admin-bookings-integration`):**
+  - `web/admin/includes/api.php` calls the API with the admin's token and returns data in the same
+    shape as the sample data, so the templates barely changed. With `API_CONNECTED = false`
+    it returns the sample data.
+  - **Bookings list** (`pages/bookings.php`) ← `GET /api/bookings`.
+  - **Booking details + timeline** (`pages/booking.php`) ← `GET /api/bookings/{id}`.
+  - **Buttons** are real forms posting to `web/admin/actions.php` (CSRF, Post/Redirect/Get, one-time
+    message): "Mark as …" and "Cancel booking" → `PATCH /api/bookings/{id}/status`, "Assign driver"
+    → `POST /api/bookings/{id}/assign`.
+  - **TEMPORARY:** the driver is typed as a **number** (seed driver = 3) because there's no drivers
+    list endpoint. The car wash dropdown is still sample data (ids 1 and 2 match the seed).
+  - **Packages page** names, descriptions, prices and durations ← `GET /api/packages`. Its bookings
+    and revenue figures are still sample data.
+  - Tested 2026-12-07 against the real backend: customer books → admin confirms payment →
+    assigns driver 3 + car wash 1 → driver moves it to delivered → admin completes. Wrong driver
+    number and expired form show clear messages.
+- **Still sample data:** overview, customers, drivers, car washes, payments, reviews, staff,
+  the notifications bell, the header search, the date chip and the sidebar's "need a driver" count.
 - These can go live with the **existing** API: the bookings list (`GET /api/bookings`),
   booking details (`GET /api/bookings/{id}`), status changes
   (`PATCH /api/bookings/{id}/status`), assigning a driver (`POST /api/bookings/{id}/assign`,
@@ -189,7 +205,8 @@ Integration has **started** (2026-12-07):
 | Part | Connected to the backend? | Tested |
 |---|---|---|
 | Website sign in / sign up / sign out (PHP) | ✅ Yes (`API_CONNECTED = true`) | Admin login against the real backend |
-| Admin dashboard pages | ❌ Not yet (sample data). Only the sign-in protecting it is real | — |
+| Admin bookings list, booking details, status, assign, packages | ✅ Yes | Full booking flow against the real backend |
+| Other admin pages | ❌ Not yet (no backend endpoints) | — |
 | Customer app | ✅ Yes (login, register, packages, cars, bookings, tracking) | Logins and the role check on a phone |
 | Driver app | ✅ Yes (login, jobs, job details, status steps) | Logins and the role check on a phone |
 
@@ -234,6 +251,24 @@ others in the schema). There is no plain `admin` role.
    completed or cancelled booking.
 4. **`POST /api/bookings` ignores `pickup_lat/lng` and `delivery_lat/lng`** even though
    the columns exist, so the location picked on the customer app's map is lost.
+
+Found while connecting the admin (2026-12-07):
+
+5. **The admin bookings list is missing fields.** For admins, `GET /api/bookings` returns no car
+   (make/model/plate), package name or car wash name (customers and drivers do get car and
+   package). The admin table shows "—" for them, and the packages page can't count bookings.
+6. **Confirming payment doesn't mark it paid.** Moving a booking to `payment_confirmed` leaves
+   `payment_status = 'pending'`, so a completed booking still shows "Pending" payment.
+7. **Cancelling doesn't save the reason.** The status endpoint only stores a `note` in the history;
+   `bookings.cancel_reason` is never filled (the admin sends "reason: note" as the note for now).
+   There's also no refund endpoint.
+8. **The history has no names.** `history[]` gives `changed_by` as a user id only. The admin shows
+   the customer, driver or signed-in admin when the id matches one of them, otherwise "Admin".
+9. **Admin roles don't match.** The website lets 7 admin roles into the dashboard, but the backend
+   allows only `super_admin`, `operations_manager`, `dispatcher` and `customer_support` to
+   change status or assign. `finance_officer`, `driver_manager` and `partner_manager` get
+   "Your role is not allowed to do this."
+10. **No car washes list** (`GET /api/car-washes`) for the "Partner car wash" dropdown.
 
 ### Endpoints the frontend still needs (priority order)
 1. **Payments:** start a MoMo / Airtel / card payment, then handle the provider's callback.
