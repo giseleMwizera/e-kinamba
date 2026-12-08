@@ -3,7 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import 'theme.dart';
 
-/// E-KINAMBA mark and name (same as the website logo) with a small amber DRIVER tag.
+/// E-KINAMBA mark and name (same as the website logo) with a small cyan DRIVER tag.
 class EkLogo extends StatelessWidget {
   const EkLogo({super.key, this.light = false, this.size = 36, this.fontSize = 18});
   final bool light;

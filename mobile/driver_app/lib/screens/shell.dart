@@ -5,7 +5,7 @@ import 'history_screen.dart';
 import 'jobs_screen.dart';
 import 'profile_screen.dart';
 
-/// The three tabs with the floating tab bar. The open tab rises in an amber circle on a white bump;
+/// The three tabs with the floating tab bar. The open tab rises in a cyan circle on a white bump;
 /// switching glides the circle across and slides the page in from that side.
 class Shell extends StatefulWidget {
   const Shell({super.key});
@@ -127,7 +127,7 @@ class TabBarFloating extends StatelessWidget {
                         ),
                     ]),
                   ),
-                  // The raised amber circle
+                  // The raised cyan circle
                   Positioned(
                     left: cx - 26,
                     top: 39 - 26, // same centre as the bump

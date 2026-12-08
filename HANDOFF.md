@@ -46,7 +46,8 @@ Working rules for anyone continuing the frontend:
 - `web/` is **plain PHP + CSS** (PM requirement): no React/Node, no build step. It also
   has some plain JavaScript, which is waiting for the PM's decision (see "JavaScript in `web/`" below).
 - Customer app screens live in Flutter (`mobile/customer_app`), not in `web/`.
-- The driver app keeps its **amber** accent. On phones both apps use a floating bottom
+- All parts use the **same cyan colours** (website, admin, customer app, driver app). The driver app
+  was amber until 2026-12-07; the PM asked for one look (`mobile/driver_app/lib/ui/theme.dart`). On phones both apps use a floating bottom
   tab bar with a raised centre button, not a hamburger menu.
 - Wherever the API has no endpoint yet, the frontend runs on **sample data** and says
   so in a comment at the top of the file ("DESIGN MODE"). The comment names the

@@ -125,7 +125,7 @@ int colorSwatch(String? color) {
     'red': 0xFFC62828, 'blue': 0xFF1F5FBF, 'green': 0xFF2E7D4F, 'yellow': 0xFFF2C200, 'brown': 0xFF7A5230,
     'beige': 0xFFD9C7A3, 'orange': 0xFFE8772E, 'gold': 0xFFC9A646,
   };
-  return map[(color ?? '').trim().toLowerCase()] ?? 0xFFD8CBB0;
+  return map[(color ?? '').trim().toLowerCase()] ?? 0xFFB5D3DA;
 }
 
 const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/models.dart';
 import 'theme.dart';
 
-/// Five steps joined by a line: done steps amber with a tick, the current one dark with a pulsing ring.
+/// Five steps joined by a line: done steps cyan with a tick, the current one dark with a pulsing ring.
 class TripSteps extends StatefulWidget {
   const TripSteps({super.key, required this.now});
   final int now; // index of the current step (-1 = cancelled)

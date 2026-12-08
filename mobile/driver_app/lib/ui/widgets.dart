@@ -100,7 +100,7 @@ class StatusPill extends StatelessWidget {
   }
 }
 
-/// Five short bars: done amber, current dark, rest soft.
+/// Five short bars: done cyan, current dark, rest soft.
 class StepBars extends StatelessWidget {
   const StepBars({super.key, required this.step, this.onDark = false});
   final int step;

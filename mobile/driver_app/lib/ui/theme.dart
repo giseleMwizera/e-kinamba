@@ -5,26 +5,27 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'icons.g.dart';
 
-/// E-KINAMBA Driver colours: amber on warm dark, so drivers tell it apart from the cyan customer app.
+/// E-KINAMBA colours: the same cyan family as the customer app and the website
+/// (web/assets/css/style.css :root). The driver app used cyan until 2026-12-07; the PM asked for one look.
 class Ek {
-  static const bg = Color(0xFFFBF7EE); // page
-  static const surface = Color(0xFFFFFCF5);
+  static const bg = Color(0xFFEFFBFE); // page
+  static const surface = Color(0xFFF7FDFF);
   static const carBg = Color(0xFFF6FBFE); // the car photo's backdrop
-  static const sunken = Color(0xFFFCEFD2); // soft tiles, tracks
-  static const ink = Color(0xFF231A06); // headings, dark buttons
-  static const text = Color(0xFF5A4A2A); // paragraphs
-  static const muted = Color(0xFF8A7A5C); // secondary text
-  static const line = Color(0xFFF0E3C4); // hairlines, card borders
-  static const accent = Color(0xFFF59E0B); // amber
-  static const accentDark = Color(0xFFB45309); // darker amber (icons on soft tiles, links)
-  static const teal = Color(0xFF4A3508); // warm dark brown (header gradient)
+  static const sunken = Color(0xFFDFF5FA); // soft tiles, tracks
+  static const ink = Color(0xFF00262E); // headings, dark buttons
+  static const text = Color(0xFF3F6169); // paragraphs
+  static const muted = Color(0xFF6B8A92); // secondary text
+  static const line = Color(0xFFCDEAF2); // hairlines, card borders
+  static const accent = Color(0xFF00BFE0); // cyan
+  static const accentDark = Color(0xFF007D93); // darker cyan (icons on soft tiles, links)
+  static const teal = Color(0xFF0A5F70); // dark teal (header gradient)
   static const error = Color(0xFFC62828);
   static const ok = Color(0xFF1E6B3E);
-  static const grey = Color(0xFFB8AC92);
+  static const grey = Color(0xFF9BB3B9);
 
   static const ease = Cubic(0.4, 0, 0.2, 1);
 
-  /// Warm dark with an amber glow (headers, current job).
+  /// Dark teal with a cyan glow (headers, current job).
   static const tealGradient = LinearGradient(
     begin: Alignment(-0.6, -1),
     end: Alignment(0.6, 1),
@@ -51,7 +52,7 @@ ThemeData ekTheme() {
   );
   return base.copyWith(
     textTheme: base.textTheme.apply(bodyColor: Ek.ink, displayColor: Ek.ink),
-    textSelectionTheme: const TextSelectionThemeData(cursorColor: Ek.accentDark, selectionColor: Color(0x55F59E0B)),
+    textSelectionTheme: const TextSelectionThemeData(cursorColor: Ek.accentDark, selectionColor: Color(0x5500BFE0)),
     pageTransitionsTheme: const PageTransitionsTheme(builders: {
       TargetPlatform.android: CupertinoPageTransitionsBuilder(),
       TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
@@ -147,7 +148,7 @@ class EkCard extends StatelessWidget {
   }
 }
 
-/// Rounded square with an icon (soft amber, or warm dark).
+/// Rounded square with an icon (soft cyan, or dark teal).
 class IconTile extends StatelessWidget {
   const IconTile(this.icon, {super.key, this.size = 46, this.iconSize = 24, this.dark = false, this.radius = 16, this.bg, this.fg});
   final String icon;
@@ -202,7 +203,7 @@ class SectionHead extends StatelessWidget {
   }
 }
 
-/// Big amber button (uppercase), optional icon on the left or right.
+/// Big cyan button (uppercase), optional icon on the left or right.
 class CyanButton extends StatelessWidget {
   const CyanButton(this.label, {super.key, this.onTap, this.icon, this.iconRight, this.full = false, this.busy = false, this.upper = true, this.height = 52});
   final String label;
@@ -243,7 +244,7 @@ class CyanButton extends StatelessWidget {
   }
 }
 
-/// Dark header with an amber glow and rounded bottom (Book a wash, Bookings, Track, ...).
+/// Dark header with an cyan glow and rounded bottom (Book a wash, Bookings, Track, ...).
 class TealHeader extends StatelessWidget {
   const TealHeader({super.key, required this.child, this.radius = 28});
   final Widget child;
@@ -309,7 +310,7 @@ class GlassButton extends StatelessWidget {
   }
 }
 
-/// Header row: back button, small amber caption, big title.
+/// Header row: back button, small cyan caption, big title.
 class HeaderTitle extends StatelessWidget {
   const HeaderTitle({super.key, required this.caption, required this.title, this.onBack, this.trailing});
   final String caption, title;
@@ -416,7 +417,7 @@ Future<T?> showEkSheet<T>(BuildContext context, {required WidgetBuilder builder,
                 width: 44,
                 height: 5,
                 margin: const EdgeInsets.only(bottom: 14),
-                decoration: BoxDecoration(color: const Color(0xFFE5D6B4), borderRadius: BorderRadius.circular(5)),
+                decoration: BoxDecoration(color: const Color(0xFFC7DFE5), borderRadius: BorderRadius.circular(5)),
               ),
             ),
             builder(ctx),
@@ -471,7 +472,7 @@ class CloseCircle extends StatelessWidget {
   }
 }
 
-/// Text field in the app style (label above, white box, amber border on focus).
+/// Text field in the app style (label above, white box, cyan border on focus).
 class EkField extends StatelessWidget {
   const EkField({
     super.key,
@@ -593,7 +594,7 @@ void showToast(BuildContext context, String text, {String icon = 'check'}) {
   Future.delayed(const Duration(milliseconds: 2400), e.remove);
 }
 
-/// Page background: the soft amber wash at the top fading into the page colour (as on the Jobs home).
+/// Page background: the soft cyan wash at the top fading into the page colour (as on the Jobs home).
 class WashPage extends StatelessWidget {
   const WashPage({super.key, required this.child});
   final Widget child;
@@ -605,7 +606,7 @@ class WashPage extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFFFCE7B8), Ek.bg],
+          colors: [Color(0xFFCFF3FA), Ek.bg],
           stops: [0, 0.32],
         ),
       ),

@@ -10,7 +10,7 @@ import '../ui/widgets.dart';
 import 'job_screen.dart';
 import 'shell.dart';
 
-/// Driver home, laid out like the customer home: a soft amber wash at the top, the greeting and the
+/// Driver home, laid out like the customer home: a soft cyan wash at the top, the greeting and the
 /// date, one banner with the jobs to do, the job under way, the jobs coming up as small tiles that run
 /// to the screen edge, and a help banner. Customer, car and the full route are on the job screen.
 class JobsScreen extends StatelessWidget {
@@ -38,7 +38,7 @@ class JobsScreen extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFFFCE7B8), Ek.bg],
+          colors: [Color(0xFFCFF3FA), Ek.bg],
           stops: [0, 0.32],
         ),
       ),
@@ -514,7 +514,7 @@ class _Empty extends StatelessWidget {
   }
 }
 
-/// Amber pill with a dark circle and an arrow ("Open my job →"), same as the customer app's.
+/// Cyan pill with a dark circle and an arrow ("Open my job →"), same as the customer app's.
 class _PillArrow extends StatelessWidget {
   const _PillArrow(this.label, {this.onTap});
   final String label;
