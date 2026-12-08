@@ -97,17 +97,49 @@
   });
   window.addEventListener('popstate', function () { go(location.href, false); });
 
-  /* ---------- Live booking page ----------
-   * On a booking page ([data-live-key]) re-fetch the same page every 10 s. When the key (status + number of
-   * timeline steps) changed, e.g. the driver tapped the next step, swap in the new content.
-   * Skipped while the tab is hidden, a dialog is open, or the admin is typing in a field. */
-  var LIVE_MS = 10000;
-  setInterval(function () {
+  /* ---------- Live updates ----------
+   * events.php tells us the moment a booking changes (Server-Sent Events, passed on from GET /api/events).
+   * Then the open page, if it shows bookings ([data-live-key]: one booking, Bookings, Overview), is fetched
+   * again and swapped in when its key changed. The list keeps its filter and search. The sidebar
+   * "need a driver" count updates on every page.
+   * Waits while the tab is hidden, a dialog is open or the admin is typing, and tries again 2 s later.
+   * When live updates are off (events.php answers 204, e.g. on `php -S`) it checks every 10 s instead. */
+  var liveTimer = null;
+  var polling = null;
+  function liveSoon(ms) { clearTimeout(liveTimer); liveTimer = setTimeout(liveRefresh, ms); }
+  function setWaiting(n) {
+    var link = document.querySelector('[data-nav="bookings"]');
+    if (!link) return;
+    var em = link.querySelector('.adm-side__count');
+    if (n > 0 && !em) { em = document.createElement('em'); em.className = 'adm-side__count'; link.appendChild(em); }
+    if (n > 0) { em.textContent = String(n); em.title = n + ' need a driver'; } else if (em) em.remove();
+  }
+  if (window.EventSource) {
+    var stream = new EventSource('events.php');
+    stream.addEventListener('booking', function (e) {
+      var d;
+      try { d = JSON.parse(e.data); } catch (x) { return; }
+      if (typeof d.waiting_for_driver === 'number') setWaiting(d.waiting_for_driver);
+      var here = new URL(location.href);
+      if (here.searchParams.get('page') === 'booking' && Number(here.searchParams.get('id')) !== d.booking_id) return;
+      liveSoon(300);   // several changes at once → one refresh
+    });
+    stream.addEventListener('error', function () {
+      if (stream.readyState === EventSource.CLOSED && !polling) polling = setInterval(liveRefresh, 10000);
+    });
+  } else {
+    polling = setInterval(liveRefresh, 10000);
+  }
+
+  function liveRefresh() {
     var mark = main.querySelector('[data-live-key]');
-    if (!mark || document.hidden || main.classList.contains('is-loading')) return;
-    if (main.querySelector('dialog[open]')) return;
+    if (!mark) return;
     var f = document.activeElement;
-    if (f && main.contains(f) && f.matches('input, textarea, select')) return;
+    if (document.hidden || main.classList.contains('is-loading') || main.querySelector('dialog[open]') ||
+        (f && main.contains(f) && f.matches('input, textarea, select'))) {
+      if (!polling) liveSoon(2000);  // live mode: don't drop the change, try again shortly
+      return;
+    }
     var mine = ticket;
     var partial = new URL(location.href);
     partial.searchParams.set('partial', '1');
@@ -122,14 +154,17 @@
         var now = main.querySelector('[data-live-key]');
         if (!fresh || !now || fresh.getAttribute('data-live-key') === now.getAttribute('data-live-key')) return;
         if (main.querySelector('dialog[open]')) return;
+        var list = main.querySelector('[data-filter-table]');
+        var search = main.querySelector('[data-filter-search]');
+        var keep = { stage: list ? list.getAttribute('data-cur-stage') || 'all' : 'all', q: search ? search.value : '' };
         main.innerHTML = html;
-        initPage(main);
+        initPage(main, keep);
       })
-      .catch(function () { /* try again on the next tick */ });
-  }, LIVE_MS);
+      .catch(function () { /* try again with the next change (or the next 10 s check) */ });
+  }
 
   /* ---------- 3. Per-page behaviour ---------- */
-  function initPage(scope) {
+  function initPage(scope, keep) {   // keep: {stage, q} to put back after a live refresh
     enhanceSelects(scope);
     enhanceDates(scope);
     addTips(scope);
@@ -153,10 +188,17 @@
         pager.go(1);   // a new filter or search starts again on page 1
       };
       // Filter + Sort buttons on the right (they replace the tabs, which stay in the page as data).
-      buildTools(tabs, list, search, function (st) { stage = st; apply(); });
+      buildTools(tabs, list, search, function (st) { stage = st; list.setAttribute('data-cur-stage', st); apply(); });
       if (search) search.addEventListener('input', apply);
       list.addEventListener('ek:sorted', function () { pager.go(1); });
-      pager.go(1);
+      if (keep && (keep.stage !== 'all' || keep.q)) {
+        stage = keep.stage;
+        list.setAttribute('data-cur-stage', stage);
+        if (search) search.value = keep.q;
+        apply();
+      } else {
+        pager.go(1);
+      }
     }
 
     scope.querySelectorAll('[data-check-all]').forEach(function (all) {

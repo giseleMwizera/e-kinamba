@@ -20,6 +20,7 @@ use App\Controllers\DriverController;
 use App\Controllers\CarWashController;
 use App\Controllers\CustomerController;
 use App\Controllers\AdminController;
+use App\Controllers\EventController;
 
 // --- CORS (open in dev; lock down the origin in production) ---
 header('Access-Control-Allow-Origin: *');
@@ -83,5 +84,8 @@ $router->get('/api/customers',      [$customers, 'index']);
 $router->get('/api/customers/{id}', [$customers, 'show']);
 
 $router->get('/api/admin/overview', [new AdminController(), 'overview']);
+
+// --- Live updates (Server-Sent Events) for the admin; needs Apache / nginx, not php -S ---
+$router->get('/api/events', [new EventController(), 'stream']);
 
 $router->dispatch($request);

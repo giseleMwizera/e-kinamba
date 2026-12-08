@@ -98,6 +98,17 @@ All responses: `{ "success": bool, "message": string, "data"?: object, "errors"?
 | GET    | `/api/customers`             | admin       | `?q=` (also by plate) `&status=`, cars, bookings, spent |
 | GET    | `/api/customers/{id}`        | admin       | + vehicles and recent bookings |
 | GET    | `/api/admin/overview`        | admin       | Today, last 7 days vs the week before, active, waiting, drivers free |
+| GET    | `/api/events`                | admin       | Live updates (Server-Sent Events): one `booking` event per booking change |
+
+**Live updates (`GET /api/events`, 2026-12-08):** answers `text/event-stream`. Every second it looks
+for new rows in `booking_status_history` and sends each as `id: <history id>`, `event: booking`,
+`data: {booking_id, reference, status, payment_status, waiting_for_driver}`. A `: ping` every 15 s;
+the stream ends after 55 s and the browser reconnects with `Last-Event-ID`, so nothing is missed
+(timings: `events` in `config/config.php`). The admin browser never calls it directly:
+`web/admin/events.php` checks the PHP session and passes the stream on with the admin's token.
+**Needs Apache or nginx + PHP-FPM** (one open stream would freeze `php -S`, so under `php -S` it
+answers 503 and `events.php` answers 204; the admin then checks every 10 s). Local setup:
+`docs/apache-vhosts-local.conf`. On nginx the `X-Accel-Buffering: no` header it sends stops buffering.
 
 **Lists:** every GET list accepts `?page=1&per_page=20` (max 100) and then adds
 `pagination {page, per_page, total, pages}`; without `?page` the full list comes back.

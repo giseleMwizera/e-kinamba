@@ -46,7 +46,7 @@ New files: `DriverController`, `CarWashController`, `CustomerController`, `Admin
 - API keys go in `config.local.php`, never in Git.
 
 ## Phase 3: Live updates and notifications
-- **Web admin:** Server-Sent Events, `GET /api/bookings/{id}/stream`. This works in plain PHP, but needs Apache or Nginx, not `php -S`.
+- ✅ **Web admin (done 2026-12-08):** Server-Sent Events, `GET /api/events` (all booking changes, admins only), passed on by `web/admin/events.php`. The booking page, Bookings, Overview and the sidebar count update in about 1 s. Runs on Apache (`docs/apache-vhosts-local.conf`), not `php -S`.
 - **Phones:** Firebase Cloud Messaging (FCM), called from PHP with cURL.
   - New table: `device_tokens`.
   - New endpoint: `POST /api/devices`, which saves a phone's token.

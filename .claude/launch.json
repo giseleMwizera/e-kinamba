@@ -25,24 +25,11 @@
     },
     {
       "name": "api",
-      "runtimeExecutable": "C:/xampp/php/php.exe",
-      "runtimeArgs": [
-        "-S",
-        "0.0.0.0:8099",
-        "backend/public/index.php"
-      ],
-      "port": 8099
+      "url": "http://localhost:8099"
     },
     {
       "name": "website",
-      "runtimeExecutable": "C:/xampp/php/php.exe",
-      "runtimeArgs": [
-        "-S",
-        "127.0.0.1:8000",
-        "-t",
-        "web"
-      ],
-      "port": 8000
+      "url": "http://localhost:8000"
     }
   ]
 }

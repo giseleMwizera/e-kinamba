@@ -76,7 +76,9 @@ $charts = [
 $short = fn (int $v) => $v >= 1000 ? rtrim(rtrim(number_format($v / 1000, 1), '0'), '.') . 'K' : (string) $v;
 ?>
 <?php if ($loadError): ?><p class="flash flash--error" role="alert"><?= h($loadError) ?></p><?php endif; ?>
-<section class="kpi-row">
+<?php /* data-live-key: admin.js redraws the overview when a booking changes (live updates) and this key differs. */
+$liveKey = md5(json_encode([$kpis, $week, array_map(fn ($b) => [$b['id'], $b['status'], $b['payment_status']], array_slice($all, 0, 7))])); ?>
+<section class="kpi-row"<?= API_CONNECTED ? ' data-live-key="' . $liveKey . '"' : '' ?>>
   <?php foreach ($kpis as $k): ?>
     <article class="kcard">
       <p class="kcard__label"><span class="kcard__icon"><?= icon($k['icon']) ?></span><?= h($k['label']) ?></p>

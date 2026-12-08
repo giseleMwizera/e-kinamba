@@ -103,9 +103,10 @@ function package_slug(array $package): string
 
 /**
  * E-KINAMBA API (backend/public/index.php). PHP calls it from the server (includes/auth.php), so
- * the browser never talks to it directly. Local dev: php -S 127.0.0.1:8099 backend/public/index.php. Change this for production.
+ * the browser never talks to it directly. Local dev: the API on port 8099 (Apache, or php -S 127.0.0.1:8099
+ * backend/public/index.php). Other servers: set the EK_API_URL environment variable (Apache: SetEnv EK_API_URL …).
  */
-const API_URL = 'http://127.0.0.1:8099/api';
+define('API_URL', getenv('EK_API_URL') ?: 'http://127.0.0.1:8099/api');
 
 /**
  * Is the website connected to the API?

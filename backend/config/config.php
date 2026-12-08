@@ -39,6 +39,14 @@ $config = [
         'logs_dir'    => __DIR__ . '/../storage/logs',     // error log, one file per day (not in Git)
     ],
 
+    // Live updates: GET /api/events (Server-Sent Events). Each open stream holds one PHP process,
+    // so it closes itself after max_seconds and the browser reconnects (and catches up) on its own.
+    'events' => [
+        'tick_seconds'      => 1,   // how often the stream looks for new booking changes
+        'heartbeat_seconds' => 15,  // keep-alive comment when nothing happened
+        'max_seconds'       => 55,  // then close; the browser reconnects
+    ],
+
     // Staff roles allowed into the admin (same list as web/includes/auth.php AUTH_ADMIN_ROLES).
     'admin_roles' => [
         'super_admin', 'operations_manager', 'dispatcher', 'finance_officer',
