@@ -16,6 +16,7 @@ This is a plan only. Nothing here has been built yet. Written 2026-12-07.
 ---
 
 ## Phase 0: Fix what exists (first, small)
+**Status: done 2026-12-08** on `feat/backend-phase-0-fixes` (see HANDOFF.md, "Problems found in the current backend").
 - `GET /api/bookings` (list): add `package_name`, the car (make, model, plate), and `history` or `updated_at`. The admin list currently shows "—" for package and car.
 - History rows: add `changed_by_name`.
 - Catch all database errors in one place and return 500 "Something went wrong", while logging the real error to `storage/logs/`.

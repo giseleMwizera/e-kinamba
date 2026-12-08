@@ -279,28 +279,43 @@ Admin roles are `super_admin, operations_manager, dispatcher, customer_support` 
 others in the schema). There is no plain `admin` role.
 
 ### Problems found in the current backend (please fix)
+**Update 2026-12-08 (branch `feat/backend-phase-0-fixes`, Phase 0 of `docs/plan-for-developing-backend.md`):
+problems 3, 4, 5, 6, 7, 8 and 9 are FIXED** (marked ✅ below). 1 waits for payments (Phase 2), 2 and 10
+for the drivers and car washes lists (Phase 1). Also new in Phase 0:
+- **Safe errors:** any server error answers "Something went wrong. Please try again." with an `error_id`;
+  the real error is in `backend/storage/logs/YYYY-MM-DD.log` (not in Git). New file `src/Core/Log.php`.
+- **Pagination:** `GET /api/bookings?page=1&per_page=20` adds `pagination {page, per_page, total, pages}`
+  (max 100 per page). Without `?page` the list is the same as before, so the apps keep working.
+- **Roles (option B, chosen by the user):** in `config/config.php` → `admin_roles` and `permissions.booking`.
+  Assign and move status: super_admin, operations_manager, dispatcher, driver_manager. Confirm payment:
+  the same + finance_officer. Cancel: the same + customer_support. partner_manager: view only.
+  Checked with `Auth::isAdmin()` / `Auth::can()`.
+- Cancel accepts `cancel_reason` (saved in `bookings.cancel_reason`); if it is missing, `note` is used.
+- Tested against the real database: full flow, wrong status on assign, unknown car wash, bad map point,
+  pagination, cancel reason, history names, and the error log with the database switched off.
+
 1. **The flow gets stuck on payment.** A booking must go `requested → payment_confirmed`
    before a driver can be assigned, but there's no payment endpoint and only an admin can
    set `payment_confirmed`. So every booking waits for an admin to move it by hand.
 2. **There's no way to list drivers**, so the admin can't choose a `driver_id` for `/assign`.
-3. **`/assign` doesn't check the current status.** It sets `driver_assigned` even on a
+3. ✅ **`/assign` doesn't check the current status.** It sets `driver_assigned` even on a
    completed or cancelled booking.
-4. **`POST /api/bookings` ignores `pickup_lat/lng` and `delivery_lat/lng`** even though
+4. ✅ **`POST /api/bookings` ignores `pickup_lat/lng` and `delivery_lat/lng`** even though
    the columns exist, so the location picked on the customer app's map is lost.
 
 Found while connecting the admin (2026-12-07):
 
-5. **The admin bookings list is missing fields.** For admins, `GET /api/bookings` returns no car
+5. ✅ **The admin bookings list is missing fields.** For admins, `GET /api/bookings` returns no car
    (make/model/plate), package name or car wash name (customers and drivers do get car and
    package). The admin table shows "—" for them, and the packages page can't count bookings.
-6. **Confirming payment doesn't mark it paid.** Moving a booking to `payment_confirmed` leaves
+6. ✅ **Confirming payment doesn't mark it paid.** Moving a booking to `payment_confirmed` leaves
    `payment_status = 'pending'`, so a completed booking still shows "Pending" payment.
-7. **Cancelling doesn't save the reason.** The status endpoint only stores a `note` in the history;
+7. ✅ **Cancelling doesn't save the reason.** The status endpoint only stores a `note` in the history;
    `bookings.cancel_reason` is never filled (the admin sends "reason: note" as the note for now).
    There's also no refund endpoint.
-8. **The history has no names.** `history[]` gives `changed_by` as a user id only. The admin shows
+8. ✅ **The history has no names.** `history[]` gives `changed_by` as a user id only. The admin shows
    the customer, driver or signed-in admin when the id matches one of them, otherwise "Admin".
-9. **Admin roles don't match.** The website lets 7 admin roles into the dashboard, but the backend
+9. ✅ **Admin roles don't match.** The website lets 7 admin roles into the dashboard, but the backend
    allows only `super_admin`, `operations_manager`, `dispatcher` and `customer_support` to
    change status or assign. `finance_officer`, `driver_manager` and `partner_manager` get
    "Your role is not allowed to do this."

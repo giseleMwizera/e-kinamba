@@ -6,59 +6,78 @@ namespace App\Controllers;
 
 use App\Core\Auth;
 use App\Core\Database;
+use App\Core\Log;
 use App\Core\Request;
 use App\Core\Response;
 use App\Models\Booking;
 
 final class BookingController
 {
-    private const ADMIN_ROLES = [
-        'super_admin', 'operations_manager', 'dispatcher', 'customer_support',
-    ];
+    /** Booking list sizes for ?page= (pagination). */
+    private const PER_PAGE_DEFAULT = 20;
+    private const PER_PAGE_MAX = 100;
 
-    /** GET /api/bookings — scoped by role. */
+    /**
+     * GET /api/bookings — scoped by role (customer: own, driver: assigned, admin: all).
+     * Optional pagination: ?page=1&per_page=20 adds "pagination" {page, per_page, total, pages}.
+     * Without ?page the full list comes back, exactly as before.
+     */
     public function index(Request $r): void
     {
         $user = Auth::require($r);
 
-        if ($user['role'] === 'customer') {
-            $rows = Database::select(
-                'SELECT b.id, b.reference, b.status, b.payment_status, b.total_amount,
-                        b.scheduled_at, b.created_at, p.name AS package_name,
-                        v.make, v.model, v.plate_number
-                 FROM bookings b
-                 JOIN packages p ON p.id = b.package_id
-                 JOIN vehicles v ON v.id = b.vehicle_id
-                 WHERE b.customer_id = ?
-                 ORDER BY b.created_at DESC',
-                [$user['id']]
-            );
-        } elseif ($user['role'] === 'driver') {
-            $rows = Database::select(
-                'SELECT b.id, b.reference, b.status, b.pickup_address, b.delivery_address,
-                        b.scheduled_at, b.created_at, p.name AS package_name,
-                        v.make, v.model, v.plate_number, cu.full_name AS customer_name
-                 FROM bookings b
+        $from = 'FROM bookings b
                  JOIN packages p ON p.id = b.package_id
                  JOIN vehicles v ON v.id = b.vehicle_id
                  JOIN users cu   ON cu.id = b.customer_id
-                 WHERE b.driver_id = ?
-                 ORDER BY b.created_at DESC',
-                [$user['id']]
-            );
-        } else {
-            // Admin roles see everything.
-            $rows = Database::select(
-                'SELECT b.id, b.reference, b.status, b.payment_status, b.total_amount,
-                        b.created_at, cu.full_name AS customer_name, dr.full_name AS driver_name
-                 FROM bookings b
-                 JOIN users cu ON cu.id = b.customer_id
                  LEFT JOIN users dr ON dr.id = b.driver_id
-                 ORDER BY b.created_at DESC'
-            );
+                 LEFT JOIN car_washes cw ON cw.id = b.car_wash_id';
+
+        if ($user['role'] === 'customer') {
+            $fields = 'b.id, b.reference, b.status, b.payment_status, b.total_amount,
+                       b.scheduled_at, b.created_at, b.updated_at, p.name AS package_name,
+                       v.make, v.model, v.plate_number';
+            $where = 'WHERE b.customer_id = ?';
+            $params = [$user['id']];
+        } elseif ($user['role'] === 'driver') {
+            $fields = 'b.id, b.reference, b.status, b.pickup_address, b.delivery_address,
+                       b.scheduled_at, b.created_at, b.updated_at, p.name AS package_name,
+                       v.make, v.model, v.plate_number, cu.full_name AS customer_name';
+            $where = 'WHERE b.driver_id = ?';
+            $params = [$user['id']];
+        } elseif (Auth::isAdmin($user)) {
+            // Admins see everything, with the car, package and car wash for the bookings table.
+            $fields = 'b.id, b.reference, b.status, b.payment_status, b.payment_method, b.total_amount,
+                       b.pickup_address, b.scheduled_at, b.created_at, b.updated_at,
+                       p.name AS package_name, v.make, v.model, v.plate_number,
+                       cu.full_name AS customer_name, cu.phone AS customer_phone,
+                       dr.full_name AS driver_name, cw.name AS car_wash_name';
+            $where = '';
+            $params = [];
+        } else {
+            Response::error('Forbidden', 403);
         }
 
-        Response::ok(['bookings' => $rows]);
+        $sql = "SELECT {$fields} {$from} {$where} ORDER BY b.created_at DESC, b.id DESC";
+
+        if ($r->query('page') === null) {
+            Response::ok(['bookings' => Database::select($sql, $params)]);
+        }
+
+        $page    = max(1, (int) $r->query('page', 1));
+        $perPage = min(self::PER_PAGE_MAX, max(1, (int) $r->query('per_page', self::PER_PAGE_DEFAULT)));
+        $total   = (int) (Database::selectOne("SELECT COUNT(*) AS n {$from} {$where}", $params)['n'] ?? 0);
+        $offset  = ($page - 1) * $perPage;
+
+        Response::ok([
+            'bookings'   => Database::select("{$sql} LIMIT {$perPage} OFFSET {$offset}", $params),
+            'pagination' => [
+                'page'     => $page,
+                'per_page' => $perPage,
+                'total'    => $total,
+                'pages'    => (int) ceil($total / $perPage),
+            ],
+        ]);
     }
 
     /** GET /api/bookings/{id} — one booking, access-checked. */
@@ -91,6 +110,24 @@ final class BookingController
         $errors = [];
         if ($pickup === '') $errors['pickup_address'] = 'Pickup address is required.';
 
+        // Map points (optional). Delivery defaults to the pickup point, like the address.
+        $pickupLat   = $this->coordinate($r->input('pickup_lat'), 90, 'pickup_lat', $errors);
+        $pickupLng   = $this->coordinate($r->input('pickup_lng'), 180, 'pickup_lng', $errors);
+        $deliveryLat = $this->coordinate($r->input('delivery_lat'), 90, 'delivery_lat', $errors);
+        $deliveryLng = $this->coordinate($r->input('delivery_lng'), 180, 'delivery_lng', $errors);
+        if (!isset($errors['pickup_lat']) && !isset($errors['pickup_lng'])
+            && ($pickupLat === null) !== ($pickupLng === null)) {
+            $errors['pickup_lat'] = 'Send both pickup_lat and pickup_lng, or neither.';
+        }
+        if (!isset($errors['delivery_lat']) && !isset($errors['delivery_lng'])
+            && ($deliveryLat === null) !== ($deliveryLng === null)) {
+            $errors['delivery_lat'] = 'Send both delivery_lat and delivery_lng, or neither.';
+        }
+        if ($deliveryLat === null && trim((string) $r->input('delivery_address', '')) === '') {
+            $deliveryLat = $pickupLat;
+            $deliveryLng = $pickupLng;
+        }
+
         $vehicle = Database::selectOne(
             'SELECT * FROM vehicles WHERE id = ? AND user_id = ?',
             [$vehicleId, $user['id']]
@@ -117,12 +154,14 @@ final class BookingController
             $bookingId = Database::insert(
                 'INSERT INTO bookings
                     (reference, customer_id, vehicle_id, package_id, status,
-                     pickup_address, delivery_address, scheduled_at,
+                     pickup_address, pickup_lat, pickup_lng,
+                     delivery_address, delivery_lat, delivery_lng, scheduled_at,
                      package_price, collection_fee, total_amount, customer_notes)
-                 VALUES (?, ?, ?, ?, "requested", ?, ?, ?, ?, ?, ?, ?)',
+                 VALUES (?, ?, ?, ?, "requested", ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                 [
                     $reference, $user['id'], $vehicleId, $packageId,
-                    $pickup, $delivery, $scheduled ?: null,
+                    $pickup, $pickupLat, $pickupLng,
+                    $delivery, $deliveryLat, $deliveryLng, $scheduled ?: null,
                     $packagePrice, $collectionFee, $total, $notes,
                 ]
             );
@@ -130,7 +169,7 @@ final class BookingController
             Database::commit();
         } catch (\Throwable $e) {
             Database::rollBack();
-            Response::error('Could not create booking.', 500);
+            Log::fail($e, 'booking.store');
         }
 
         Response::created(['booking' => Booking::findWithRelations($bookingId)], 'Booking created');
@@ -138,8 +177,10 @@ final class BookingController
 
     /**
      * PATCH /api/bookings/{id}/status — advance the lifecycle.
-     * Drivers may advance their assigned bookings; admins may advance any,
-     * assign a driver/car wash, or cancel.
+     * Drivers may advance their own job along the trip. Staff need a permission (config 'permissions'):
+     *   payment_confirmed → booking.confirm_payment (also sets payment_status = paid)
+     *   cancelled         → booking.cancel (saves cancel_reason; send "cancel_reason", else "note" is used)
+     *   anything else     → booking.move
      */
     public function updateStatus(Request $r, array $args): void
     {
@@ -153,10 +194,20 @@ final class BookingController
             Response::error('Booking not found', 404);
         }
 
-        $isAdmin  = in_array($user['role'], self::ADMIN_ROLES, true);
+        $isAdmin  = Auth::isAdmin($user);
         $isDriver = $user['role'] === 'driver' && (int) $booking['driver_id'] === (int) $user['id'];
         if (!$isAdmin && !$isDriver) {
             Response::error('Forbidden', 403);
+        }
+        if ($isAdmin) {
+            $permission = match ($target) {
+                'payment_confirmed' => 'booking.confirm_payment',
+                'cancelled'         => 'booking.cancel',
+                default             => 'booking.move',
+            };
+            if (!Auth::can($user, $permission)) {
+                Response::error('Your role is not allowed to do this.', 403);
+            }
         }
 
         if (!in_array($target, Booking::STATUSES, true)) {
@@ -176,23 +227,42 @@ final class BookingController
             Response::error('Drivers cannot set this status.', 403);
         }
 
+        $set = ['status = ?'];
+        $params = [$target];
+        if ($target === 'payment_confirmed') {
+            // No payment provider yet (Phase 2): staff confirming the payment means it is paid.
+            $set[] = 'payment_status = "paid"';
+        }
+        if ($target === 'cancelled') {
+            $reason = trim((string) $r->input('cancel_reason', '')) ?: $note;
+            $set[] = 'cancel_reason = ?';
+            $params[] = $reason !== null ? mb_substr($reason, 0, 255) : null;
+        }
+        $params[] = $id;
+
         Database::beginTransaction();
         try {
-            Database::execute('UPDATE bookings SET status = ? WHERE id = ?', [$target, $id]);
+            Database::execute('UPDATE bookings SET ' . implode(', ', $set) . ' WHERE id = ?', $params);
             Booking::logStatus($id, $target, (int) $user['id'], $note);
             Database::commit();
         } catch (\Throwable $e) {
             Database::rollBack();
-            Response::error('Could not update status.', 500);
+            Log::fail($e, 'booking.updateStatus');
         }
 
         Response::ok(['booking' => Booking::findWithRelations($id)], 'Status updated');
     }
 
-    /** POST /api/bookings/{id}/assign — admin assigns a driver (+ optional car wash). */
+    /**
+     * POST /api/bookings/{id}/assign — staff assign a driver (+ optional car wash).
+     * Needs booking.assign. Only while the booking is requested or payment_confirmed.
+     */
     public function assign(Request $r, array $args): void
     {
-        $user = Auth::requireRole($r, self::ADMIN_ROLES);
+        $user = Auth::require($r);
+        if (!Auth::can($user, 'booking.assign')) {
+            Response::error('Your role is not allowed to do this.', 403);
+        }
         $id   = (int) $args['id'];
         $driverId  = (int) $r->input('driver_id', 0);
         $carWashId = $r->input('car_wash_id') ? (int) $r->input('car_wash_id') : null;
@@ -201,6 +271,9 @@ final class BookingController
         if (!$booking) {
             Response::error('Booking not found', 404);
         }
+        if (!in_array($booking['status'], ['requested', 'payment_confirmed'], true)) {
+            Response::error("A driver can't be assigned while the booking is {$booking['status']}.", 422);
+        }
 
         $driver = Database::selectOne(
             'SELECT id FROM users WHERE id = ? AND role = "driver" AND status = "active"',
@@ -208,6 +281,12 @@ final class BookingController
         );
         if (!$driver) {
             Response::error('Driver not found.', 422);
+        }
+        if ($carWashId !== null) {
+            $wash = Database::selectOne('SELECT id FROM car_washes WHERE id = ? AND status = "active"', [$carWashId]);
+            if (!$wash) {
+                Response::error('Car wash not found.', 422);
+            }
         }
 
         Database::beginTransaction();
@@ -220,7 +299,7 @@ final class BookingController
             Database::commit();
         } catch (\Throwable $e) {
             Database::rollBack();
-            Response::error('Could not assign driver.', 500);
+            Log::fail($e, 'booking.assign');
         }
 
         Response::ok(['booking' => Booking::findWithRelations($id)], 'Driver assigned');
@@ -228,7 +307,7 @@ final class BookingController
 
     private function canView(array $user, array $booking): bool
     {
-        if (in_array($user['role'], self::ADMIN_ROLES, true)) {
+        if (Auth::isAdmin($user)) {
             return true;
         }
         if ($user['role'] === 'customer') {
@@ -238,5 +317,21 @@ final class BookingController
             return (int) $booking['driver_id'] === (int) $user['id'];
         }
         return false;
+    }
+
+    /**
+     * Read an optional map coordinate. null when not sent; adds an error when it is not a number
+     * within ±$max (90 for latitude, 180 for longitude).
+     */
+    private function coordinate($value, int $max, string $field, array &$errors): ?float
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        if (!is_numeric($value) || abs((float) $value) > $max) {
+            $errors[$field] = "{$field} must be a number between -{$max} and {$max}.";
+            return null;
+        }
+        return round((float) $value, 7);
     }
 }
