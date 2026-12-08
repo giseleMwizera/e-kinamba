@@ -168,6 +168,7 @@
     enhanceSelects(scope);
     enhanceDates(scope);
     addTips(scope);
+    setupMapPickers(scope);
     var tabs = scope.querySelector('[data-filter-tabs]');
     var list = scope.querySelector('[data-filter-table]');
     if (tabs && list) {
@@ -256,6 +257,7 @@
           if ('danger' in d) { b.classList.toggle('btn-sm--danger', !!d.danger); b.classList.toggle('btn-sm--accent', !d.danger); }
         });
         dlg.showModal();
+        dlg.dispatchEvent(new CustomEvent('ek:open'));   // e.g. the map picker shows the filled-in location
       });
     });
 
@@ -295,6 +297,163 @@
         verify.hidden = !!d.verified;
         verify.setAttribute('data-done', d.name + ' is verified and can take jobs.');
         dlg.showModal();
+      });
+    });
+  }
+
+  /* ---------- Map picker (car wash location) ----------
+   * [data-map-picker] inside a dialog: a Leaflet map (assets/vendor/leaflet, loaded the first time a picker
+   * opens) with OpenStreetMap tiles. Three ways to set the pin: search a place, street + house number, or
+   * click / drag on the map. Search uses OpenStreetMap's Nominatim, limited to Rwanda and to one request a
+   * second (its usage rules). The pin fills the hidden lat / lng and the address field, unless the admin
+   * typed their own address (then it is kept; clearing the field lets the pin fill it again). */
+  var KIGALI = [-1.9441, 30.0619];
+  var PIN_SVG = '<svg viewBox="0 0 32 42" width="32" height="42" aria-hidden="true"><path d="M16 1.5C8.3 1.5 2 7.6 2 15.2 2 25.4 16 40.5 16 40.5S30 25.4 30 15.2C30 7.6 23.7 1.5 16 1.5z" fill="#00bfe0" stroke="#fff" stroke-width="2"/><circle cx="16" cy="15" r="5.2" fill="#fff"/></svg>';
+  var leafletReady = null;
+  function loadLeaflet() {
+    if (window.L) return Promise.resolve();
+    if (!leafletReady) leafletReady = new Promise(function (ok, fail) {
+      var css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = '../assets/vendor/leaflet/leaflet.css';
+      document.head.appendChild(css);
+      var js = document.createElement('script');
+      js.src = '../assets/vendor/leaflet/leaflet.js';
+      js.onload = ok;
+      js.onerror = function () { leafletReady = null; fail(); };
+      document.head.appendChild(js);
+    });
+    return leafletReady;
+  }
+  var geoNext = 0;
+  function geo(path, params) {
+    var wait = Math.max(0, geoNext - Date.now());
+    geoNext = Date.now() + wait + 1100;
+    var q = new URLSearchParams({ format: 'jsonv2', 'accept-language': 'en' });
+    Object.keys(params).forEach(function (k) { q.set(k, params[k]); });
+    return new Promise(function (r) { setTimeout(r, wait); })
+      .then(function () { return fetch('https://nominatim.openstreetmap.org/' + path + '?' + q.toString()); })
+      .then(function (res) { if (!res.ok) throw new Error(String(res.status)); return res.json(); });
+  }
+
+  function setupMapPickers(scope) {
+    scope.querySelectorAll('[data-map-picker]').forEach(function (box) {
+      if (box.hasAttribute('data-ready')) return;
+      box.setAttribute('data-ready', '');
+      var dlg = box.closest('dialog');
+      var form = box.closest('form');
+      var el = function (s) { return box.querySelector(s); };
+      var lat = form.elements.lat, lng = form.elements.lng, address = form.elements.address;
+      var status = el('[data-loc-status]'), results = el('[data-loc-results]');
+      var map = null, pin = null;
+      var autoAddress = '';   // what the pin last wrote into the address; anything else was typed by the admin
+      var say = function (t) { status.textContent = t; };
+
+      function place(la, ln, zoom, fill, house, note) {
+        lat.value = la.toFixed(7);
+        lng.value = ln.toFixed(7);
+        if (!pin) {
+          pin = L.marker([la, ln], { draggable: true, title: 'Car wash location',
+            icon: L.divIcon({ className: 'locpick__pin', html: PIN_SVG, iconSize: [32, 42], iconAnchor: [16, 41] }) }).addTo(map);
+          pin.on('dragend', function () { var p = pin.getLatLng(); place(p.lat, p.lng, null, true); });
+        } else {
+          pin.setLatLng([la, ln]);
+        }
+        map.setView([la, ln], zoom || map.getZoom());
+        if (fill) fillAddress(la, ln, house, note);
+      }
+
+      function fillAddress(la, ln, house, note) {
+        var tail = note ? ' ' + note : ' Drag the pin to adjust.';
+        if (address.value.trim() !== '' && address.value !== autoAddress) {
+          say('Pin set. Your address below is kept (clear it to fill it from the pin).' + tail);
+          return;
+        }
+        say('Pin set. Looking up the address…');
+        // Two lookups: the street (zoom 18), then the neighbourhood (zoom 15). OpenStreetMap doesn't put Kigali's
+        // sectors (Kimihurura, Remera…) in a point's address, but the nearest named neighbourhood is.
+        var street;
+        geo('reverse', { lat: la, lon: ln, zoom: 18, addressdetails: 1 }).then(function (r) {
+          street = r;
+          return geo('reverse', { lat: la, lon: ln, zoom: 15 }).catch(function () { return {}; });
+        }).then(function (hood) {
+          var a = street.address || {};
+          var named = ['neighbourhood', 'suburb', 'quarter', 'village', 'hamlet'].indexOf(hood.addresstype) !== -1 ? hood.name : '';
+          var area = named || a.neighbourhood || a.quarter || a.suburb || a.city_district || a.village || '';
+          var no = house || a.house_number || '';
+          var road = a.road ? a.road + (no ? ' No. ' + no : '') : '';
+          var city = a.city || a.town || a.county || '';
+          var parts = [area, road, city].filter(function (x, i, all) { return x && all.indexOf(x) === i; });
+          if (!parts.length) { say('Pin set. No address known here: type it below.' + tail); return; }
+          address.value = autoAddress = parts.join(', ').slice(0, 255);
+          say('Pin set: ' + address.value + '.' + tail);
+        }).catch(function () { say('Pin set. The address lookup failed: type it below.' + tail); });
+      }
+
+      function search() {
+        var q = el('[data-loc-q]').value.trim();
+        if (!q || !map) return;
+        say('Searching…');
+        geo('search', { q: q, countrycodes: 'rw', limit: 5 }).then(function (list) {
+          results.innerHTML = '';
+          results.hidden = !list.length;
+          if (!list.length) { say('Nothing found for "' + q + '". Try another name, or click the map.'); return; }
+          list.forEach(function (r) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = r.display_name;
+            b.addEventListener('click', function () { results.hidden = true; place(+r.lat, +r.lon, 17, true); });
+            var li = document.createElement('li');
+            li.appendChild(b);
+            results.appendChild(li);
+          });
+          say(list.length + (list.length > 1 ? ' places' : ' place') + ' found. Pick one.');
+        }).catch(function () { say('Search failed. Check the internet connection, or click the map.'); });
+      }
+
+      function findStreet() {
+        var street = el('[data-loc-street]').value.trim(), house = el('[data-loc-house]').value.trim();
+        if (!map) return;
+        if (!street) { say('Type the street first, e.g. KG 9 Ave.'); return; }
+        say('Looking for ' + street + (house ? ' No. ' + house : '') + '…');
+        var lookup = function (s) { return geo('search', { street: s, city: 'Kigali', countrycodes: 'rw', limit: 1 }); };
+        lookup((house ? house + ' ' : '') + street).then(function (r) {
+          if (r.length || !house) return { list: r, exact: true };
+          return lookup(street).then(function (r2) { return { list: r2, exact: false }; });   // house not mapped: try the street
+        }).then(function (x) {
+          if (!x.list.length) { say(street + ' was not found on the map. Search the area instead, or click the map.'); return; }
+          place(+x.list[0].lat, +x.list[0].lon, x.exact && house ? 18 : 17, true, house,
+            house && !x.exact ? 'House No. ' + house + ' is not on the map, so the pin is on the street: drag it to the right building.' : '');
+        }).catch(function () { say('Search failed. Check the internet connection, or click the map.'); });
+      }
+
+      var enter = function (fn) { return function (e) { if (e.key === 'Enter') { e.preventDefault(); fn(); } }; };
+      el('[data-loc-q]').addEventListener('keydown', enter(search));
+      el('[data-loc-street]').addEventListener('keydown', enter(findStreet));
+      el('[data-loc-house]').addEventListener('keydown', enter(findStreet));
+      el('[data-loc-search]').addEventListener('click', search);
+      el('[data-loc-find]').addEventListener('click', findStreet);
+
+      dlg.addEventListener('ek:open', function () {
+        autoAddress = '';
+        results.hidden = true;
+        say('Loading the map…');
+        loadLeaflet().then(function () {
+          if (!map) {
+            map = L.map(el('[data-loc-map]'), { scrollWheelZoom: false }).setView(KIGALI, 13);
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+            map.on('click', function (e) { place(e.latlng.lat, e.latlng.lng, null, true); });
+          }
+          map.invalidateSize();
+          if (lat.value && lng.value) {
+            place(+lat.value, +lng.value, 17, false);
+            say('Saved location. Drag the pin, search, or click the map to change it.');
+          } else {
+            if (pin) { pin.remove(); pin = null; }
+            map.setView(KIGALI, 13);
+            say('Search, type the street, or click the map to place the pin.');
+          }
+        }).catch(function () { say('The map could not load (no internet?). Type the address below.'); });
       });
     });
   }

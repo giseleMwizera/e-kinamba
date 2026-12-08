@@ -80,7 +80,7 @@ if ($action === 'assign') {
 if ($action === 'wash_save') {
     $washId = (int) ($_POST['wash_id'] ?? 0);
     $payload = [];
-    foreach (['name', 'contact_name', 'phone', 'address', 'base_cost', 'status'] as $k) {
+    foreach (['name', 'contact_name', 'phone', 'address', 'base_cost', 'status', 'lat', 'lng'] as $k) {
         if (isset($_POST[$k])) {
             $payload[$k] = trim((string) $_POST[$k]);
         }

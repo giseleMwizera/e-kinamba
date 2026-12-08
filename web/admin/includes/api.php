@@ -45,7 +45,7 @@ function admin_api_error(array $res): string
     $msg = (string) ($res['body']['message'] ?? 'Request failed (error ' . $res['status'] . ').');
     $errors = $res['body']['errors'] ?? [];
     if (is_array($errors) && $errors) {
-        $msg .= ' ' . implode(' ', array_map('strval', array_values($errors)));
+        $msg = rtrim($msg, '. ') . ': ' . implode(' ', array_map('strval', array_values($errors)));
     }
     return $msg;
 }

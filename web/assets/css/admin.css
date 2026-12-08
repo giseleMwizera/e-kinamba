@@ -1066,3 +1066,19 @@ tr.is-focus > td:first-child { animation: row-focus 2.6s var(--ease), row-focus-
 .pager__btn:disabled { opacity: .4; cursor: default; }
 .pager__gap { padding: 0 2px; color: var(--muted); }
 .dgrid + .pager, .rlist + .pager { padding-top: 18px; }
+
+/* ---------- Car wash location picker (map in the Add / Edit car wash dialog) ---------- */
+.adm-dialog--map { width: min(100% - 32px, 760px); overflow: auto; }   /* wider, and scrolls on short screens */
+.locpick { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.locpick legend { padding: 0 6px; font-size: 13px; font-weight: 600; color: var(--ink); }
+.locpick__row { display: flex; gap: 8px; }
+.locpick__row .input { flex: 1; min-width: 0; }
+.locpick__row--street .input + .input { flex: 0 0 104px; }
+.locpick__row .btn-sm { flex: none; }
+.locpick__results { display: grid; gap: 2px; max-height: 168px; overflow: auto; margin: 0; padding: 4px; list-style: none; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.locpick__results button { width: 100%; padding: 8px 10px; border-radius: 8px; text-align: left; font-size: 13px; line-height: 1.4; color: var(--text); }
+.locpick__results button:hover, .locpick__results button:focus-visible { background: var(--bg); color: var(--ink); }
+.locpick__map { position: relative; z-index: 0; height: 270px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--sunken); }
+.locpick__pin { border: 0; background: none; }
+.locpick__pin svg { display: block; filter: drop-shadow(0 3px 4px rgba(0, 38, 46, 0.35)); }
+.locpick__status { font-size: 12.5px; color: var(--muted); }

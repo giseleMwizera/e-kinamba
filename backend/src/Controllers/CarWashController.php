@@ -48,6 +48,7 @@ final class CarWashController
     {
         $user = Auth::requirePermission($r, 'car_wash.manage');
         [$data, $errors] = $this->validate($r, true);
+        $errors += $this->nameTaken($data, 0);
         if ($errors) {
             Response::error('Validation failed', 422, $errors);
         }
@@ -75,6 +76,7 @@ final class CarWashController
         }
 
         [$data, $errors] = $this->validate($r, false);
+        $errors += $this->nameTaken($data, $id);
         if ($errors) {
             Response::error('Validation failed', 422, $errors);
         }
@@ -134,6 +136,19 @@ final class CarWashController
             else $data['status'] = $v;
         }
         return [$data, $errors];
+    }
+
+    /** ['name' => message] when another car wash already has this name (not case-sensitive), else []. */
+    private function nameTaken(array $data, int $exceptId): array
+    {
+        if (!isset($data['name'])) {
+            return [];
+        }
+        $other = Database::selectOne(
+            'SELECT id FROM car_washes WHERE LOWER(name) = LOWER(?) AND id <> ? LIMIT 1',
+            [$data['name'], $exceptId]
+        );
+        return $other ? ['name' => 'Another car wash already has this name.'] : [];
     }
 
     private function find(int $id): ?array
