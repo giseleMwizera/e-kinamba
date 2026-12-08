@@ -2,7 +2,8 @@
 /*
  * Customers: quick numbers, filter tabs, search, table (contact, cars, bookings, spent, last booking,
  * status). Fields follow users (role customer) + vehicles. List: GET /api/customers (admin_customers()).
- * Still design only: Suspend / Reactivate (no endpoint yet).
+ * Not available yet: Suspend / Reactivate (no endpoint). With the API connected the button is disabled;
+ * in design mode it still opens the demo dialog.
  * "New" = joined in the last 30 days.
  */
 ['rows' => $customers, 'error' => $loadError] = admin_customers();
@@ -59,7 +60,11 @@ foreach ($customers as $c) { $k = $stageOf($c); $counts[$k] = ($counts[$k] ?? 0)
             <td>
               <span class="tbl__actions">
                 <a class="tbl__icon" href="tel:<?= h(preg_replace('/[^\d+]/', '', $c['phone'])) ?>" data-no-spa aria-label="Call <?= h($c['full_name']) ?>"><?= icon('phone') ?></a>
+                <?php if (API_CONNECTED): ?>
+                <button type="button" class="tbl__icon" disabled aria-label="<?= $c['status'] === 'suspended' ? 'Reactivate' : 'Suspend' ?> <?= h($c['full_name']) ?> (not available yet)" title="<?= $c['status'] === 'suspended' ? 'Reactivate' : 'Suspend' ?>: not available yet"><?= icon($c['status'] === 'suspended' ? 'check' : 'close') ?></button>
+                <?php else: ?>
                 <button type="button" class="tbl__icon" data-fill-dialog="account-status" data-fill="<?= h(json_encode(['title' => ($c['status'] === 'suspended' ? 'Reactivate ' : 'Suspend ') . $c['full_name'] . '?', 'name' => $c['full_name'], 'initials' => initials($c['full_name']), 'contact' => $c['phone'], 'text' => $c['status'] === 'suspended' ? 'They can sign in to the app and book again.' : 'They cannot sign in to the app or book until you reactivate them. Bookings in progress still finish.', 'ask_reason' => $c['status'] !== 'suspended', 'danger' => $c['status'] !== 'suspended', 'action' => $c['status'] === 'suspended' ? 'Reactivate' : 'Suspend', 'done' => $c['full_name'] . ($c['status'] === 'suspended' ? ' is active again.' : ' is suspended.')], JSON_UNESCAPED_UNICODE)) ?>" aria-label="<?= $c['status'] === 'suspended' ? 'Reactivate' : 'Suspend' ?> <?= h($c['full_name']) ?>" title="<?= $c['status'] === 'suspended' ? 'Reactivate' : 'Suspend' ?>"><?= icon($c['status'] === 'suspended' ? 'check' : 'close') ?></button>
+                <?php endif; ?>
               </span>
             </td>
           </tr>

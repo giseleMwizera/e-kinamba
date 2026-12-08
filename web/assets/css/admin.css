@@ -401,6 +401,7 @@ a.dcard__job:hover { border-color: var(--accent); }
 .tbl__icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; color: var(--muted); }
 .tbl__icon:hover { background: #fff; color: var(--ink); }
 .tbl__icon svg { width: 16px; height: 16px; }
+.tbl__icon:disabled, .tbl__icon:disabled:hover { opacity: .4; cursor: not-allowed; background: none; color: var(--muted); }
 
 /* Staff & roles */
 .tcard__title { font-size: 15px; font-weight: 700; color: var(--ink); }
