@@ -88,9 +88,12 @@ final class Booking
             return null;
         }
 
+        // changed_by_name: who made each change (null if that user was deleted).
         $booking['history'] = Database::select(
-            'SELECT status, note, changed_by, created_at
-             FROM booking_status_history WHERE booking_id = ? ORDER BY created_at ASC',
+            'SELECT h.status, h.note, h.changed_by, u.full_name AS changed_by_name, h.created_at
+             FROM booking_status_history h
+             LEFT JOIN users u ON u.id = h.changed_by
+             WHERE h.booking_id = ? ORDER BY h.created_at ASC, h.id ASC',
             [$id]
         );
         return $booking;

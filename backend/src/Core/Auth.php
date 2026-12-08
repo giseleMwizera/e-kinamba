@@ -77,6 +77,28 @@ final class Auth
         return $user;
     }
 
+    /** Is the user one of the staff roles that may open the admin? (config 'admin_roles') */
+    public static function isAdmin(array $user): bool
+    {
+        return in_array($user['role'], (array) ek_config('admin_roles', []), true);
+    }
+
+    /** May the user do this? $permission is a config key under 'permissions', e.g. 'booking.cancel'. */
+    public static function can(array $user, string $permission): bool
+    {
+        return in_array($user['role'], (array) ek_config('permissions.' . $permission, []), true);
+    }
+
+    /** Require a permission; sends 403 if the user may not. */
+    public static function requirePermission(Request $request, string $permission): array
+    {
+        $user = self::require($request);
+        if (!self::can($user, $permission)) {
+            Response::error('Forbidden', 403);
+        }
+        return $user;
+    }
+
     public static function revokeToken(Request $request): void
     {
         $raw = $request->bearerToken();
