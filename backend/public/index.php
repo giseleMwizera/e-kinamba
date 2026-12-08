@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/../bootstrap.php';
 
+use App\Core\Log;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Router;
@@ -25,14 +26,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
     exit;
 }
 
-// --- Fatal error -> JSON (don't leak HTML stack traces) ---
+// --- Any uncaught error -> safe JSON. The real error (SQL, file, line) goes to storage/logs/,
+//     never to the user. The answer carries an error_id that matches the log line. ---
 set_exception_handler(function (\Throwable $e) {
-    $debug = (bool) ek_config('app.debug', false);
-    Response::error(
-        $debug ? $e->getMessage() : 'Internal server error',
-        500,
-        $debug ? ['trace' => explode("\n", $e->getTraceAsString())] : []
-    );
+    Log::fail($e, 'uncaught');
 });
 
 $router  = new Router();

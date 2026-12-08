@@ -36,6 +36,24 @@ $config = [
 
     'storage' => [
         'uploads_dir' => __DIR__ . '/../storage/uploads',
+        'logs_dir'    => __DIR__ . '/../storage/logs',     // error log, one file per day (not in Git)
+    ],
+
+    // Staff roles allowed into the admin (same list as web/includes/auth.php AUTH_ADMIN_ROLES).
+    'admin_roles' => [
+        'super_admin', 'operations_manager', 'dispatcher', 'finance_officer',
+        'customer_support', 'driver_manager', 'partner_manager',
+    ],
+
+    // Who may do what on a booking (Auth::can($user, 'booking.cancel')).
+    // Drivers are separate: they may only move their own job along the trip (BookingController).
+    'permissions' => [
+        'booking' => [
+            'assign'          => ['super_admin', 'operations_manager', 'dispatcher', 'driver_manager'],
+            'move'            => ['super_admin', 'operations_manager', 'dispatcher', 'driver_manager'],
+            'confirm_payment' => ['super_admin', 'operations_manager', 'dispatcher', 'driver_manager', 'finance_officer'],
+            'cancel'          => ['super_admin', 'operations_manager', 'dispatcher', 'driver_manager', 'customer_support'],
+        ],
     ],
 ];
 
