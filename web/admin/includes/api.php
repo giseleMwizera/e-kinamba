@@ -10,11 +10,13 @@
  *   admin_bookings()     → GET  /api/bookings          (admins see every booking)
  *   admin_booking($id)   → GET  /api/bookings/{id}     (+ status history)
  *   admin_packages()     → GET  /api/packages
- *   status / assign      → admin/actions.php (PATCH /api/bookings/{id}/status, POST /api/bookings/{id}/assign)
+ *   admin_drivers()      → GET  /api/drivers               (Phase 1)
+ *   admin_car_washes()   → GET  /api/car-washes            (Phase 1)
+ *   admin_customers()    → GET  /api/customers             (Phase 1)
+ *   admin_overview()     → GET  /api/admin/overview        (Phase 1)
+ *   status / assign / car wash add+edit → admin/actions.php
  *
- * MISSING IN THE BACKEND (filled with "—" or worked around here, see HANDOFF.md):
- *   - the admin list has no car, package or car wash name;
- *   - history only has changed_by (a user id), not a name.
+ * Not in the API yet: a driver's or car wash's "area" (shown from the address, or "—").
  */
 
 declare(strict_types=1);
@@ -124,8 +126,7 @@ function admin_booking(int $id): array
 
 /**
  * Status history, oldest first: [['status', 'created_at', 'by', 'note'], ...].
- * The API only gives changed_by (a user id), so "by" is the customer, the driver or the signed-in
- * admin when the id matches one of them, otherwise "Admin". Backend gap: no name in the history.
+ * "by" is changed_by_name from the API; older answers without it fall back to matching the id.
  */
 function admin_history(array $b): array
 {
@@ -136,7 +137,7 @@ function admin_history(array $b): array
     $out = [];
     foreach ($b['api_history'] as $h) {
         $by = (int) ($h['changed_by'] ?? 0);
-        $name = match (true) {
+        $name = !empty($h['changed_by_name']) ? (string) $h['changed_by_name'] : match (true) {
             $by !== 0 && $by === $b['customer_id'] => $b['customer'],
             $by !== 0 && $by === $b['driver_id']   => (string) $b['driver'],
             $by !== 0 && $by === (int) ($me['id'] ?? -1) => (string) ($me['full_name'] ?? 'Admin'),
@@ -174,6 +175,125 @@ function admin_packages(): array
         ]);
     }
     return $out;
+}
+
+/** GET a list from the API: ['rows' => array, 'error' => null|string]. */
+function admin_list(string $path, string $key, callable $map): array
+{
+    $res = admin_api('GET', $path);
+    if ($res['status'] !== 200) {
+        return ['rows' => [], 'error' => admin_api_error($res)];
+    }
+    return ['rows' => array_map($map, $res['body']['data'][$key] ?? []), 'error' => null];
+}
+
+/** "Kimihurura" from "Kimihurura, Kigali" (first part of an address), or "". */
+function admin_area(?string $address): string
+{
+    return trim(explode(',', (string) $address)[0]);
+}
+
+/**
+ * Drivers: ['rows' => [...], 'error' => null|string]. Each row has the sample_drivers() fields plus
+ * 'job' (the booking they are on: id, reference, status, customer) or null.
+ * GET /api/drivers
+ */
+function admin_drivers(): array
+{
+    if (!API_CONNECTED) {
+        $rows = array_map(function ($d) {
+            $j = sample_driver_job($d['id']);
+            return $d + ['job' => $j ? ['id' => $j['id'], 'reference' => $j['reference'], 'status' => $j['status'], 'customer' => $j['customer']] : null];
+        }, sample_drivers());
+        return ['rows' => $rows, 'error' => null];
+    }
+    return admin_list('/drivers', 'drivers', fn ($d) => [
+        'id'             => (int) $d['id'],
+        'full_name'      => (string) $d['full_name'],
+        'phone'          => (string) $d['phone'],
+        'email'          => $d['email'] ?? null,
+        'status'         => (string) $d['status'],
+        'created_at'     => (string) $d['created_at'],
+        'availability'   => (string) $d['availability'],
+        'is_verified'    => (bool) $d['is_verified'],
+        'rating'         => (float) $d['rating'],
+        'total_jobs'     => (int) $d['total_jobs'],
+        'license_number' => (string) ($d['license_number'] ?? ''),
+        'license_expiry' => $d['license_expiry'] ?? null,
+        'national_id'    => (string) ($d['national_id'] ?? ''),
+        'area'           => '',
+        'job'            => $d['current_job'] ? [
+            'id' => (int) $d['current_job']['id'], 'reference' => (string) $d['current_job']['reference'],
+            'status' => (string) $d['current_job']['status'], 'customer' => (string) ($d['current_job']['customer_name'] ?? ''),
+        ] : null,
+    ]);
+}
+
+/**
+ * Partner car washes: ['rows' => [...], 'error' => null|string], sample_car_washes() fields plus
+ * jobs_done and cars_now. GET /api/car-washes
+ */
+function admin_car_washes(): array
+{
+    if (!API_CONNECTED) {
+        return ['rows' => sample_car_washes(), 'error' => null];
+    }
+    return admin_list('/car-washes', 'car_washes', fn ($w) => [
+        'id'           => (int) $w['id'],
+        'name'         => (string) $w['name'],
+        'area'         => admin_area($w['address'] ?? null),
+        'address'      => (string) ($w['address'] ?? ''),
+        'contact_name' => (string) ($w['contact_name'] ?? ''),
+        'phone'        => (string) ($w['phone'] ?? ''),
+        'lat'          => $w['lat'],
+        'lng'          => $w['lng'],
+        'base_cost'    => (float) $w['base_cost'],
+        'rating'       => (float) $w['rating'],
+        'status'       => (string) $w['status'],
+        'created_at'   => (string) $w['created_at'],
+        'jobs_done'    => (int) $w['jobs_done'],
+        'cars_now'     => (int) $w['cars_now'],
+    ]);
+}
+
+/**
+ * Customers: ['rows' => [...], 'error' => null|string] in the sample_customers() shape
+ * (cars as labels, bookings, spent, last). GET /api/customers
+ */
+function admin_customers(): array
+{
+    if (!API_CONNECTED) {
+        return ['rows' => sample_customers(), 'error' => null];
+    }
+    return admin_list('/customers', 'customers', fn ($c) => [
+        'id'         => (int) $c['id'],
+        'full_name'  => (string) $c['full_name'],
+        'phone'      => (string) $c['phone'],
+        'email'      => $c['email'] ?? null,
+        'status'     => (string) $c['status'],
+        'created_at' => (string) $c['created_at'],
+        'cars'       => array_map('strval', $c['cars'] ?? []),
+        'bookings'   => (int) $c['bookings'],
+        'spent'      => (float) $c['spent'],
+        'last'       => $c['last_booking_at'] ?? null,
+    ]);
+}
+
+/**
+ * Dashboard numbers: ['data' => array|null, 'error' => null|string].
+ * data: week (7 days like sample_week()), today, active_bookings, waiting_for_driver,
+ * drivers_available, drivers_total. GET /api/admin/overview
+ */
+function admin_overview(): array
+{
+    if (!API_CONNECTED) {
+        return ['data' => null, 'error' => null];
+    }
+    $res = admin_api('GET', '/admin/overview');
+    if ($res['status'] !== 200) {
+        return ['data' => null, 'error' => admin_api_error($res)];
+    }
+    return ['data' => $res['body']['data'], 'error' => null];
 }
 
 /** One-time message after an action (Post/Redirect/Get): ['type' => 'ok'|'error', 'text' => string] or null. */

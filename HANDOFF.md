@@ -125,15 +125,25 @@ page shows). The admin search data is put into the page as JSON in
   - **Buttons** are real forms posting to `web/admin/actions.php` (CSRF, Post/Redirect/Get, one-time
     message): "Mark as …" and "Cancel booking" → `PATCH /api/bookings/{id}/status`, "Assign driver"
     → `POST /api/bookings/{id}/assign`.
-  - **TEMPORARY:** the driver is typed as a **number** (seed driver = 3) because there's no drivers
-    list endpoint. The car wash dropdown is still sample data (ids 1 and 2 match the seed).
+  - **Assign (Phase 1, 2026-12-08):** a **driver dropdown** (`GET /api/drivers`: active, verified,
+    free ones first) and the **active car washes** (`GET /api/car-washes`). The driver-number box is gone.
   - **Packages page** names, descriptions, prices and durations ← `GET /api/packages`. Its bookings
     and revenue figures are still sample data.
   - Tested 2026-12-07 against the real backend: customer books → admin confirms payment →
     assigns driver 3 + car wash 1 → driver moves it to delivered → admin completes. Wrong driver
     number and expired form show clear messages.
-- **Still sample data:** overview, customers, drivers, car washes, payments, reviews, staff,
-  the notifications bell, the header search and the date chip.
+- **Connected in Phase 1 (2026-12-08, branch `dev`):**
+  - **Overview** ← `GET /api/admin/overview` (week chart, revenue, active, waiting for a driver, drivers
+    free). The charts' y axis now scales to the real numbers. The recent bookings table ← `GET /api/bookings`.
+  - **Drivers** ← `GET /api/drivers` (with the job each driver is on). "Area" shows "—" (no column).
+  - **Car washes** ← `GET /api/car-washes`. **Add / Edit / Activate** are real forms → `admin/actions.php`
+    (`action=wash_save` / `wash_state`) → `POST` / `PATCH /api/car-washes`. "Area" = first part of the address.
+  - **Customers** ← `GET /api/customers`. "New" = joined in the last 30 days.
+  - **Sidebar Bookings counter is back:** "N need a driver" from `waiting_for_driver` (hidden at 0).
+  - The header date chip shows today.
+- **Still design only / sample data:** payments, reviews, staff, the notifications bell, the header
+  search, "Add driver" / "Verify driver", Suspend / Reactivate a customer, and the packages page's
+  booking numbers.
 - **Live booking page (2026-12-07, no backend change):** `admin.js` re-fetches the open booking page every
   10 s and redraws it when the status or the number of timeline steps changes (the `data-live-key`
   on `.bk-head` in `pages/booking.php`). So steps the driver taps appear without a reload. It waits
@@ -147,14 +157,8 @@ page shows). The admin search data is put into the page as JSON in
   backend should page them (`?page=&per_page=`) and PHP should render the pager.
 - **Form fields (2026-12-07):** admin form fields (`.adm-field .input`, selects, textareas) use 14px
   text and 40px height, smaller than the website's 16px fields.
-- The sidebar's Bookings counter ("2 need a driver") was **removed**. It was sample data. Add it back
-  (`.adm-side__count` in `partials/sidebar.php`) once the backend gives that count.
-- These can go live with the **existing** API: the bookings list (`GET /api/bookings`),
-  booking details (`GET /api/bookings/{id}`), status changes
-  (`PATCH /api/bookings/{id}/status`), assigning a driver (`POST /api/bookings/{id}/assign`,
-  but see the driver-list gap below) and the packages list (`GET /api/packages`).
-- These **need new endpoints**: overview stats, customers, drivers, car washes,
-  payments, reviews, staff, and package create/edit.
+- These **need new endpoints** (later phases): payments, reviews, staff, add/verify driver,
+  suspend a customer, and package create/edit.
 
 ### Customer app (`mobile/customer_app`)
 - Screens: welcome, login/register, home, packages, book (car + package + map
@@ -230,7 +234,8 @@ named after what they connect: `feat/payments-integration`, `feat/photos-integra
 |---|---|---|
 | Website sign in / sign up / sign out (PHP) | ✅ Yes (`API_CONNECTED = true`) | Admin login against the real backend |
 | Admin bookings list, booking details, status, assign, packages | ✅ Yes | Full booking flow against the real backend |
-| Other admin pages | ❌ Not yet (no backend endpoints) | — |
+| Admin overview, drivers, car washes (add/edit), customers, sidebar counter | ✅ Yes (Phase 1, 2026-12-08) | Every endpoint, role checks, and the pages in the browser |
+| Admin payments, reviews, staff | ❌ Not yet (no backend endpoints) | — |
 | Customer app | ✅ Yes (login, register, packages, cars, bookings, tracking) | Logins and the role check on a phone |
 | Driver app | ✅ Yes (login, jobs, job details, status steps) | Logins and the role check on a phone |
 
@@ -297,7 +302,7 @@ for the drivers and car washes lists (Phase 1). Also new in Phase 0:
 1. **The flow gets stuck on payment.** A booking must go `requested → payment_confirmed`
    before a driver can be assigned, but there's no payment endpoint and only an admin can
    set `payment_confirmed`. So every booking waits for an admin to move it by hand.
-2. **There's no way to list drivers**, so the admin can't choose a `driver_id` for `/assign`.
+2. ✅ **There's no way to list drivers** — fixed in Phase 1: `GET /api/drivers`.
 3. ✅ **`/assign` doesn't check the current status.** It sets `driver_assigned` even on a
    completed or cancelled booking.
 4. ✅ **`POST /api/bookings` ignores `pickup_lat/lng` and `delivery_lat/lng`** even though
@@ -319,15 +324,16 @@ Found while connecting the admin (2026-12-07):
    allows only `super_admin`, `operations_manager`, `dispatcher` and `customer_support` to
    change status or assign. `finance_officer`, `driver_manager` and `partner_manager` get
    "Your role is not allowed to do this."
-10. **No car washes list** (`GET /api/car-washes`) for the "Partner car wash" dropdown.
+10. ✅ **No car washes list** — fixed in Phase 1: `GET /api/car-washes` (+ `POST`, `PATCH /{id}`).
 
 ### Endpoints the frontend still needs (priority order)
 1. **Payments:** start a MoMo / Airtel / card payment, then handle the provider's callback.
    The callback writes to `payments`, sets `bookings.payment_status`/`payment_method` and moves the
    booking to `payment_confirmed`.
-2. **Admin lists:** drivers (with availability), customers, car washes, payments,
-   plus dashboard overview stats. **The drivers list is the most urgent:** until it exists, the
-   admin types the driver's number to assign a booking.
+2. ✅ **Admin lists (Phase 1, done 2026-12-08):** `GET /api/drivers`, `GET/POST/PATCH /api/car-washes`,
+   `GET /api/customers` (+ `/{id}`), `GET /api/admin/overview`. All lists take `?q=` and `?page=&per_page=`
+   (shared helper `src/Core/Listing.php`). Read: any admin role. Car wash add/edit: permission
+   `car_wash.manage` (super_admin, operations_manager, partner_manager). Still to come: the payments list (Phase 2).
 3. **Before/after photos:** upload (driver) + list (`booking_photos`, `storage/uploads/`).
 4. **Reviews:** a customer rates a completed booking. Admin lists reviews.
 5. **Driver profile:** read and update `driver_profiles` (availability, rating, total jobs).

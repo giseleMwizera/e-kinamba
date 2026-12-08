@@ -24,6 +24,7 @@ This is a plan only. Nothing here has been built yet. Written 2026-12-07.
 - Fix the other problems listed in `HANDOFF.md`, "Problems found in the current backend".
 
 ## Phase 1: Admin lists (most urgent)
+**Status: done 2026-12-08** on `dev`, backend and admin pages (see HANDOFF.md). Lists share `src/Core/Listing.php` (`?q=`, `?page=&per_page=`).
 | Endpoint | Purpose |
 |---|---|
 | `GET /api/drivers` | Drivers with availability, rating and job count. **Replaces the "driver number" box.** |

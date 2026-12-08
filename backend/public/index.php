@@ -16,6 +16,10 @@ use App\Controllers\AuthController;
 use App\Controllers\PackageController;
 use App\Controllers\VehicleController;
 use App\Controllers\BookingController;
+use App\Controllers\DriverController;
+use App\Controllers\CarWashController;
+use App\Controllers\CustomerController;
+use App\Controllers\AdminController;
 
 // --- CORS (open in dev; lock down the origin in production) ---
 header('Access-Control-Allow-Origin: *');
@@ -65,5 +69,19 @@ $router->post('/api/bookings',             [$bookings, 'store']);
 $router->get('/api/bookings/{id}',         [$bookings, 'show']);
 $router->patch('/api/bookings/{id}/status',[$bookings, 'updateStatus']);
 $router->post('/api/bookings/{id}/assign', [$bookings, 'assign']);
+
+// --- Admin lists (Phase 1). Any admin role reads; car wash add/edit needs car_wash.manage ---
+$router->get('/api/drivers', [new DriverController(), 'index']);
+
+$carWashes = new CarWashController();
+$router->get('/api/car-washes',        [$carWashes, 'index']);
+$router->post('/api/car-washes',       [$carWashes, 'store']);
+$router->patch('/api/car-washes/{id}', [$carWashes, 'update']);
+
+$customers = new CustomerController();
+$router->get('/api/customers',      [$customers, 'index']);
+$router->get('/api/customers/{id}', [$customers, 'show']);
+
+$router->get('/api/admin/overview', [new AdminController(), 'overview']);
 
 $router->dispatch($request);

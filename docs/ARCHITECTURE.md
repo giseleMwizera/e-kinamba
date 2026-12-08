@@ -91,6 +91,19 @@ All responses: `{ "success": bool, "message": string, "data"?: object, "errors"?
 | GET    | `/api/bookings/{id}`         | owner/admin | With history                |
 | PATCH  | `/api/bookings/{id}/status`  | driver/admin| Advance lifecycle           |
 | POST   | `/api/bookings/{id}/assign`  | admin       | `{driver_id, car_wash_id?}` |
+| GET    | `/api/drivers`               | admin       | `?q=&availability=&status=` + job in progress |
+| GET    | `/api/car-washes`            | admin       | `?q=&status=`, jobs_done, cars_now |
+| POST   | `/api/car-washes`            | car_wash.manage | `{name, contact_name?, phone?, address?, lat?, lng?, base_cost?, status?}` |
+| PATCH  | `/api/car-washes/{id}`       | car_wash.manage | Any of the same fields |
+| GET    | `/api/customers`             | admin       | `?q=` (also by plate) `&status=`, cars, bookings, spent |
+| GET    | `/api/customers/{id}`        | admin       | + vehicles and recent bookings |
+| GET    | `/api/admin/overview`        | admin       | Today, last 7 days vs the week before, active, waiting, drivers free |
+
+**Lists:** every GET list accepts `?page=1&per_page=20` (max 100) and then adds
+`pagination {page, per_page, total, pages}`; without `?page` the full list comes back.
+**Permissions** per action are in `config/config.php` (`admin_roles`, `permissions`), checked with
+`Auth::isAdmin()` / `Auth::can()`. **Errors:** a 500 answers "Something went wrong" + `error_id`;
+the real error is in `storage/logs/`.
 
 **Role scoping of `GET /api/bookings`:** customers see their own; drivers see
 assigned jobs; admin roles see all.

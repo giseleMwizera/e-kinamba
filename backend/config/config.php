@@ -54,6 +54,9 @@ $config = [
             'confirm_payment' => ['super_admin', 'operations_manager', 'dispatcher', 'driver_manager', 'finance_officer'],
             'cancel'          => ['super_admin', 'operations_manager', 'dispatcher', 'driver_manager', 'customer_support'],
         ],
+        'car_wash' => [
+            'manage' => ['super_admin', 'operations_manager', 'partner_manager'],   // add / edit / (de)activate
+        ],
     ],
 ];
 

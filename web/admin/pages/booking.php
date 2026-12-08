@@ -4,8 +4,8 @@
  * Data: GET /api/bookings/{id} (admin_booking()). The buttons are forms that post to
  * admin/actions.php, which calls POST /api/bookings/{id}/assign or PATCH /api/bookings/{id}/status
  * and comes back here with a one-time message.
- * TEMPORARY: the driver is typed as a number until the backend has a drivers list (GET /api/drivers).
- * The car wash list is still sample data (ids 1 and 2 match the seed) until GET /api/car-washes exists.
+ * Assign: drivers from GET /api/drivers (active and verified, free ones first) and active car washes
+ * from GET /api/car-washes.
  */
 $flash = admin_flash();
 ['booking' => $b, 'error' => $loadError] = admin_booking((int) ($_GET['id'] ?? 0));
@@ -23,6 +23,13 @@ $history = admin_history($b);
 $csrf = auth_csrf_token();
 $order = array_keys(ADMIN_STATUSES);
 $canAssign = in_array($b['status'], ['requested', 'payment_confirmed'], true);
+if ($canAssign) {
+    ['rows' => $drivers, 'error' => $driversError] = admin_drivers();
+    $drivers = array_filter($drivers, fn ($d) => $d['status'] === 'active' && $d['is_verified']);
+    $rank = ['available' => 0, 'busy' => 1, 'offline' => 2];
+    usort($drivers, fn ($x, $y) => [$rank[$x['availability']] ?? 3, $x['full_name']] <=> [$rank[$y['availability']] ?? 3, $y['full_name']]);
+    $washes = array_filter(admin_car_washes()['rows'], fn ($w) => $w['status'] === 'active');
+}
 ?>
 <a class="adm-back" href="<?= admin_url('bookings') ?>"><?= icon('arrow-right') ?>All bookings</a>
 <?php if ($flash): ?><p class="flash<?= $flash['type'] === 'error' ? ' flash--error' : '' ?>" role="<?= $flash['type'] === 'error' ? 'alert' : 'status' ?>"><?= h($flash['text']) ?></p><?php endif; ?>
@@ -48,16 +55,22 @@ $canAssign = in_array($b['status'], ['requested', 'payment_confirmed'], true);
           <input type="hidden" name="csrf" value="<?= h($csrf) ?>">
           <input type="hidden" name="action" value="assign">
           <input type="hidden" name="id" value="<?= (int) $b['id'] ?>">
-          <!-- TEMPORARY: a number until the backend has a drivers list (GET /api/drivers) -->
           <label class="adm-field">
-            <span>Driver number <em>(ID, e.g. 3 for the demo driver)</em></span>
-            <input class="input" type="number" name="driver_id" min="1" step="1" inputmode="numeric" placeholder="3" required>
+            <span>Driver</span>
+            <select class="input" name="driver_id" required>
+              <option value="">Choose a driver</option>
+              <?php foreach ($drivers as $d):
+                  $when = match ($d['availability']) { 'available' => 'Free now', 'busy' => 'On a job', default => 'Offline' }; ?>
+                <option value="<?= (int) $d['id'] ?>"><?= h($d['full_name']) ?> · <?= h($when) ?></option>
+              <?php endforeach; ?>
+            </select>
           </label>
+          <?php if ($driversError): ?><p class="demo-note"><?= h($driversError) ?></p><?php elseif (!$drivers): ?><p class="demo-note">No active, verified driver yet.</p><?php endif; ?>
           <label class="adm-field">
             <span>Partner car wash <em>(optional)</em></span>
             <select class="input" name="car_wash_id">
               <option value="">No car wash yet</option>
-              <?php foreach (sample_car_washes() as $w): if ($w['status'] !== 'active') continue; ?><option value="<?= (int) $w['id'] ?>"><?= h($w['name']) ?> · <?= h($w['area']) ?></option><?php endforeach; ?>
+              <?php foreach ($washes as $w): ?><option value="<?= (int) $w['id'] ?>"><?= h($w['name']) ?><?= $w['area'] !== '' ? ' · ' . h($w['area']) : '' ?></option><?php endforeach; ?>
             </select>
           </label>
           <button type="submit" class="btn-sm btn-sm--accent btn-sm--lg">Assign driver</button>

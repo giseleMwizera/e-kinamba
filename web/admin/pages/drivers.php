@@ -2,11 +2,12 @@
 /*
  * Drivers: quick numbers, filter tabs (availability / waiting for verification), search,
  * a table of drivers (search, Filter, Sort, Export), and an "Add driver" form in a dialog.
- * Fields follow users + driver_profiles in the backend schema. DESIGN ONLY: the backend has no
- * driver endpoints yet (the partner will add them); nothing here is saved.
+ * Fields follow users + driver_profiles. List: GET /api/drivers (admin_drivers()).
+ * Still design only: "Add driver" and "Verify driver" (no endpoints yet, Phase 8), and the "Area"
+ * column (no area in the backend; shows "—").
  */
-$drivers = sample_drivers();
-$today = '2026-12-02';
+['rows' => $drivers, 'error' => $loadError] = admin_drivers();
+$today = API_CONNECTED ? date('Y-m-d') : '2026-12-02';
 $count = fn (string $a) => count(array_filter($drivers, fn ($d) => $d['availability'] === $a && $d['is_verified']));
 $pending = array_filter($drivers, fn ($d) => !$d['is_verified']);
 $rated = array_filter($drivers, fn ($d) => $d['total_jobs'] > 0);
@@ -14,6 +15,7 @@ $avg = $rated ? array_sum(array_column($rated, 'rating')) / count($rated) : 0;
 $tabs = ['all' => ['All', count($drivers)], 'available' => ['Available', $count('available')], 'busy' => ['On a job', $count('busy')],
          'offline' => ['Offline', $count('offline')], 'pending' => ['To verify', count($pending)]];
 ?>
+<?php if ($loadError): ?><p class="flash flash--error" role="alert"><?= h($loadError) ?></p><?php endif; ?>
 <div class="stats stats--4">
   <article class="stat"><span class="stat__icon"><?= icon('steering-wheel') ?></span><p class="stat__value"><?= count($drivers) ?></p><p class="stat__label">Drivers in total</p></article>
   <article class="stat"><span class="stat__icon"><?= icon('check') ?></span><p class="stat__value"><?= $count('available') ?></p><p class="stat__label">Available right now</p></article>
@@ -41,20 +43,22 @@ $tabs = ['all' => ['All', count($drivers)], 'available' => ['Available', $count(
       </thead>
       <tbody>
         <?php foreach ($drivers as $d):
-            $job = sample_driver_job($d['id']);
-            $daysLeft = (int) floor((strtotime($d['license_expiry']) - strtotime($today)) / 86400);
+            $job = $d['job'];
+            $expiry = $d['license_expiry'] ?: null;
+            $daysLeft = $expiry ? (int) floor((strtotime($expiry) - strtotime($today)) / 86400) : 9999;
+            $expiryText = $expiry ? date('j M Y', strtotime($expiry)) : '—';
             $stage = $d['is_verified'] ? $d['availability'] : 'pending'; ?>
-          <tr id="<?= row_id('driver', $d['id']) ?>" data-s-name="<?= h($d['full_name']) ?>" data-s-rating="<?= $d['rating'] ?>" data-s-jobs="<?= $d['total_jobs'] ?>" data-s-licence="<?= h($d['license_expiry']) ?>" data-stage="<?= h($stage) ?>"
+          <tr id="<?= row_id('driver', $d['id']) ?>" data-s-name="<?= h($d['full_name']) ?>" data-s-rating="<?= $d['rating'] ?>" data-s-jobs="<?= $d['total_jobs'] ?>" data-s-licence="<?= h((string) $expiry) ?>" data-stage="<?= h($stage) ?>"
               data-text="<?= h(strtolower($d['full_name'] . ' ' . $d['phone'] . ' ' . $d['area'])) ?>">
             <td><span class="tbl__person"><span class="adm-avatar adm-avatar--xs"><?= h(initials($d['full_name'])) ?></span><span><?= h($d['full_name']) ?><small><?= h($d['phone']) ?></small></span></span></td>
-            <td><?= h($d['area']) ?></td>
+            <td><?= $d['area'] !== '' ? h($d['area']) : '<span class="tbl__none">—</span>' ?></td>
             <td><?= $d['total_jobs'] ? '<span class="tbl__rating">' . icon('star') . number_format($d['rating'], 1) . '</span>' : '<span class="tbl__none">New</span>' ?></td>
             <td class="num"><?= $d['total_jobs'] ?></td>
-            <td><?= h($d['license_number']) ?><small<?= $daysLeft <= 60 ? ' class="tbl__warn"' : '' ?>><?= $daysLeft <= 60 ? 'Expires ' : 'Until ' ?><?= h(date('j M Y', strtotime($d['license_expiry']))) ?></small></td>
+            <td><?= $d['license_number'] !== '' ? h($d['license_number']) : '<span class="tbl__none">Not given</span>' ?><?php if ($expiry): ?><small<?= $daysLeft <= 60 ? ' class="tbl__warn"' : '' ?>><?= $daysLeft <= 60 ? 'Expires ' : 'Until ' ?><?= h($expiryText) ?></small><?php endif; ?></td>
             <td><?= $d['is_verified'] ? availability_chip($d['availability']) : '<span class="chip chip--assigned"><i></i>To verify</span>' ?></td>
             <td>
               <?php if ($job): ?>
-                <a class="tbl__ref" href="<?= admin_url('booking', ['id' => $job['id']]) ?>">#<?= h(substr($job['reference'], -6)) ?></a><small><?= h(ADMIN_STATUSES[$job['status']]['label']) ?> · <?= h($job['customer']) ?></small>
+                <a class="tbl__ref" href="<?= admin_url('booking', ['id' => $job['id']]) ?>">#<?= h(substr($job['reference'], -6)) ?></a><small><?= h(ADMIN_STATUSES[$job['status']]['label']) ?><?= $job['customer'] !== '' ? ' · ' . h($job['customer']) : '' ?></small>
               <?php elseif (!$d['is_verified']): ?>
                 <span class="tbl__none">Joined <?= h(date('j M', strtotime($d['created_at']))) ?></span>
               <?php else: ?>
@@ -64,10 +68,10 @@ $tabs = ['all' => ['All', count($drivers)], 'available' => ['Available', $count(
             <td>
               <span class="tbl__actions" data-demo-form>
                 <?php if (!$d['is_verified']): ?>
-                  <button type="button" class="tbl__icon" data-docs="<?= h(json_encode(['name' => $d['full_name'], 'license' => $d['license_number'], 'expiry' => date('j M Y', strtotime($d['license_expiry'])), 'days' => $daysLeft, 'nid' => $d['national_id'], 'verified' => $d['is_verified']])) ?>" aria-label="Verify <?= h($d['full_name']) ?>" data-tip="Verify driver" data-tip-pos="left"><?= icon('shield-check') ?></button>
+                  <button type="button" class="tbl__icon" data-docs="<?= h(json_encode(['name' => $d['full_name'], 'license' => $d['license_number'], 'expiry' => $expiryText, 'days' => $daysLeft, 'nid' => $d['national_id'], 'verified' => $d['is_verified']])) ?>" aria-label="Verify <?= h($d['full_name']) ?>" data-tip="Verify driver" data-tip-pos="left"><?= icon('shield-check') ?></button>
                 <?php endif; ?>
                 <a class="tbl__icon" href="tel:<?= h(preg_replace('/[^\d+]/', '', $d['phone'])) ?>" data-no-spa aria-label="Call <?= h($d['full_name']) ?>" data-tip="Call this driver" data-tip-pos="left"><?= icon('phone') ?></a>
-                <button type="button" class="tbl__icon" data-docs="<?= h(json_encode(['name' => $d['full_name'], 'license' => $d['license_number'], 'expiry' => date('j M Y', strtotime($d['license_expiry'])), 'days' => $daysLeft, 'nid' => $d['national_id'], 'verified' => $d['is_verified']])) ?>" aria-label="View documents of <?= h($d['full_name']) ?>" data-tip="View documents" data-tip-pos="left"><?= icon('eye') ?></button>
+                <button type="button" class="tbl__icon" data-docs="<?= h(json_encode(['name' => $d['full_name'], 'license' => $d['license_number'], 'expiry' => $expiryText, 'days' => $daysLeft, 'nid' => $d['national_id'], 'verified' => $d['is_verified']])) ?>" aria-label="View documents of <?= h($d['full_name']) ?>" data-tip="View documents" data-tip-pos="left"><?= icon('eye') ?></button>
               </span>
             </td>
           </tr>

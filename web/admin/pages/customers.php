@@ -1,22 +1,24 @@
 <?php
 /*
  * Customers: quick numbers, filter tabs, search, table (contact, cars, bookings, spent, last booking,
- * status). Fields follow users (role customer) + vehicles. DESIGN ONLY: the backend has no customer
- * endpoints yet; nothing here is saved.
+ * status). Fields follow users (role customer) + vehicles. List: GET /api/customers (admin_customers()).
+ * Still design only: Suspend / Reactivate (no endpoint yet).
+ * "New" = joined in the last 30 days.
  */
-$customers = sample_customers();
-$monthStart = '2026-12-01';
-$newMonth = array_filter($customers, fn ($c) => $c['created_at'] >= '2026-11-01');
+['rows' => $customers, 'error' => $loadError] = admin_customers();
+$newSince = API_CONNECTED ? date('Y-m-d', strtotime('-30 days')) : '2026-11-01';
+$newMonth = array_filter($customers, fn ($c) => $c['created_at'] >= $newSince);
 $repeat = array_filter($customers, fn ($c) => $c['bookings'] > 1);
 $spent = array_sum(array_column($customers, 'spent'));
-$stageOf = fn ($c) => $c['status'] !== 'active' ? $c['status'] : ($c['created_at'] >= '2026-11-01' ? 'new' : 'active');
+$stageOf = fn ($c) => $c['status'] !== 'active' ? $c['status'] : ($c['created_at'] >= $newSince ? 'new' : 'active');
 $tabs = ['all' => 'All', 'active' => 'Active', 'new' => 'New', 'pending' => 'Not verified', 'suspended' => 'Suspended'];
 $counts = ['all' => count($customers)];
 foreach ($customers as $c) { $k = $stageOf($c); $counts[$k] = ($counts[$k] ?? 0) + 1; }
 ?>
+<?php if ($loadError): ?><p class="flash flash--error" role="alert"><?= h($loadError) ?></p><?php endif; ?>
 <div class="stats stats--4">
   <article class="stat"><span class="stat__icon"><?= icon('users') ?></span><p class="stat__value"><?= count($customers) ?></p><p class="stat__label">Customers in total</p></article>
-  <article class="stat"><span class="stat__icon"><?= icon('calendar') ?></span><p class="stat__value"><?= count($newMonth) ?></p><p class="stat__label">Joined since 1 November</p></article>
+  <article class="stat"><span class="stat__icon"><?= icon('calendar') ?></span><p class="stat__value"><?= count($newMonth) ?></p><p class="stat__label">Joined since <?= h(date('j F', strtotime($newSince))) ?></p></article>
   <article class="stat"><span class="stat__icon"><?= icon('sparkle-car') ?></span><p class="stat__value"><?= count($repeat) ?></p><p class="stat__label">Booked more than once</p></article>
   <article class="stat"><span class="stat__icon"><?= icon('cash') ?></span><p class="stat__value"><?= rwf($spent) ?> <small>RWF</small></p><p class="stat__label">Paid by customers</p></article>
 </div>

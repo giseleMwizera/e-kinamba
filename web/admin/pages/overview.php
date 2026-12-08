@@ -2,24 +2,35 @@
 /*
  * Overview (minimal, like the reference): four KPI cards with a change vs last week,
  * two charts (bookings this week vs last week; paid revenue), and a bookings table.
- * Sample data (admin/includes/sample.php).
+ * Numbers: GET /api/admin/overview (admin_overview()); table: GET /api/bookings. Sample data when
+ * API_CONNECTED is off.
  */
-$all = sample_bookings();
-$week = sample_week();
+['data' => $ov, 'error' => $loadError] = admin_overview();
+$all = admin_bookings()['rows'];
+$week = $ov['week'] ?? sample_week();
 $sum = fn (string $k) => array_sum(array_column($week, $k));
-$pct = fn ($now, $before) => $before ? round(($now - $before) / $before * 100, 1) : 0;
+/* % change vs last week; null when last week was 0 (no % possible), see $vsNote. */
+$pct = fn ($now, $before) => $before ? round(($now - $before) / $before * 100, 1) : null;
+$vsNote = fn ($now) => $now ? 'New — nothing last week' : 'None this week or last week';
 $bk = $sum('bookings'); $bkPrev = $sum('prev');
 $rev = $sum('revenue'); $revPrev = $sum('prev_revenue');
 $active = count(array_filter($all, fn ($b) => in_array(ADMIN_STATUSES[$b['status']]['stage'], ['new', 'assigned', 'progress'], true)));
 $waiting = count(array_filter($all, fn ($b) => in_array($b['status'], ['requested', 'payment_confirmed'], true)));
 $drivers = sample_drivers();
 $free = count(array_filter($drivers, fn ($d) => $d['availability'] === 'available' && $d['is_verified']));
+$driversTotal = count($drivers);
+if ($ov) {
+    $active = (int) $ov['active_bookings'];
+    $waiting = (int) $ov['waiting_for_driver'];
+    $free = (int) $ov['drivers_available'];
+    $driversTotal = (int) $ov['drivers_total'];
+}
 
 $kpis = [
-    ['icon' => 'calendar', 'label' => 'Bookings this week', 'value' => (string) $bk, 'delta' => $pct($bk, $bkPrev)],
-    ['icon' => 'tag', 'label' => 'Revenue paid this week', 'value' => rwf($rev) . ' RWF', 'delta' => $pct($rev, $revPrev)],
+    ['icon' => 'calendar', 'label' => 'Bookings this week', 'value' => (string) $bk, 'delta' => $pct($bk, $bkPrev), 'note' => $vsNote($bk)],
+    ['icon' => 'tag', 'label' => 'Revenue paid this week', 'value' => rwf($rev) . ' RWF', 'delta' => $pct($rev, $revPrev), 'note' => $vsNote($rev)],
     ['icon' => 'route', 'label' => 'Active bookings', 'value' => (string) $active, 'note' => $waiting . ' waiting for a driver'],
-    ['icon' => 'steering-wheel', 'label' => 'Drivers available', 'value' => $free . ' of ' . count($drivers), 'note' => 'Right now'],
+    ['icon' => 'steering-wheel', 'label' => 'Drivers available', 'value' => $free . ' of ' . $driversTotal, 'note' => 'Right now'],
 ];
 
 /** Line chart: 7 points in a 0–100 × 0–100 box (y grows down), scaled to $top. */
@@ -47,14 +58,24 @@ $smooth = function (array $vals, int $top): string {
     }
     return $d;
 };
+/** A round top for a chart's y axis (4 equal steps) that fits every value, at least $min. */
+$scale = function (array $vals, int $min): array {
+    $step = max($min, max($vals ?: [0])) / 4;
+    $mag = 10 ** floor(log10(max($step, 1)));
+    $step = (int) (ceil($step / $mag) * $mag);
+    return ['top' => $step * 4, 'ticks' => [$step * 4, $step * 3, $step * 2, $step, 0]];
+};
+$bkVals = array_merge(array_column($week, 'bookings'), array_column($week, 'prev'));
+$revVals = array_merge(array_column($week, 'revenue'), array_column($week, 'prev_revenue'));
 $charts = [
-    ['id' => 'bookings', 'title' => 'Bookings', 'unit' => '', 'top' => 20, 'ticks' => [20, 15, 10, 5, 0],
-     'now' => array_column($week, 'bookings'), 'before' => array_column($week, 'prev')],
-    ['id' => 'revenue', 'title' => 'Revenue paid', 'unit' => ' RWF', 'top' => 300000, 'ticks' => [300000, 225000, 150000, 75000, 0],
-     'now' => array_column($week, 'revenue'), 'before' => array_column($week, 'prev_revenue')],
+    ['id' => 'bookings', 'title' => 'Bookings', 'unit' => ''] + $scale($bkVals, 4)
+     + ['now' => array_column($week, 'bookings'), 'before' => array_column($week, 'prev')],
+    ['id' => 'revenue', 'title' => 'Revenue paid', 'unit' => ' RWF'] + $scale($revVals, 20000)
+     + ['now' => array_column($week, 'revenue'), 'before' => array_column($week, 'prev_revenue')],
 ];
 $short = fn (int $v) => $v >= 1000 ? rtrim(rtrim(number_format($v / 1000, 1), '0'), '.') . 'K' : (string) $v;
 ?>
+<?php if ($loadError): ?><p class="flash flash--error" role="alert"><?= h($loadError) ?></p><?php endif; ?>
 <section class="kpi-row">
   <?php foreach ($kpis as $k): ?>
     <article class="kcard">
@@ -142,7 +163,9 @@ $activity = [
     ['who' => 'Kevin Nkurunziza', 'what' => 'rated booking #000142 ★ 5',         'type' => 'Review',   'tone' => 'd', 'icon' => 'star',           'created_at' => '2026-12-01 18:02'],
 ];
 usort($activity, fn ($x, $y) => strcmp($y['created_at'], $x['created_at']));
-$day = fn (string $dt) => str_starts_with($dt, '2026-12-02') ? 'Today' : (str_starts_with($dt, '2026-12-01') ? 'Yesterday' : date('j M', strtotime($dt)));
+$today = date('Y-m-d');
+$yesterday = date('Y-m-d', strtotime('-1 day'));
+$day = fn (string $dt) => str_starts_with($dt, $today) ? 'Today' : (str_starts_with($dt, $yesterday) ? 'Yesterday' : date('j M', strtotime($dt)));
 ?>
 <div class="feeds">
   <!-- Latest bookings (list, like the reference) -->

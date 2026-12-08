@@ -4,6 +4,9 @@
  * sections grouped under small labels, the signed-in staff member and Log out at the bottom.
  */
 $current = $page === 'booking' ? 'bookings' : $page;
+// Bookings counter: how many bookings wait for a driver (requested + payment confirmed), from
+// GET /api/admin/overview. Hidden when 0 or when the API can't be reached.
+$waitingCount = API_CONNECTED ? (int) (admin_overview()['data']['waiting_for_driver'] ?? 0) : 0;
 $groups = [];
 foreach (admin_nav() as $key => $item) {
     $groups[$item['group']][$key] = $item;
@@ -24,7 +27,7 @@ foreach (admin_nav() as $key => $item) {
             <a href="<?= admin_url($key) ?>" class="adm-side__link<?= $key === $current ? ' is-active' : '' ?>" data-nav="<?= h($key) ?>"
                data-tip="<?= h($item['label']) ?>" data-tip-pos="right" <?= $key === $current ? 'aria-current="page"' : '' ?>>
               <?= icon($item['icon']) ?><span><?= h($item['label']) ?></span>
-              <?php /* Bookings counter ("N need a driver", .adm-side__count): add it back once the backend gives that count. */ ?>
+              <?php if ($key === 'bookings' && $waitingCount > 0): ?><em class="adm-side__count" title="<?= $waitingCount ?> need a driver"><?= $waitingCount ?></em><?php endif; ?>
             </a>
           </li>
         <?php endforeach; ?>

@@ -6,7 +6,7 @@ $actions = $actions ?? '';
   <header class="pg-head">
     <h1 class="pg-head__title"><?= h($title) ?></h1>
     <div class="pg-head__tools">
-      <input type="date" class="input" value="2026-12-02" aria-label="Day to look at" data-date-chip>
+      <input type="date" class="input" value="<?= API_CONNECTED ? date('Y-m-d') : '2026-12-02' ?>" aria-label="Day to look at" data-date-chip>
       <div class="gs" data-gs>
         <label class="pg-search">
           <?= icon('search') ?>

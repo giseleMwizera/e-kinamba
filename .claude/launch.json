@@ -1,0 +1,48 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "customer-app",
+      "runtimeExecutable": "C:\\xampp\\php\\php.exe",
+      "runtimeArgs": [
+        "-S",
+        "0.0.0.0:5050",
+        "-t",
+        "mobile/customer_app/build/web"
+      ],
+      "port": 5050
+    },
+    {
+      "name": "driver-app",
+      "runtimeExecutable": "C:/xampp/php/php.exe",
+      "runtimeArgs": [
+        "-S",
+        "0.0.0.0:5070",
+        "-t",
+        "mobile/driver_app/build/web"
+      ],
+      "port": 5070
+    },
+    {
+      "name": "api",
+      "runtimeExecutable": "C:/xampp/php/php.exe",
+      "runtimeArgs": [
+        "-S",
+        "0.0.0.0:8099",
+        "backend/public/index.php"
+      ],
+      "port": 8099
+    },
+    {
+      "name": "website",
+      "runtimeExecutable": "C:/xampp/php/php.exe",
+      "runtimeArgs": [
+        "-S",
+        "127.0.0.1:8000",
+        "-t",
+        "web"
+      ],
+      "port": 8000
+    }
+  ]
+}
