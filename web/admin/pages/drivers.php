@@ -3,8 +3,8 @@
  * Drivers: quick numbers, filter tabs (availability / waiting for verification), search,
  * a table of drivers (search, Filter, Sort, Export), and an "Add driver" form in a dialog.
  * Fields follow users + driver_profiles. List: GET /api/drivers (admin_drivers()).
- * Still design only: "Add driver" and "Verify driver" (no endpoints yet, Phase 8), and the "Area"
- * column (no area in the backend; shows "—").
+ * Not available yet: "Add driver" and "Verify driver" (no endpoints, Phase 8). With the API connected
+ * they say so instead of pretending to save; in design mode they still show the demo message.
  */
 ['rows' => $drivers, 'error' => $loadError] = admin_drivers();
 $today = API_CONNECTED ? date('Y-m-d') : '2026-12-02';
@@ -27,7 +27,7 @@ $tabs = ['all' => ['All', count($drivers)], 'available' => ['Available', $count(
   <div class="tcard__bar">
     <label class="adm-search adm-search--box">
       <?= icon('search', 'adm-search__icon') ?>
-      <input type="search" placeholder="Name, phone or area" aria-label="Search drivers" data-filter-search>
+      <input type="search" placeholder="Name, phone or licence" aria-label="Search drivers" data-filter-search>
     </label>
     <div class="tabs" role="tablist" aria-label="Filter drivers" data-filter-tabs>
       <?php foreach ($tabs as $key => [$label, $n]): ?>
@@ -39,7 +39,7 @@ $tabs = ['all' => ['All', count($drivers)], 'available' => ['Available', $count(
   <div class="table-wrap">
     <table class="tbl" data-filter-table data-sorts='[{"l": "Name A–Z", "k": "name", "d": "asc"}, {"l": "Highest rating", "k": "rating", "d": "desc"}, {"l": "Most jobs", "k": "jobs", "d": "desc"}, {"l": "Licence expires first", "k": "licence", "d": "asc"}]'>
       <thead>
-        <tr><th>Driver</th><th>Area</th><th>Rating</th><th class="num">Jobs</th><th>Licence</th><th>Status</th><th>Current job</th><th><span class="sr-only">Actions</span></th></tr>
+        <tr><th>Driver</th><th>Rating</th><th class="num">Jobs</th><th>Licence</th><th>Status</th><th>Current job</th><th><span class="sr-only">Actions</span></th></tr>
       </thead>
       <tbody>
         <?php foreach ($drivers as $d):
@@ -47,11 +47,13 @@ $tabs = ['all' => ['All', count($drivers)], 'available' => ['Available', $count(
             $expiry = $d['license_expiry'] ?: null;
             $daysLeft = $expiry ? (int) floor((strtotime($expiry) - strtotime($today)) / 86400) : 9999;
             $expiryText = $expiry ? date('j M Y', strtotime($expiry)) : '—';
-            $stage = $d['is_verified'] ? $d['availability'] : 'pending'; ?>
+            $stage = $d['is_verified'] ? $d['availability'] : 'pending';
+            $docs = json_encode(['name' => $d['full_name'], 'license' => $d['license_number'] !== '' ? $d['license_number'] : 'Not given',
+                                 'expiry' => $expiryText, 'days' => $daysLeft, 'nid' => $d['national_id'] !== '' ? $d['national_id'] : 'Not given',
+                                 'verified' => $d['is_verified']]); ?>
           <tr id="<?= row_id('driver', $d['id']) ?>" data-s-name="<?= h($d['full_name']) ?>" data-s-rating="<?= $d['rating'] ?>" data-s-jobs="<?= $d['total_jobs'] ?>" data-s-licence="<?= h((string) $expiry) ?>" data-stage="<?= h($stage) ?>"
-              data-text="<?= h(strtolower($d['full_name'] . ' ' . $d['phone'] . ' ' . $d['area'])) ?>">
+              data-text="<?= h(strtolower($d['full_name'] . ' ' . $d['phone'] . ' ' . $d['license_number'])) ?>">
             <td><span class="tbl__person"><span class="adm-avatar adm-avatar--xs"><?= h(initials($d['full_name'])) ?></span><span><?= h($d['full_name']) ?><small><?= h($d['phone']) ?></small></span></span></td>
-            <td><?= $d['area'] !== '' ? h($d['area']) : '<span class="tbl__none">—</span>' ?></td>
             <td><?= $d['total_jobs'] ? '<span class="tbl__rating">' . icon('star') . number_format($d['rating'], 1) . '</span>' : '<span class="tbl__none">New</span>' ?></td>
             <td class="num"><?= $d['total_jobs'] ?></td>
             <td><?= $d['license_number'] !== '' ? h($d['license_number']) : '<span class="tbl__none">Not given</span>' ?><?php if ($expiry): ?><small<?= $daysLeft <= 60 ? ' class="tbl__warn"' : '' ?>><?= $daysLeft <= 60 ? 'Expires ' : 'Until ' ?><?= h($expiryText) ?></small><?php endif; ?></td>
@@ -68,10 +70,10 @@ $tabs = ['all' => ['All', count($drivers)], 'available' => ['Available', $count(
             <td>
               <span class="tbl__actions" data-demo-form>
                 <?php if (!$d['is_verified']): ?>
-                  <button type="button" class="tbl__icon" data-docs="<?= h(json_encode(['name' => $d['full_name'], 'license' => $d['license_number'], 'expiry' => $expiryText, 'days' => $daysLeft, 'nid' => $d['national_id'], 'verified' => $d['is_verified']])) ?>" aria-label="Verify <?= h($d['full_name']) ?>" data-tip="Verify driver" data-tip-pos="left"><?= icon('shield-check') ?></button>
+                  <button type="button" class="tbl__icon" data-docs="<?= h($docs) ?>" aria-label="Verify <?= h($d['full_name']) ?>" data-tip="Verify driver" data-tip-pos="left"><?= icon('shield-check') ?></button>
                 <?php endif; ?>
                 <a class="tbl__icon" href="tel:<?= h(preg_replace('/[^\d+]/', '', $d['phone'])) ?>" data-no-spa aria-label="Call <?= h($d['full_name']) ?>" data-tip="Call this driver" data-tip-pos="left"><?= icon('phone') ?></a>
-                <button type="button" class="tbl__icon" data-docs="<?= h(json_encode(['name' => $d['full_name'], 'license' => $d['license_number'], 'expiry' => $expiryText, 'days' => $daysLeft, 'nid' => $d['national_id'], 'verified' => $d['is_verified']])) ?>" aria-label="View documents of <?= h($d['full_name']) ?>" data-tip="View documents" data-tip-pos="left"><?= icon('eye') ?></button>
+                <button type="button" class="tbl__icon" data-docs="<?= h($docs) ?>" aria-label="View documents of <?= h($d['full_name']) ?>" data-tip="View documents" data-tip-pos="left"><?= icon('eye') ?></button>
               </span>
             </td>
           </tr>
@@ -84,7 +86,7 @@ $tabs = ['all' => ['All', count($drivers)], 'available' => ['Available', $count(
 
 <!-- Add driver -->
 <dialog class="adm-dialog" id="add-driver" aria-labelledby="add-driver-title">
-  <form method="dialog" class="adm-dialog__box" data-demo-form>
+  <form method="dialog" class="adm-dialog__box"<?= API_CONNECTED ? '' : ' data-demo-form' ?>>
     <header class="adm-dialog__head">
       <h2 id="add-driver-title">Add a driver</h2>
       <button type="submit" value="close" class="adm-dialog__x" aria-label="Close"><?= icon('close') ?></button>
@@ -97,17 +99,25 @@ $tabs = ['all' => ['All', count($drivers)], 'available' => ['Available', $count(
       <label class="adm-field"><span>Driving licence number</span><input class="input" placeholder="RW-DL-000000"></label>
       <label class="adm-field"><span>Licence expiry</span><input class="input" type="date"></label>
     </div>
-    <p class="adm-dialog__hint">The driver gets a text message with a link to set their password and install the driver app.</p>
+    <?php if (API_CONNECTED): ?>
+      <p class="adm-dialog__hint"><b>Not available yet.</b> Adding a driver from the admin needs a backend endpoint that doesn't exist yet. Nothing here is saved.</p>
+    <?php else: ?>
+      <p class="adm-dialog__hint">The driver gets a text message with a link to set their password and install the driver app.</p>
+    <?php endif; ?>
     <footer class="adm-dialog__foot">
       <button type="submit" value="close" class="btn-sm btn-sm--lg">Cancel</button>
-      <button type="button" class="btn-sm btn-sm--accent btn-sm--lg" data-demo-btn data-done="Driver added. They get a text message to set up the app.">Add driver</button>
+      <?php if (API_CONNECTED): ?>
+        <button type="button" class="btn-sm btn-sm--accent btn-sm--lg" disabled title="Not available yet">Add driver</button>
+      <?php else: ?>
+        <button type="button" class="btn-sm btn-sm--accent btn-sm--lg" data-demo-btn data-done="Driver added. They get a text message to set up the app.">Add driver</button>
+      <?php endif; ?>
     </footer>
   </form>
 </dialog>
 
 <!-- Driver documents: filled from the row's data-docs (admin.js) -->
 <dialog class="adm-dialog" id="driver-docs" aria-labelledby="docs-title">
-  <form method="dialog" class="adm-dialog__box" data-demo-form>
+  <form method="dialog" class="adm-dialog__box"<?= API_CONNECTED ? '' : ' data-demo-form' ?>>
     <header class="adm-dialog__head">
       <h2 id="docs-title">Documents · <span data-doc="name"></span></h2>
       <button type="submit" value="close" class="adm-dialog__x" aria-label="Close"><?= icon('close') ?></button>
@@ -130,7 +140,11 @@ $tabs = ['all' => ['All', count($drivers)], 'available' => ['Available', $count(
     </div>
     <footer class="adm-dialog__foot">
       <button type="submit" value="close" class="btn-sm btn-sm--lg">Close</button>
-      <button type="button" class="btn-sm btn-sm--accent btn-sm--lg" data-demo-btn data-doc-verify><?= icon('shield-check') ?>Verify driver</button>
+      <?php if (API_CONNECTED): ?>
+        <button type="button" class="btn-sm btn-sm--accent btn-sm--lg" data-doc-verify disabled title="Not available yet: verifying a driver needs a backend endpoint"><?= icon('shield-check') ?>Verify driver (not available yet)</button>
+      <?php else: ?>
+        <button type="button" class="btn-sm btn-sm--accent btn-sm--lg" data-demo-btn data-doc-verify><?= icon('shield-check') ?>Verify driver</button>
+      <?php endif; ?>
     </footer>
   </form>
 </dialog>
