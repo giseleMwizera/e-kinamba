@@ -13,7 +13,7 @@
  *
  * Answers 204 (no content) when live updates can't run: not signed in as an admin, design mode, the API
  * refused or is down, or this site runs on `php -S` (one request at a time: an open stream would freeze
- * the whole admin). A 204 tells the browser not to reconnect; admin.js then checks every 10 s instead.
+ * the whole admin). A 204 tells the browser not to reconnect; admin.js then checks every 2 s instead.
  */
 
 declare(strict_types=1);

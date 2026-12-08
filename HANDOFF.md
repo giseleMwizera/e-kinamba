@@ -95,7 +95,7 @@ says what each feature would become.
 | `main.js` (342 lines) | `index.php`, `get-the-app.php` | The nav underline follows the section on screen. Phone menu (open/close). Custom dropdown on the contact form. Fade-in animations on scroll. Selects a package card from `#package-<slug>` in the URL. Instant contact-form checks (the server checks the same rules again). | Menu → CSS-only menu or always visible. Dropdown → the browser's normal `<select>`. Form checks → already done by PHP, the errors just show after submitting. Underline, animations → removed. |
 | `auth.js` (~300 lines) | `sign-in.php`, `sign-up.php`, `forgot-password.php` | Show/hide password. Login ↔ sign-up switch with a fade. Instant field checks (same rules as `AuthController.php`); if they pass, the form is sent normally to PHP. It **no longer talks to the API** (moved to PHP on 2026-12-07). Forgot-password steps: code boxes (auto-advance, paste), 30 s resend countdown, live password checklist. | Login/register **already work without JavaScript** (PHP checks the same rules). Forgot-password steps → one PHP page per step. Show/hide password, code-box niceties, countdown → removed. |
 | `welcome.js` (60 lines) | `welcome.php` (phones) | Welcome slideshow: auto-advance, swipe, pause when the tab is hidden. | Static slides (or a CSS-only animation). Swipe would be removed. |
-| `admin.js` (812 lines) | `web/admin/` | Sidebar collapse (remembered in `localStorage`). Opens pages without a full reload. Action dialogs filled from the clicked row, and the two-step confirm (refund). Toast messages. Notification bell list. Global search dropdown. Filter and Sort menus. **Export the table as CSV or a printable page (PDF)**. Calendar pickers on date fields. Styled dropdowns on `<select>`. Hover hints on icon buttons. "Make public" on reviews. **Pages of 10 rows on every table.** **Live updates** (Server-Sent Events from `events.php`: booking page, Bookings, Overview and the sidebar count redraw ~1 s after a change; every 10 s when live updates are off). | Pages → normal links (full reload). Dialogs → separate pages or forms. Filter/sort/search → `?filter=&sort=&q=` handled by PHP. CSV export → a PHP download. Pages of 10 → `?p=2` handled by PHP. Live updates → reload by hand (or a `<meta http-equiv="refresh">`). Date and select fields → the browser's own inputs. Toasts → a message after redirect. Bell, hover hints, sidebar collapse → removed or a simpler version. |
+| `admin.js` (812 lines) | `web/admin/` | Sidebar collapse (remembered in `localStorage`). Opens pages without a full reload. Action dialogs filled from the clicked row, and the two-step confirm (refund). Toast messages. Notification bell list. Global search dropdown. Filter and Sort menus. **Export the table as CSV or a printable page (PDF)**. Calendar pickers on date fields. Styled dropdowns on `<select>`. Hover hints on icon buttons. "Make public" on reviews. **Pages of 10 rows on every table.** **Live updates** (Server-Sent Events from `events.php`: booking page, Bookings, Overview and the sidebar count redraw ~1 s after a change on Apache; every 2 s on `php -S`). | Pages → normal links (full reload). Dialogs → separate pages or forms. Filter/sort/search → `?filter=&sort=&q=` handled by PHP. CSV export → a PHP download. Pages of 10 → `?p=2` handled by PHP. Live updates → reload by hand (or a `<meta http-equiv="refresh">`). Date and select fields → the browser's own inputs. Toasts → a message after redirect. Bell, hover hints, sidebar collapse → removed or a simpler version. |
 
 There are also two small inline `<script>` tags: in `index.php` and `welcome.php`
 (page setup) and in `web/admin/index.php` (restores the collapsed sidebar before the
@@ -154,8 +154,11 @@ page shows). The admin search data is put into the page as JSON in
   (`session_write_close`, so other pages don't wait) and passes on `GET /api/events` with the admin's token
   (the token never reaches the browser). On each `booking` event `admin.js` redraws the open booking (if it's
   that one), Bookings or Overview when their `data-live-key` changed (Bookings keeps its search and filter),
-  and sets the sidebar "need a driver" count. Under `php -S` `events.php` answers 204 and the 10 s check runs.
-  Tested on Apache: a change showed up in about 1 s with no reload.
+  and sets the sidebar "need a driver" count. Under `php -S` `events.php` answers 204 and a check every 2 s runs
+  instead (each check fetches the page again; it is redrawn only when its key changed).
+  Tested on Apache: a change showed up in about 1 s with no reload. **Local dev is back on `php -S`**
+  (2026-12-08): Windows Firewall blocks Apache for phones on this PC's Public Wi-Fi and the fix needs an
+  Administrator. Apache (`docs/apache-vhosts-local.conf`) is kept for real hosting or a PC where it's allowed.
 - **Pagination (2026-12-07):** every admin table and card list (bookings, customers, drivers, staff,
   payments, car washes, reviews) shows **10 per page** (`makePager` / `PER_PAGE` in `admin.js`,
   `.pager` in `admin.css`). Filter, search and sort go back to page 1. Export still exports every
@@ -177,7 +180,7 @@ page shows). The admin search data is put into the page as JSON in
   login, register, me, logout, packages, vehicles (list + add), bookings
   (list + create). The track screen reads `GET /api/bookings/{id}` + `history`.
 - **Live tracking (2026-12-07, no backend change):** the track screen loads the booking as soon as it
-  opens and then every 10 s (`refreshBooking` in `app_state.dart`, timer in `track_screen.dart`).
+  opens and then every 2 s (`refreshBooking` in `app_state.dart`, timer in `track_screen.dart`).
   It stops once the booking is completed or cancelled. This also fills the "Updates" timeline:
   the bookings **list** from the API has no `history`, so before this the timeline stayed empty.
   The admin page, the customer app and the driver app all read the same `GET /api/bookings/{id}`.
@@ -264,10 +267,9 @@ Test booking **id 6** (test customer, driver 3) was left at "Driver en route" to
 payments, the drivers list (replace the driver-number box with a dropdown), car washes, photos,
 reviews, account settings, and the remaining admin pages.
 
-**Server setup for testing:** MariaDB running; **API (8099) and website (8000) on XAMPP Apache** since
-2026-12-08 (paste `docs/apache-vhosts-local.conf` into `C:\xampp\apache\conf\extra\httpd-vhosts.conf`,
-restart Apache; needed for the admin's live updates). `php -S` still works for both, without live updates.
-App builds with
+**Server setup for testing:** MariaDB running; API with `php -S 0.0.0.0:8099 backend/public/index.php`
+(`0.0.0.0` so phones can reach it); website with `php -S 127.0.0.1:8000 -t web` (admin checks every 2 s;
+for ~1 s live updates run both on Apache instead: `docs/apache-vhosts-local.conf`); app builds with
 `php -S 0.0.0.0:5050 -t mobile/customer_app/build/web` and
 `php -S 0.0.0.0:5070 -t mobile/driver_app/build/web` (see "Running the apps on a phone").
 These servers stop when their window closes, so start them again before testing.
@@ -352,7 +354,7 @@ Found while connecting the admin (2026-12-07):
 8. **Packages:** create, edit, activate/deactivate (admin).
 9. **Contact form:** `POST /api/contact`.
 10. **Notifications:** booking status updates for the customer, new jobs for the driver.
-    Today the screens check every 10 s instead (see "Live booking page" / "Live tracking"). Push
+    Today the screens check every 2 s instead (see "Live booking page" / "Live tracking"). Push
     (WebSocket, server-sent events or FCM) can replace that later. Optional and cheap meanwhile:
     `history` in the `GET /api/bookings` list, or `?updated_since=` so a check returns nothing when
     nothing changed.
@@ -361,8 +363,8 @@ Found while connecting the admin (2026-12-07):
 ## How to run
 - **This Windows machine (since 2026-11-26):** XAMPP MariaDB, `root` with a **blank**
   password, so create `backend/config/config.local.php` (gitignored) returning
-  `['db' => ['pass' => '']]`. The API (8099) and website (8000) run on XAMPP Apache
-  (`docs/apache-vhosts-local.conf`); `php -S 127.0.0.1:8099 backend/public/index.php` still works, without live updates.
+  `['db' => ['pass' => '']]`. Run the API with `php -S 0.0.0.0:8099 backend/public/index.php` and the website
+  with `php -S 127.0.0.1:8000 -t web` (on Apache instead, `docs/apache-vhosts-local.conf`, the admin gets ~1 s live updates).
   Run the customer app with `flutter run -d chrome --web-port 5050 --dart-define=API_BASE_URL=http://127.0.0.1:8099`
   in `mobile/customer_app`. A built driver app is served on port 5070 (see `.claude/launch.json`).
 - DB + backend + apps: see **Quick start** in `README.md`.

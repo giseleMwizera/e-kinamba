@@ -103,7 +103,7 @@
    * again and swapped in when its key changed. The list keeps its filter and search. The sidebar
    * "need a driver" count updates on every page.
    * Waits while the tab is hidden, a dialog is open or the admin is typing, and tries again 2 s later.
-   * When live updates are off (events.php answers 204, e.g. on `php -S`) it checks every 10 s instead. */
+   * When live updates are off (events.php answers 204, e.g. on `php -S`) it checks every 2 s instead. */
   var liveTimer = null;
   var polling = null;
   function liveSoon(ms) { clearTimeout(liveTimer); liveTimer = setTimeout(liveRefresh, ms); }
@@ -125,10 +125,10 @@
       liveSoon(300);   // several changes at once → one refresh
     });
     stream.addEventListener('error', function () {
-      if (stream.readyState === EventSource.CLOSED && !polling) polling = setInterval(liveRefresh, 10000);
+      if (stream.readyState === EventSource.CLOSED && !polling) polling = setInterval(liveRefresh, 2000);
     });
   } else {
-    polling = setInterval(liveRefresh, 10000);
+    polling = setInterval(liveRefresh, 2000);
   }
 
   function liveRefresh() {
@@ -160,7 +160,7 @@
         main.innerHTML = html;
         initPage(main, keep);
       })
-      .catch(function () { /* try again with the next change (or the next 10 s check) */ });
+      .catch(function () { /* try again with the next change (or the next 2 s check) */ });
   }
 
   /* ---------- 3. Per-page behaviour ---------- */

@@ -34,7 +34,7 @@ if ($canAssign) {
 <a class="adm-back" href="<?= admin_url('bookings') ?>"><?= icon('arrow-right') ?>All bookings</a>
 <?php if ($flash): ?><p class="flash<?= $flash['type'] === 'error' ? ' flash--error' : '' ?>" role="<?= $flash['type'] === 'error' ? 'alert' : 'status' ?>"><?= h($flash['text']) ?></p><?php endif; ?>
 
-<?php /* data-live-key: when this booking changes (live updates from events.php, or every 10 s without them),
+<?php /* data-live-key: when this booking changes (live updates from events.php, or every 2 s without them),
          admin.js fetches the page again and redraws it if the status or timeline changed (e.g. the driver
          moved the job on). Same endpoint as the customer and driver apps: GET /api/bookings/{id}. */ ?>
 <section class="bk-head"<?= API_CONNECTED ? ' data-live-key="' . h($b['status'] . '|' . count($history)) . '"' : '' ?>>

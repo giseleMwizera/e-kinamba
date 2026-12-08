@@ -20,10 +20,10 @@ class TrackScreen extends StatefulWidget {
   State<TrackScreen> createState() => _TrackScreenState();
 }
 
-/// Live: re-reads this booking now and every 10 s while the screen is open, so steps the driver
+/// Live: re-reads this booking now and every 2 s while the screen is open, so steps the driver
 /// taps show up on their own. Stops once the booking is finished (completed or cancelled).
 class _TrackScreenState extends State<TrackScreen> {
-  static const _every = Duration(seconds: 10);
+  static const _every = Duration(seconds: 2);
   Timer? _timer;
 
   @override

@@ -107,7 +107,7 @@ the stream ends after 55 s and the browser reconnects with `Last-Event-ID`, so n
 (timings: `events` in `config/config.php`). The admin browser never calls it directly:
 `web/admin/events.php` checks the PHP session and passes the stream on with the admin's token.
 **Needs Apache or nginx + PHP-FPM** (one open stream would freeze `php -S`, so under `php -S` it
-answers 503 and `events.php` answers 204; the admin then checks every 10 s). Local setup:
+answers 503 and `events.php` answers 204; the admin then checks every 2 s). Local setup:
 `docs/apache-vhosts-local.conf`. On nginx the `X-Accel-Buffering: no` header it sends stops buffering.
 
 **Lists:** every GET list accepts `?page=1&per_page=20` (max 100) and then adds
