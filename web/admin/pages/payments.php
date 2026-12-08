@@ -93,7 +93,7 @@ $chip = ['success' => ['done', 'Received'], 'pending' => ['new', 'Pending'], 'fa
         <?php foreach ($pay as $p): ?>
           <tr id="<?= row_id('payment', $p['id']) ?>" data-s-date="<?= h($p['created_at']) ?>" data-s-amount="<?= (int) $p['amount'] ?>" data-stage="<?= h($p['status']) ?>" data-text="<?= h(strtolower($p['reference'] . ' ' . $p['customer'] . ' ' . ($p['provider_ref'] ?? ''))) ?>">
             <td><span class="tbl__mono"><?= $p['provider_ref'] ? h($p['provider_ref']) : '<span class="tbl__none">' . ($p['status'] === 'pending' ? 'Not paid yet' : 'Paid in cash') . '</span>' ?></span><small><?= h(admin_when($p['created_at'])) ?></small></td>
-            <td><a class="tbl__ref" href="<?= admin_url('booking', ['id' => $p['booking_id']]) ?>">#<?= h(substr($p['reference'], -6)) ?></a></td>
+            <td><a class="tbl__ref" href="<?= admin_url('booking', ['id' => $p['booking_id']]) ?>"><?= h($p['reference']) ?></a></td>
             <td><span class="tbl__person"><span class="adm-avatar adm-avatar--xs"><?= h(initials($p['customer'])) ?></span><?= h($p['customer']) ?></span></td>
             <td><span class="method"><i class="seg__key seg__part--<?= $tones[$p['method']] ?>"></i><?= h(PAYMENT_METHODS[$p['method']]) ?></span></td>
             <td><span class="chip chip--<?= $chip[$p['status']][0] ?>"><i></i><?= $chip[$p['status']][1] ?></span></td>

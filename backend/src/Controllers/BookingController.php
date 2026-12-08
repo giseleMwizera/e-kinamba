@@ -276,11 +276,15 @@ final class BookingController
         }
 
         $driver = Database::selectOne(
-            'SELECT id FROM users WHERE id = ? AND role = "driver" AND status = "active"',
+            'SELECT u.id, dp.is_verified FROM users u LEFT JOIN driver_profiles dp ON dp.user_id = u.id
+             WHERE u.id = ? AND u.role = "driver" AND u.status = "active"',
             [$driverId]
         );
         if (!$driver) {
             Response::error('Driver not found.', 422);
+        }
+        if ((int) ($driver['is_verified'] ?? 0) !== 1) {
+            Response::error('This driver is not verified yet.', 422);
         }
         if ($carWashId !== null) {
             $wash = Database::selectOne('SELECT id FROM car_washes WHERE id = ? AND status = "active"', [$carWashId]);

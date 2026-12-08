@@ -129,7 +129,7 @@ CREATE TABLE packages (
 DROP TABLE IF EXISTS bookings;
 CREATE TABLE bookings (
     id               BIGINT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
-    reference        VARCHAR(20) NOT NULL UNIQUE,       -- e.g. EK-2026-000123
+    reference        VARCHAR(20) NOT NULL UNIQUE,       -- e.g. EK-261208-03 (date YYMMDD + number of the day)
     customer_id      BIGINT UNSIGNED NOT NULL,
     vehicle_id       BIGINT UNSIGNED NOT NULL,
     package_id       BIGINT UNSIGNED NOT NULL,

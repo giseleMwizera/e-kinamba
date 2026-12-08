@@ -54,14 +54,19 @@ final class Booking
         return in_array($to, self::TRANSITIONS[$from] ?? [], true);
     }
 
-    /** Generate a unique human-readable reference, e.g. EK-2026-000123. */
+    /**
+     * Generate a unique human-readable reference: prefix, booking date (YYMMDD), number of the day.
+     * e.g. EK-261208-03 = the 3rd booking made on 8 Dec 2026. Past 99 a day it simply grows (EK-261208-100).
+     */
     public static function generateReference(): string
     {
         $prefix = (string) ek_config('booking.reference_prefix', 'EK');
-        $year   = date('Y');
+        $base   = $prefix . '-' . date('ymd') . '-';
+        $count  = Database::selectOne('SELECT COUNT(*) AS n FROM bookings WHERE reference LIKE ?', [$base . '%']);
+        $n      = (int) ($count['n'] ?? 0);
         do {
-            $n = str_pad((string) random_int(1, 999999), 6, '0', STR_PAD_LEFT);
-            $ref = "{$prefix}-{$year}-{$n}";
+            $n++;
+            $ref = $base . str_pad((string) $n, 2, '0', STR_PAD_LEFT);
             $exists = Database::selectOne('SELECT id FROM bookings WHERE reference = ?', [$ref]);
         } while ($exists);
         return $ref;

@@ -39,7 +39,6 @@ class Job {
   final Map<String, String> history; // status → 'HH:MM'
 
   String get car => '$make $model';
-  String get shortRef => reference.substring(reference.length - 6);
   bool get isOpen => !['delivered', 'completed', 'cancelled'].contains(status);
   bool get isDone => status == 'delivered' || status == 'completed';
   bool get started => isOpen && status != 'driver_assigned';

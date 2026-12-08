@@ -83,7 +83,7 @@ class _JobScreenState extends State<JobScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 18),
                 child: PageTitle(
                   caption: j.packageName,
-                  title: 'Job #${j.shortRef}',
+                  title: 'Job ${j.reference}',
                   onBack: () => Navigator.of(context).maybePop(),
                   trailing: j.started && j.isOpen ? const LiveTag() : null,
                 ),

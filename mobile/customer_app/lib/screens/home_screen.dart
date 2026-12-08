@@ -364,7 +364,7 @@ class _TripCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${booking.packageName} · #${booking.shortRef}',
+                        '${booking.packageName} · ${booking.reference}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 12, color: Ek.muted),

@@ -91,7 +91,6 @@ class Booking {
   final Map<String, String> history;
 
   int get total => packagePrice + collectionFee;
-  String get shortRef => reference.substring(reference.length - 6);
   bool get isActive => !['delivered', 'completed', 'cancelled'].contains(status);
 }
 

@@ -181,7 +181,7 @@ class _BookScreenState extends State<BookScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '#${b.shortRef}',
+                    b.reference,
                     style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Ek.accentDark, letterSpacing: 0.5),
                   ),
                   const SizedBox(height: 12),

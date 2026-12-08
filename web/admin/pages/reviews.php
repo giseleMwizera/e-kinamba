@@ -122,7 +122,7 @@ $tabs = ['all' => ['All', $n], 'good' => ['4–5 stars', $n - count($low)], 'low
             </p>
             <p class="rrow__text"><?= $r['comment'] ? h($r['comment']) : '<span class="tbl__none">No comment, rating only.</span>' ?></p>
             <p class="rrow__meta">
-              <a href="<?= admin_url('booking', ['id' => $r['booking_id']]) ?>" data-tip="Open this booking" data-tip-pos="below">#<?= h(substr($r['reference'], -6)) ?></a>
+              <a href="<?= admin_url('booking', ['id' => $r['booking_id']]) ?>" data-tip="Open this booking" data-tip-pos="below"><?= h($r['reference']) ?></a>
               · <?= h($r['package']) ?> · <?= icon('steering-wheel') ?><?= h($r['driver'] ?? '—') ?> · <?= h($r['car_wash'] ?? '—') ?>
             </p>
 

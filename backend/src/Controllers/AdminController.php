@@ -19,7 +19,7 @@ final class AdminController
      *   today:  bookings made today, revenue paid today
      *   week:   last 7 days (oldest first, today last): day, date, bookings, revenue, and the same
      *           weekday one week earlier (prev, prev_revenue)
-     *   active_bookings (not completed / cancelled), waiting_for_driver (requested + payment_confirmed),
+     *   active_bookings (not delivered / completed / cancelled, like the admin list's "Done" tab), waiting_for_driver (requested + payment_confirmed),
      *   drivers_available (active, verified, not on a job, availability "available"), drivers_total
      * Revenue = total_amount of paid bookings, counted on the day the booking was made (no payment
      * dates until payments arrive in Phase 2).
@@ -59,7 +59,7 @@ final class AdminController
 
         $counts = Database::selectOne(
             "SELECT
-                SUM(status NOT IN ('completed', 'cancelled')) AS active_bookings,
+                SUM(status NOT IN ('delivered', 'completed', 'cancelled')) AS active_bookings,
                 SUM(status IN ('requested', 'payment_confirmed')) AS waiting_for_driver
              FROM bookings"
         );

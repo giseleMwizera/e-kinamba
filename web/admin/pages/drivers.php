@@ -58,7 +58,7 @@ $tabs = ['all' => ['All', count($drivers)], 'available' => ['Available', $count(
             <td><?= $d['is_verified'] ? availability_chip($d['availability']) : '<span class="chip chip--assigned"><i></i>To verify</span>' ?></td>
             <td>
               <?php if ($job): ?>
-                <a class="tbl__ref" href="<?= admin_url('booking', ['id' => $job['id']]) ?>">#<?= h(substr($job['reference'], -6)) ?></a><small><?= h(ADMIN_STATUSES[$job['status']]['label']) ?><?= $job['customer'] !== '' ? ' · ' . h($job['customer']) : '' ?></small>
+                <a class="tbl__ref" href="<?= admin_url('booking', ['id' => $job['id']]) ?>"><?= h($job['reference']) ?></a><small><?= h(ADMIN_STATUSES[$job['status']]['label']) ?><?= $job['customer'] !== '' ? ' · ' . h($job['customer']) : '' ?></small>
               <?php elseif (!$d['is_verified']): ?>
                 <span class="tbl__none">Joined <?= h(date('j M', strtotime($d['created_at']))) ?></span>
               <?php else: ?>

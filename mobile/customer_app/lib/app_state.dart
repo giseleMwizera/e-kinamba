@@ -284,7 +284,7 @@ class AppState extends ChangeNotifier {
       final id = bookings.map((b) => b.id).fold(151, (a, b) => a > b ? a : b) + 1;
       booking = Booking(
         id: id,
-        reference: 'EK-2026-${id.toString().padLeft(6, '0')}',
+        reference: 'EK-${_two(now.year % 100)}${_two(now.month)}${_two(now.day)}-${_two(id % 100)}', // like the API: EK-YYMMDD-NN
         status: paid || paymentMethod == 'cash' ? 'payment_confirmed' : 'requested',
         paymentStatus: paid ? 'paid' : 'pending',
         packageName: package.name,
@@ -330,10 +330,10 @@ class AppState extends ChangeNotifier {
           'washing' || 'inspected' => '${b.carWash ?? 'Car wash'} · ${b.packageName}',
           'cancelled' => b.paymentStatus == 'refunded' ? '${rwfText(b.total)} RWF refunded' : b.packageName,
           'requested' => '${b.packageName} · pickup ${_lowerFirst(whenText(b.scheduledAt, now))}',
-          _ => '${b.packageName} · #${b.shortRef}',
+          _ => '${b.packageName} · ${b.reference}',
         };
         items.add(Note(
-          id: '${b.shortRef}-$status',
+          id: '${b.reference}-$status',
           icon: kStatusIcons[status] ?? 'bell',
           tone: status == 'cancelled' ? 'off' : (status == 'delivered' || status == 'completed' ? 'done' : 'live'),
           title: kStatusText[status]?.$2 ?? status,
@@ -356,6 +356,8 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     (await SharedPreferences.getInstance()).setStringList(_readKey, _read.toList());
   }
+
+  static String _two(int n) => n.toString().padLeft(2, '0');
 }
 
 String _lowerFirst(String s) => s.startsWith(RegExp(r'(Today|Tomorrow|As soon)')) ? s[0].toLowerCase() + s.substring(1) : s;

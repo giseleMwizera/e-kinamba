@@ -96,7 +96,7 @@ class HistoryScreen extends StatelessWidget {
                                 children: [
                                   Plate(j.plate, small: true),
                                   const SizedBox(height: 6),
-                                  Text('#${j.shortRef}', style: const TextStyle(fontSize: 11.5, color: Ek.muted)),
+                                  Text(j.reference, style: const TextStyle(fontSize: 11.5, color: Ek.muted)),
                                 ],
                               ),
                             ],

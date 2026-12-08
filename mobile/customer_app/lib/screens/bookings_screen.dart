@@ -135,7 +135,7 @@ class _BookingCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(b.packageName, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
-                      Text('#${b.shortRef}', style: const TextStyle(fontSize: 12, color: Ek.muted)),
+                      Text(b.reference, style: const TextStyle(fontSize: 12, color: Ek.muted)),
                     ],
                   ),
                 ),

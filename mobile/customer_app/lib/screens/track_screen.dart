@@ -110,7 +110,7 @@ class _TrackScreenState extends State<TrackScreen> {
           TealHeader(
             child: HeaderTitle(
               caption: b.packageName,
-              title: 'Booking #${b.shortRef}',
+              title: 'Booking ${b.reference}',
               onBack: () => Navigator.of(context).maybePop(),
               trailing: onRoad ? const LiveTag() : null,
             ),
