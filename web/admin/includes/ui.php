@@ -4,9 +4,13 @@
 declare(strict_types=1);
 
 /** Sidebar sections. 'live' = the backend already has endpoints for it. */
-function admin_nav(): array
+/**
+ * The admin sections. By default only those the signed-in staff member may open (their role's sections,
+ * from the API as user.sections; null = all). admin_nav(true) lists every section (e.g. for "Add a role").
+ */
+function admin_nav(bool $all = false): array
 {
-    return [
+    $nav = [
         'overview'   => ['label' => 'Overview',     'icon' => 'grid',          'group' => 'Operations', 'live' => true],
         'bookings'   => ['label' => 'Bookings',     'icon' => 'calendar',       'group' => 'Operations', 'live' => true],
         'drivers'    => ['label' => 'Drivers',      'icon' => 'steering-wheel', 'group' => 'Operations', 'live' => false],
@@ -17,6 +21,14 @@ function admin_nav(): array
         'payments'   => ['label' => 'Payments',     'icon' => 'cash',            'group' => 'Business',   'live' => false],
         'reviews'    => ['label' => 'Reviews',      'icon' => 'star',           'group' => 'Business',   'live' => false],
     ];
+    return $all ? $nav : array_filter($nav, fn ($key) => admin_can_open($key), ARRAY_FILTER_USE_KEY);
+}
+
+/** May the signed-in staff member open this admin section? */
+function admin_can_open(string $section): bool
+{
+    $sections = auth_user()['sections'] ?? null;
+    return !is_array($sections) || in_array($section, $sections, true);
 }
 
 /** Assets live one folder up (web/assets). */
@@ -76,4 +88,24 @@ function admin_when(string $dt): string
         return 'Yesterday, ' . $t;
     }
     return date('j M', strtotime($d)) . ', ' . $t;
+}
+
+/**
+ * The one-time message after an action (admin_flash()), with an optional secret (a temporary password)
+ * or link (a test-mode invitation link) to copy.
+ */
+function admin_flash_box(?array $f): string
+{
+    if (!$f) {
+        return '';
+    }
+    $err = ($f['type'] ?? '') === 'error';
+    $out = '<div class="flash' . ($err ? ' flash--error' : '') . '" role="' . ($err ? 'alert' : 'status') . '"><p>' . h((string) $f['text']) . '</p>';
+    if (!empty($f['secret'])) {
+        $out .= '<p class="flash__extra"><span>' . h((string) ($f['secret_label'] ?? 'Copy this')) . '</span><code class="flash__secret">' . h((string) $f['secret']) . '</code></p>';
+    }
+    if (!empty($f['link'])) {
+        $out .= '<p class="flash__extra"><span>' . h((string) ($f['link_label'] ?? 'Link')) . '</span><a class="flash__link" href="' . h((string) $f['link']) . '" target="_blank" rel="noopener" data-no-spa>' . h((string) $f['link']) . '</a></p>';
+    }
+    return $out . '</div>';
 }

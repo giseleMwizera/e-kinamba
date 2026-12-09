@@ -12,6 +12,17 @@ SET FOREIGN_KEY_CHECKS = 0;
 -- ------------------------------------------------------------
 -- USERS — every account (customer, driver, admin roles, partner)
 -- ------------------------------------------------------------
+-- Roles made on Staff & roles (name + admin sections). The built-in Admin (super_admin) is not a row.
+DROP TABLE IF EXISTS staff_roles;
+CREATE TABLE staff_roles (
+    id          BIGINT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+    name        VARCHAR(60)  NOT NULL UNIQUE,
+    description VARCHAR(255) NULL,
+    sections    TEXT         NOT NULL,          -- JSON list of admin section keys
+    created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 DROP TABLE IF EXISTS users;
 CREATE TABLE users (
     id              BIGINT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
@@ -20,17 +31,35 @@ CREATE TABLE users (
                         'finance_officer','customer_support','driver_manager',
                         'partner_manager','car_wash_partner','driver','customer'
                     ) NOT NULL DEFAULT 'customer',
+    staff_role_id   BIGINT UNSIGNED NULL,       -- staff only: a staff_roles row (NULL = full Admin)
     full_name       VARCHAR(150) NOT NULL,
     email           VARCHAR(190) UNIQUE,
     phone           VARCHAR(30)  NOT NULL UNIQUE,
     password_hash   VARCHAR(255) NOT NULL,
     status          ENUM('active','suspended','pending') NOT NULL DEFAULT 'active',
+    status_reason   VARCHAR(255) NULL,          -- why the account was suspended (the person sees it)
     email_verified_at DATETIME NULL,
     phone_verified_at DATETIME NULL,
+    last_login_at   DATETIME NULL,              -- set at each sign-in
     created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_users_role (role),
-    INDEX idx_users_status (status)
+    INDEX idx_users_status (status),
+    CONSTRAINT fk_users_staff_role FOREIGN KEY (staff_role_id) REFERENCES staff_roles(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- One-time links for invited admins to set their password (sha256 of the token only).
+DROP TABLE IF EXISTS user_invites;
+CREATE TABLE user_invites (
+    id          BIGINT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+    user_id     BIGINT UNSIGNED NOT NULL,
+    token_hash  CHAR(64) NOT NULL UNIQUE,
+    expires_at  DATETIME NOT NULL,
+    used_at     DATETIME NULL,
+    created_by  BIGINT UNSIGNED NULL,
+    created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_invite_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    INDEX idx_invite_user (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ------------------------------------------------------------
@@ -229,6 +258,15 @@ CREATE TABLE reviews (
     created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_reviews_booking  FOREIGN KEY (booking_id)  REFERENCES bookings(id) ON DELETE CASCADE,
     CONSTRAINT fk_reviews_customer FOREIGN KEY (customer_id) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Wrong sign-in tries per phone/email (App\Core\LoginLimit): locked for a while after too many.
+DROP TABLE IF EXISTS login_attempts;
+CREATE TABLE login_attempts (
+    identifier      VARCHAR(190) NOT NULL PRIMARY KEY,
+    failures        INT UNSIGNED NOT NULL DEFAULT 0,
+    last_failed_at  DATETIME NOT NULL,
+    locked_until    DATETIME NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 SET FOREIGN_KEY_CHECKS = 1;

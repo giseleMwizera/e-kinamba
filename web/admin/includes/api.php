@@ -13,6 +13,7 @@
  *   admin_drivers()      → GET  /api/drivers               (Phase 1)
  *   admin_car_washes()   → GET  /api/car-washes            (Phase 1)
  *   admin_customers()    → GET  /api/customers             (Phase 1)
+ *   admin_staff()        → GET  /api/staff                 (read-only; invite/suspend Phase 8)
  *   admin_overview()     → GET  /api/admin/overview        (Phase 1)
  *   status / assign / car wash add+edit → admin/actions.php
  *
@@ -280,7 +281,46 @@ function admin_customers(): array
 }
 
 /**
- * Dashboard numbers: ['data' => array|null, 'error' => null|string].
+ * Staff & roles: ['rows' => [...], 'roles' => [...], 'counts' => [...], 'error' => null|string]. GET /api/staff
+ * rows: id, full_name, email, phone, staff_role_id (null = Admin), role_name, status, status_reason, last,
+ *       invite_expires_at. roles: the made roles (id, name, description, sections, accounts).
+ * counts: super_admin (full Admins), driver, customer.
+ */
+function admin_staff(): array
+{
+    if (!API_CONNECTED) {
+        $rows = array_map(fn ($s) => $s + ['id' => null, 'staff_role_id' => null, 'role_name' => 'Admin', 'status_reason' => null,
+                                            'invite_expires_at' => null], sample_staff());
+        return ['rows' => $rows, 'roles' => [], 'error' => null,
+                'counts' => ['super_admin' => count($rows), 'driver' => count(sample_drivers()), 'customer' => count(sample_customers())]];
+    }
+    $res = admin_api('GET', '/staff');
+    if ($res['status'] !== 200) {
+        return ['rows' => [], 'roles' => [], 'counts' => ['super_admin' => 0, 'driver' => 0, 'customer' => 0], 'error' => admin_api_error($res)];
+    }
+    $d = $res['body']['data'] ?? [];
+    $rows = array_map(fn ($s) => [
+        'id'                => (int) $s['id'],
+        'full_name'         => (string) $s['full_name'],
+        'email'             => (string) ($s['email'] ?? ''),
+        'phone'             => (string) $s['phone'],
+        'staff_role_id'     => isset($s['staff_role_id']) ? (int) $s['staff_role_id'] : null,
+        'role_name'         => (string) ($s['role_name'] ?? 'Admin'),
+        'status'            => (string) $s['status'],
+        'status_reason'     => $s['status_reason'] ?? null,
+        'last'              => $s['last_sign_in_at'] ?? null,
+        'invite_expires_at' => $s['invite_expires_at'] ?? null,
+    ], $d['staff'] ?? []);
+    $c = $d['role_counts'] ?? [];
+    return ['rows' => $rows, 'roles' => $d['roles'] ?? [], 'error' => null, 'counts' => [
+        'super_admin' => (int) ($c['admin'] ?? 0),
+        'driver'      => (int) ($c['driver'] ?? 0),
+        'customer'    => (int) ($c['customer'] ?? 0),
+    ]];
+}
+
+/**
+ * Dashboard numbers:['data' => array|null, 'error' => null|string].
  * data: week (7 days like sample_week()), today, active_bookings, waiting_for_driver,
  * drivers_available, drivers_total. GET /api/admin/overview
  */

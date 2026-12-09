@@ -3,19 +3,24 @@
  * Drivers: quick numbers, filter tabs (availability / waiting for verification), search,
  * a table of drivers (search, Filter, Sort, Export), and an "Add driver" form in a dialog.
  * Fields follow users + driver_profiles. List: GET /api/drivers (admin_drivers()).
- * Not available yet: "Add driver" and "Verify driver" (no endpoints, Phase 8). With the API connected
- * they say so instead of pretending to save; in design mode they still show the demo message.
+ * Buttons post to actions.php (PHP calls the API):
+ *   Add driver → driver_add (the API makes a temporary password, shown once here and emailed if they have an email;
+ *   the driver can keep it or change it in the driver app) · Verify → driver_verify ·
+ *   New password → driver_password · Suspend / Reactivate → user_status.
  */
 ['rows' => $drivers, 'error' => $loadError] = admin_drivers();
+$csrf = auth_csrf_token();
 $today = API_CONNECTED ? date('Y-m-d') : '2026-12-02';
 $count = fn (string $a) => count(array_filter($drivers, fn ($d) => $d['availability'] === $a && $d['is_verified']));
-$pending = array_filter($drivers, fn ($d) => !$d['is_verified']);
+$pending = array_filter($drivers, fn ($d) => !$d['is_verified'] && $d['status'] !== 'suspended');
 $rated = array_filter($drivers, fn ($d) => $d['total_jobs'] > 0);
 $avg = $rated ? array_sum(array_column($rated, 'rating')) / count($rated) : 0;
 $tabs = ['all' => ['All', count($drivers)], 'available' => ['Available', $count('available')], 'busy' => ['On a job', $count('busy')],
-         'offline' => ['Offline', $count('offline')], 'pending' => ['To verify', count($pending)]];
+         'offline' => ['Offline', $count('offline')], 'pending' => ['To verify', count($pending)],
+         'suspended' => ['Suspended', count(array_filter($drivers, fn ($d) => $d['status'] === 'suspended'))]];
 ?>
 <?php if ($loadError): ?><p class="flash flash--error" role="alert"><?= h($loadError) ?></p><?php endif; ?>
+<?= admin_flash_box(admin_flash()) ?>
 <div class="stats stats--4">
   <article class="stat"><span class="stat__icon"><?= icon('steering-wheel') ?></span><p class="stat__value"><?= count($drivers) ?></p><p class="stat__label">Drivers in total</p></article>
   <article class="stat"><span class="stat__icon"><?= icon('check') ?></span><p class="stat__value"><?= $count('available') ?></p><p class="stat__label">Available right now</p></article>
@@ -47,8 +52,9 @@ $tabs = ['all' => ['All', count($drivers)], 'available' => ['Available', $count(
             $expiry = $d['license_expiry'] ?: null;
             $daysLeft = $expiry ? (int) floor((strtotime($expiry) - strtotime($today)) / 86400) : 9999;
             $expiryText = $expiry ? date('j M Y', strtotime($expiry)) : '—';
-            $stage = $d['is_verified'] ? $d['availability'] : 'pending';
-            $docs = json_encode(['name' => $d['full_name'], 'license' => $d['license_number'] !== '' ? $d['license_number'] : 'Not given',
+            $suspended = $d['status'] === 'suspended';
+            $stage = $suspended ? 'suspended' : ($d['is_verified'] ? $d['availability'] : 'pending');
+            $docs = json_encode(['id' => $d['id'], 'name' => $d['full_name'], 'license' => $d['license_number'] !== '' ? $d['license_number'] : 'Not given',
                                  'expiry' => $expiryText, 'days' => $daysLeft, 'nid' => $d['national_id'] !== '' ? $d['national_id'] : 'Not given',
                                  'verified' => $d['is_verified']]); ?>
           <tr id="<?= row_id('driver', $d['id']) ?>" data-s-name="<?= h($d['full_name']) ?>" data-s-rating="<?= $d['rating'] ?>" data-s-jobs="<?= $d['total_jobs'] ?>" data-s-licence="<?= h((string) $expiry) ?>" data-stage="<?= h($stage) ?>"
@@ -57,7 +63,8 @@ $tabs = ['all' => ['All', count($drivers)], 'available' => ['Available', $count(
             <td><?= $d['total_jobs'] ? '<span class="tbl__rating">' . icon('star') . number_format($d['rating'], 1) . '</span>' : '<span class="tbl__none">New</span>' ?></td>
             <td class="num"><?= $d['total_jobs'] ?></td>
             <td><?= $d['license_number'] !== '' ? h($d['license_number']) : '<span class="tbl__none">Not given</span>' ?><?php if ($expiry): ?><small<?= $daysLeft <= 60 ? ' class="tbl__warn"' : '' ?>><?= $daysLeft <= 60 ? 'Expires ' : 'Until ' ?><?= h($expiryText) ?></small><?php endif; ?></td>
-            <td><?= $d['is_verified'] ? availability_chip($d['availability']) : '<span class="chip chip--assigned"><i></i>To verify</span>' ?></td>
+            <td><?= $suspended ? '<span class="chip chip--cancelled"><i></i>Suspended</span>'
+                : ($d['is_verified'] ? availability_chip($d['availability']) : '<span class="chip chip--assigned"><i></i>To verify</span>') ?></td>
             <td>
               <?php if ($job): ?>
                 <a class="tbl__ref" href="<?= admin_url('booking', ['id' => $job['id']]) ?>"><?= h($job['reference']) ?></a><small><?= h(ADMIN_STATUSES[$job['status']]['label']) ?><?= $job['customer'] !== '' ? ' · ' . h($job['customer']) : '' ?></small>
@@ -68,12 +75,23 @@ $tabs = ['all' => ['All', count($drivers)], 'available' => ['Available', $count(
               <?php endif; ?>
             </td>
             <td>
-              <span class="tbl__actions" data-demo-form>
-                <?php if (!$d['is_verified']): ?>
+              <span class="tbl__actions">
+                <?php if (!$d['is_verified'] && !$suspended): ?>
                   <button type="button" class="tbl__icon" data-docs="<?= h($docs) ?>" aria-label="Verify <?= h($d['full_name']) ?>" data-tip="Verify driver" data-tip-pos="left"><?= icon('shield-check') ?></button>
                 <?php endif; ?>
                 <a class="tbl__icon" href="tel:<?= h(preg_replace('/[^\d+]/', '', $d['phone'])) ?>" data-no-spa aria-label="Call <?= h($d['full_name']) ?>" data-tip="Call this driver" data-tip-pos="left"><?= icon('phone') ?></a>
                 <button type="button" class="tbl__icon" data-docs="<?= h($docs) ?>" aria-label="View documents of <?= h($d['full_name']) ?>" data-tip="View documents" data-tip-pos="left"><?= icon('eye') ?></button>
+                <?php if (!$suspended): ?>
+                  <button type="button" class="tbl__icon" data-fill-dialog="driver-password" data-fill="<?= h(json_encode(['driver_id' => $d['id'], 'name' => $d['full_name']], JSON_UNESCAPED_UNICODE)) ?>" aria-label="New password for <?= h($d['full_name']) ?>" data-tip="New password" data-tip-pos="left"><?= icon('lock') ?></button>
+                <?php endif; ?>
+                <button type="button" class="tbl__icon" data-fill-dialog="account-status" data-fill="<?= h(json_encode([
+                    'title' => ($suspended ? 'Reactivate ' : 'Suspend ') . $d['full_name'] . '?', 'name' => $d['full_name'],
+                    'initials' => initials($d['full_name']), 'contact' => $d['phone'],
+                    'text' => $suspended ? 'They can sign in to the driver app and get jobs again.'
+                        : 'They are signed out of the driver app at once and get no new jobs until you reactivate them. A job they are on now is not taken away: reassign it on the booking if needed.',
+                    'ask_reason' => !$suspended, 'danger' => !$suspended, 'button' => $suspended ? 'Reactivate' : 'Suspend',
+                    'user_id' => $d['id'], 'status' => $suspended ? 'active' : 'suspended', 'back' => 'drivers',
+                ], JSON_UNESCAPED_UNICODE)) ?>" aria-label="<?= $suspended ? 'Reactivate' : 'Suspend' ?> <?= h($d['full_name']) ?>" data-tip="<?= $suspended ? 'Reactivate' : 'Suspend' ?>" data-tip-pos="left"><?= icon($suspended ? 'check' : 'close') ?></button>
               </span>
             </td>
           </tr>
@@ -86,41 +104,38 @@ $tabs = ['all' => ['All', count($drivers)], 'available' => ['Available', $count(
 
 <!-- Add driver -->
 <dialog class="adm-dialog" id="add-driver" aria-labelledby="add-driver-title">
-  <form method="dialog" class="adm-dialog__box"<?= API_CONNECTED ? '' : ' data-demo-form' ?>>
+  <form method="post" action="actions.php" class="adm-dialog__box">
+    <input type="hidden" name="csrf" value="<?= h($csrf) ?>">
+    <input type="hidden" name="action" value="driver_add">
     <header class="adm-dialog__head">
       <h2 id="add-driver-title">Add a driver</h2>
-      <button type="submit" value="close" class="adm-dialog__x" aria-label="Close"><?= icon('close') ?></button>
+      <button type="submit" value="close" class="adm-dialog__x" formmethod="dialog" formnovalidate aria-label="Close"><?= icon('close') ?></button>
     </header>
     <div class="adm-dialog__grid">
-      <label class="adm-field"><span>Full name</span><input class="input" placeholder="Jean Habimana"></label>
-      <label class="adm-field"><span>Phone number</span><input class="input" type="tel" placeholder="078 123 4567"></label>
-      <label class="adm-field"><span>Email <em>(optional)</em></span><input class="input" type="email" placeholder="name@example.com"></label>
-      <label class="adm-field"><span>National ID</span><input class="input" placeholder="1 1990 8 0012345 1 22"></label>
-      <label class="adm-field"><span>Driving licence number</span><input class="input" placeholder="RW-DL-000000"></label>
-      <label class="adm-field"><span>Licence expiry</span><input class="input" type="date"></label>
+      <label class="adm-field"><span>Full name</span><input class="input" name="full_name" required maxlength="150" placeholder="Jean Habimana"></label>
+      <label class="adm-field"><span>Phone number <em>(they sign in with it)</em></span><input class="input" type="tel" name="phone" required maxlength="20" placeholder="078 123 4567"></label>
+      <label class="adm-field"><span>Email <em>(optional: the password is emailed too)</em></span><input class="input" type="email" name="email" maxlength="190" placeholder="name@example.com"></label>
+      <label class="adm-field"><span>National ID <em>(optional)</em></span><input class="input" name="national_id" maxlength="40" placeholder="1 1990 8 0012345 1 22"></label>
+      <label class="adm-field"><span>Driving licence number</span><input class="input" name="license_number" required maxlength="60" placeholder="RW-DL-000000"></label>
+      <label class="adm-field"><span>Licence expiry <em>(optional)</em></span><input class="input" type="date" name="license_expiry"></label>
     </div>
-    <?php if (API_CONNECTED): ?>
-      <p class="adm-dialog__hint"><b>Not available yet.</b> Adding a driver from the admin needs a backend endpoint that doesn't exist yet. Nothing here is saved.</p>
-    <?php else: ?>
-      <p class="adm-dialog__hint">The driver gets a text message with a link to set their password and install the driver app.</p>
-    <?php endif; ?>
+    <p class="adm-dialog__hint">E-KINAMBA makes a temporary password and shows it to you once: give it to the driver with their phone number. They can keep it or change it in the driver app (Profile › Change password). New drivers get jobs after you verify their documents.</p>
     <footer class="adm-dialog__foot">
-      <button type="submit" value="close" class="btn-sm btn-sm--lg">Cancel</button>
-      <?php if (API_CONNECTED): ?>
-        <button type="button" class="btn-sm btn-sm--accent btn-sm--lg" disabled title="Not available yet">Add driver</button>
-      <?php else: ?>
-        <button type="button" class="btn-sm btn-sm--accent btn-sm--lg" data-demo-btn data-done="Driver added. They get a text message to set up the app.">Add driver</button>
-      <?php endif; ?>
+      <button type="submit" value="close" class="btn-sm btn-sm--lg" formmethod="dialog" formnovalidate>Cancel</button>
+      <button type="submit" class="btn-sm btn-sm--accent btn-sm--lg">Add driver</button>
     </footer>
   </form>
 </dialog>
 
 <!-- Driver documents: filled from the row's data-docs (admin.js) -->
 <dialog class="adm-dialog" id="driver-docs" aria-labelledby="docs-title">
-  <form method="dialog" class="adm-dialog__box"<?= API_CONNECTED ? '' : ' data-demo-form' ?>>
+  <form method="post" action="actions.php" class="adm-dialog__box">
+    <input type="hidden" name="csrf" value="<?= h($csrf) ?>">
+    <input type="hidden" name="action" value="driver_verify">
+    <input type="hidden" name="driver_id" value="">
     <header class="adm-dialog__head">
       <h2 id="docs-title">Documents · <span data-doc="name"></span></h2>
-      <button type="submit" value="close" class="adm-dialog__x" aria-label="Close"><?= icon('close') ?></button>
+      <button type="submit" value="close" class="adm-dialog__x" formmethod="dialog" formnovalidate aria-label="Close"><?= icon('close') ?></button>
     </header>
     <div class="docs">
       <article class="docs__card">
@@ -139,12 +154,27 @@ $tabs = ['all' => ['All', count($drivers)], 'available' => ['Available', $count(
       </article>
     </div>
     <footer class="adm-dialog__foot">
-      <button type="submit" value="close" class="btn-sm btn-sm--lg">Close</button>
-      <?php if (API_CONNECTED): ?>
-        <button type="button" class="btn-sm btn-sm--accent btn-sm--lg" data-doc-verify disabled title="Not available yet: verifying a driver needs a backend endpoint"><?= icon('shield-check') ?>Verify driver (not available yet)</button>
-      <?php else: ?>
-        <button type="button" class="btn-sm btn-sm--accent btn-sm--lg" data-demo-btn data-doc-verify><?= icon('shield-check') ?>Verify driver</button>
-      <?php endif; ?>
+      <button type="submit" value="close" class="btn-sm btn-sm--lg" formmethod="dialog" formnovalidate>Close</button>
+      <button type="submit" class="btn-sm btn-sm--accent btn-sm--lg" data-doc-verify><?= icon('shield-check') ?>Verify driver</button>
     </footer>
   </form>
 </dialog>
+
+<!-- New temporary password for a driver who forgot theirs -->
+<dialog class="adm-dialog adm-dialog--sm" id="driver-password" aria-labelledby="driver-pw-title">
+  <form method="post" action="actions.php" class="adm-dialog__box">
+    <input type="hidden" name="csrf" value="<?= h($csrf) ?>">
+    <input type="hidden" name="action" value="driver_password">
+    <input type="hidden" name="driver_id" value="">
+    <header class="adm-dialog__head">
+      <h2 id="driver-pw-title">New password · <span data-f="name"></span></h2>
+      <button type="submit" value="close" class="adm-dialog__x" formmethod="dialog" formnovalidate aria-label="Close"><?= icon('close') ?></button>
+    </header>
+    <p class="panel__text">E-KINAMBA makes a new temporary password and shows it to you once. Their current password stops working and they are signed out of the driver app. They can keep the new one or change it in the app.</p>
+    <footer class="adm-dialog__foot">
+      <button type="submit" value="close" class="btn-sm btn-sm--lg" formmethod="dialog" formnovalidate>Cancel</button>
+      <button type="submit" class="btn-sm btn-sm--accent btn-sm--lg"><?= icon('lock') ?>Make a new password</button>
+    </footer>
+  </form>
+</dialog>
+<?php require __DIR__ . '/../partials/account-dialog.php'; ?>

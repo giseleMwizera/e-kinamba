@@ -14,6 +14,8 @@ $config = [
         'debug'    => true,
         'base_url' => 'http://localhost:8888/ekinamba/backend/public',
         'timezone' => 'Africa/Kigali',
+        // The website (web/). Links in emails point here, e.g. {web_url}/set-password.php?token=…
+        'web_url'  => 'http://localhost:8000',
     ],
 
     'db' => [
@@ -37,6 +39,34 @@ $config = [
     'storage' => [
         'uploads_dir' => __DIR__ . '/../storage/uploads',
         'logs_dir'    => __DIR__ . '/../storage/logs',     // error log, one file per day (not in Git)
+    ],
+
+    // Email. 'log' saves each email as a .eml file in storage/mail (nothing is sent; for local work).
+    // To really send, set this in config.local.php, e.g. with Gmail (an App Password, not the normal one):
+    //   'mail' => ['driver' => 'smtp', 'from_email' => 'you@gmail.com',
+    //              'smtp' => ['host' => 'smtp.gmail.com', 'port' => 587, 'encryption' => 'tls',
+    //                         'username' => 'you@gmail.com', 'password' => 'the 16-letter app password']],
+    'mail' => [
+        'driver'     => 'log',              // log | smtp
+        'from_email' => 'no-reply@ekinamba.rw',
+        'from_name'  => 'E-KINAMBA',
+        'log_dir'    => __DIR__ . '/../storage/mail',
+        'smtp'       => ['host' => '', 'port' => 587, 'encryption' => 'tls', 'username' => '', 'password' => '', 'timeout' => 10],
+    ],
+
+    // Wrong passwords (App\Core\LoginLimit): after max_failures the phone/email is locked lock_minutes,
+    // then x3 for each further round (5, 15, 45…, at most max_lock_minutes). Forgotten after reset_minutes.
+    'login_limit' => [
+        'max_failures'     => 5,
+        'lock_minutes'     => 5,
+        'max_lock_minutes' => 60,
+        'reset_minutes'    => 60,
+    ],
+
+    // Staff: invitation links last this long; the admin sections a role can be given (web/admin pages).
+    'staff' => [
+        'invite_days' => 7,
+        'sections'    => ['overview', 'bookings', 'drivers', 'car-washes', 'customers', 'staff', 'packages', 'payments', 'reviews'],
     ],
 
     // Live updates: GET /api/events (Server-Sent Events). Each open stream holds one PHP process,

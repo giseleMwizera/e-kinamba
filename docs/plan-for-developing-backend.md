@@ -74,6 +74,13 @@ New files: `DriverController`, `CarWashController`, `CustomerController`, `Admin
 - Rating and total jobs are calculated from `reviews` and `bookings`.
 
 ## Phase 8: Admin management
+**Status 2026-12-09: staff, roles and drivers done** (packages still to do). Built: `GET/POST /api/staff`,
+`POST /api/staff/{id}/invite`, `PATCH /api/staff/{id}` (role), `POST/PATCH/DELETE /api/staff/roles[/{id}]`,
+`PATCH /api/users/{id}/status` (suspend with a reason), `POST /api/drivers` (temporary password),
+`PATCH /api/drivers/{id}/verify`, `POST /api/drivers/{id}/password`, `POST /api/me/password`,
+`GET /api/invites/{token}` + `POST /api/auth/set-password` (web/set-password.php). Email: `App\Core\Mailer`
+(SMTP, or .eml files in backend/storage/mail while `mail.driver` is `log`). Migration:
+`backend/database/2026-12-09-staff-roles-invites.sql`.
 - Packages: `POST`, `PATCH /api/packages/{id}`, and activate/deactivate.
 - Staff: `GET`, `POST` and `PATCH /api/staff` (create admin users with a role).
 - Drivers: create, suspend and activate (drivers have no self sign-up).

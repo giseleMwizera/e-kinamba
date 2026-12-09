@@ -46,6 +46,9 @@ final class BookingController
             $where = 'WHERE b.driver_id = ?';
             $params = [$user['id']];
         } elseif (Auth::isAdmin($user)) {
+            if (!Auth::canOpen($user, 'bookings', 'overview', 'payments')) {
+                Response::error('Forbidden', 403);
+            }
             // Admins see everything, with the car, package and car wash for the bookings table.
             $fields = 'b.id, b.reference, b.status, b.payment_status, b.payment_method, b.total_amount,
                        b.pickup_address, b.scheduled_at, b.created_at, b.updated_at,
@@ -312,7 +315,7 @@ final class BookingController
     private function canView(array $user, array $booking): bool
     {
         if (Auth::isAdmin($user)) {
-            return true;
+            return Auth::canOpen($user, 'bookings', 'overview', 'payments');
         }
         if ($user['role'] === 'customer') {
             return (int) $booking['customer_id'] === (int) $user['id'];

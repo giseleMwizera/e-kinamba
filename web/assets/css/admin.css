@@ -912,6 +912,9 @@ button.cal__d:hover { background: var(--bg); }
 button.roles__card--new { text-align: left; cursor: pointer; transition: border-color 150ms var(--ease), background-color 150ms var(--ease); }
 button.roles__card--new:hover { border-color: var(--accent); background: #fff; }
 button.roles__card--new:hover .roles__icon, button.roles__card--new:hover .roles__name { color: #007d93; }
+button.roles__card--new:disabled { opacity: .55; cursor: not-allowed; }
+button.roles__card--new:disabled:hover { border-color: var(--line); background: transparent; }
+button.roles__card--new:disabled:hover .roles__icon, button.roles__card--new:disabled:hover .roles__name { color: var(--muted); }
 .perm { display: grid; gap: 14px; min-width: 0; padding: 0; border: 0; }
 @media (min-width: 560px) { .perm { grid-template-columns: repeat(3, 1fr); } }
 .perm legend { margin-bottom: 10px; font-size: 13px; font-weight: 600; color: var(--ink); }
@@ -1083,3 +1086,16 @@ tr.is-focus > td:first-child { animation: row-focus 2.6s var(--ease), row-focus-
 .locpick__pin { border: 0; background: none; }
 .locpick__pin svg { display: block; filter: drop-shadow(0 3px 4px rgba(0, 38, 46, 0.35)); }
 .locpick__status { font-size: 12.5px; color: var(--muted); }
+
+/* Flash extras: a temporary password or a test-mode link to copy */
+.flash p { margin: 0; }
+.flash__extra { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 10px !important; font-size: 13px; }
+.flash__extra span { color: inherit; opacity: .8; }
+.flash__secret { padding: 6px 12px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px #bfe8d3; font: 700 18px/1.2 ui-monospace, Consolas, monospace; letter-spacing: .5px; color: #0b2e36; user-select: all; }
+.flash__link { max-width: 100%; overflow-wrap: anywhere; color: #007d93; font-weight: 600; }
+
+/* Staff & roles: buttons that are small forms, and role cards with tools */
+.tbl__form { display: contents; }
+.roles__opens { margin-top: 8px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.roles__opens b { color: var(--ink); font-weight: 600; }
+.roles__tools { display: inline-flex; gap: 2px; margin-left: -6px; }

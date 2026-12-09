@@ -23,10 +23,7 @@ final class CarWashController
     /** GET /api/car-washes — ?q= (name, contact, address), ?status=active|inactive, ?page=&per_page=. */
     public function index(Request $r): void
     {
-        $user = Auth::require($r);
-        if (!Auth::isAdmin($user)) {
-            Response::error('Forbidden', 403);
-        }
+        Auth::requireSection($r, 'car-washes', 'bookings');   // bookings: the assign form lists car washes
 
         $select = self::select();
         $from = 'FROM car_washes w';

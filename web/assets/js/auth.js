@@ -13,7 +13,7 @@
   var root = document.querySelector('[data-auth]');
   if (!root) return;
 
-  var mode = root.getAttribute('data-auth');          // 'signin' | 'signup' | 'forgot'
+  var mode = root.getAttribute('data-auth');          // 'signin' | 'signup' | 'forgot' | 'setpass'
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ------------------------------------------------------------------
@@ -48,6 +48,7 @@
     });
   });
 
+  if (mode === 'setpass') return;   // set-password.php: plain PHP form, only the show/hide buttons above
   if (mode === 'forgot') { initReset(); return; }
 
   /* ------------------------------------------------------------------

@@ -26,9 +26,7 @@ final class AdminController
      */
     public function overview(Request $r): void
     {
-        if (!Auth::isAdmin(Auth::require($r))) {
-            Response::error('Forbidden', 403);
-        }
+        Auth::requireSection($r, 'overview');
 
         $from = date('Y-m-d', strtotime('-13 days'));
         $rows = Database::select(

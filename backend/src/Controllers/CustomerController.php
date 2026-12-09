@@ -107,8 +107,6 @@ final class CustomerController
 
     private function requireAdmin(Request $r): void
     {
-        if (!Auth::isAdmin(Auth::require($r))) {
-            Response::error('Forbidden', 403);
-        }
+        Auth::requireSection($r, 'customers');
     }
 }

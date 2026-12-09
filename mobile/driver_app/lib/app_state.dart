@@ -112,6 +112,15 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Change the password (POST /api/me/password). Design mode: pretends after a short wait.
+  Future<void> changePassword(String current, String next) async {
+    if (AppConfig.useApi) {
+      await client.changePassword(current, next);
+    } else {
+      await Future.delayed(const Duration(milliseconds: 500));
+    }
+  }
+
   void _signInDesign() {
     fullName = SampleData.me.fullName;
     phone = SampleData.me.phone;

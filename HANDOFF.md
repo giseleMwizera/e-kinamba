@@ -1,6 +1,6 @@
 # HANDOFF — E-KINAMBA
 
-_Last updated: 2026-12-07 (frontend update added below; the sections from 2026-11-23 are kept as they were)_
+_Last updated: 2026-12-09 (newest update first: 2026-12-09, then 2026-12-07; the sections from 2026-11-23 are kept as they were)_
 
 ## What this project is
 On-demand car wash + vehicle pickup/delivery platform for Rwanda (Kigali).
@@ -34,6 +34,52 @@ Full concept & discovery questionnaire summarised in the first session; see
 - `driver_app`: login, assigned-jobs list, one-tap "advance to next status".
 - All three pass `flutter analyze` with only cosmetic `info` lints (no errors).
   **Not yet run on a device/emulator or against the live API** — only analyzed.
+
+## Update 2026-12-09: admin pages made to work, staff & roles, emails, driver passwords (branch `dev`)
+
+Since 2026-12-08 we test the admin **page by page**: explain the page, list what doesn't work, then build every
+missing feature for real (API too) — no disabled "coming soon" buttons. Done so far: Overview, Bookings,
+Drivers, Car washes, Customers, Staff & roles. Next: Packages, Payments, Reviews.
+
+**Committed on 2026-12-08** (backend phases 0 and 1 of `docs/plan-for-developing-backend.md`): admin lists,
+overview, car wash add/edit with a **map location picker** (Leaflet in `web/assets/vendor/`, force-added because
+`.gitignore` ignores `vendor/`), readable booking references, live updates (server-sent events on Apache, a 2 s
+check under `php -S`).
+
+**Built on 2026-12-09 (tested, not committed yet):**
+- **Database:** run `backend/database/2026-12-09-staff-roles-invites.sql` and
+  `backend/database/2026-12-09-login-attempts.sql` once on every database (already run locally; `schema.sql` has them).
+  New: `staff_roles`, `user_invites`, `login_attempts`; `users.staff_role_id`, `status_reason`, `last_login_at`.
+- **Email** (`backend/src/Core/Mailer.php`, texts in `Core/Emails.php`): `mail.driver` = `log` saves each email as an
+  `.eml` file in `backend/storage/mail/` (gitignored; open with Outlook) and, locally, the admin page shows the invite
+  link. `smtp` really sends: put host/port/username/password in `backend/config/config.local.php` (Gmail needs an
+  **App Password**). Emails sent: staff invite, driver temporary password, account suspended / reactivated.
+- **Staff & roles** (`StaffController`, `web/admin/pages/staff.php`):
+  - **Invite admin** → account `pending` + email with a link to `web/set-password.php` (one use, 7 days). Setting the
+    password makes the account active. **Resend invite** makes a new link (the old one stops working).
+  - **Roles:** the built-in **Admin** opens every section. Made roles (e.g. Finance, Support) list the admin sections
+    they open (`staff_roles.sections`). The sidebar shows only those, other pages fall back to the first allowed one,
+    and the API refuses the rest (`Auth::requireSection` / `canOpen`). Add / edit / delete a role (not while in use),
+    change a person's role. You can't change your own role or remove the last Admin.
+- **Suspend / Reactivate** anyone (staff, drivers, customers): `PATCH /api/users/{id}/status`. A reason is required;
+  the person is signed out at once, sees "Your account is suspended. Reason: …" at sign-in, and gets an email.
+- **Drivers page:** **Add driver** (`POST /api/drivers`) gives a **4-digit temporary password** (no 1111 / 1234),
+  shown once to the admin and emailed if the driver has an email. **Verify** (`PATCH /api/drivers/{id}/verify`;
+  unverified drivers get no jobs). **New password** (`POST /api/drivers/{id}/password`): new 4 digits, old sessions
+  end, and it removes a sign-in lock. Suspended tab.
+- **Driver app:** Profile → **Change password** (`POST /api/me/password`, `screens/password_sheet.dart`). Drivers may
+  keep the 4 digits; their own password needs 6+ characters. Other phones are signed out.
+- **Sign-in limit** (`backend/src/Core/LoginLimit.php`, settings `login_limit` in `config.php`): 5 wrong passwords
+  for the same phone/email lock it 5 min, then 15, 45, max 60. Unknown phones/emails are counted the same way (no
+  hint that an account exists). Counted per phone/email, not per IP (the website signs in from its own server).
+  The same limit guards "current password" in Change password.
+- Sign-in also accepts a phone typed with spaces. "Last sign in" is stored in `users.last_login_at`.
+
+**Still not built:** forgot password on the website/customer app (the email system can now send the code or link),
+Packages admin (create/edit), Payments, Reviews, notifications bell, header search.
+
+**Test data left in the local database:** users Test Finance, Grace Support, Test Driver, Patrick Driver; roles
+Finance and Support. Delete them when done.
 
 ## Update 2026-12-07: frontend built (branch `frontend-design`)
 
@@ -141,9 +187,9 @@ page shows). The admin search data is put into the page as JSON in
   - **Customers** ← `GET /api/customers`. "New" = joined in the last 30 days.
   - **Sidebar Bookings counter is back:** "N need a driver" from `waiting_for_driver` (hidden at 0).
   - The header date chip shows today.
-- **Still design only / sample data:** payments, reviews, staff, the notifications bell, the header
-  search, "Add driver" / "Verify driver", Suspend / Reactivate a customer, and the packages page's
-  booking numbers.
+- **Still design only / sample data:** payments, reviews, the notifications bell, the header
+  search, and the packages page's booking numbers. (Staff, add/verify driver and suspend were built on
+  2026-12-09: see "Update 2026-12-09".)
 - **Live booking page (2026-12-07, no backend change):** `admin.js` re-fetches the open booking page every
   10 s and redraws it when the status or the number of timeline steps changes (the `data-live-key`
   on `.bk-head` in `pages/booking.php`). So steps the driver taps appear without a reload. It waits
@@ -167,8 +213,7 @@ page shows). The admin search data is put into the page as JSON in
   backend should page them (`?page=&per_page=`) and PHP should render the pager.
 - **Form fields (2026-12-07):** admin form fields (`.adm-field .input`, selects, textareas) use 14px
   text and 40px height, smaller than the website's 16px fields.
-- These **need new endpoints** (later phases): payments, reviews, staff, add/verify driver,
-  suspend a customer, and package create/edit.
+- These **need new endpoints** (later phases): payments, reviews, and package create/edit.
 
 ### Customer app (`mobile/customer_app`)
 - Screens: welcome, login/register, home, packages, book (car + package + map
@@ -200,6 +245,7 @@ page shows). The admin search data is put into the page as JSON in
   drivers (`driver_en_route` → … → `delivered`). `completed` is set by an admin.
 - **Connected and tested on a phone (2026-12-07):** a driver login works. A customer login gets
   "Wrong phone, email or password.". The jobs list is empty because the seed driver has no jobs yet.
+- **Change password** (Profile) works since 2026-12-09.
 - **Design only:** before/after photos, availability (online/offline), rating and
   total jobs on the profile.
 
@@ -245,7 +291,8 @@ named after what they connect: `feat/payments-integration`, `feat/photos-integra
 | Website sign in / sign up / sign out (PHP) | ✅ Yes (`API_CONNECTED = true`) | Admin login against the real backend |
 | Admin bookings list, booking details, status, assign, packages | ✅ Yes | Full booking flow against the real backend |
 | Admin overview, drivers, car washes (add/edit), customers, sidebar counter | ✅ Yes (Phase 1, 2026-12-08) | Every endpoint, role checks, and the pages in the browser |
-| Admin payments, reviews, staff | ❌ Not yet (no backend endpoints) | — |
+| Admin staff & roles, add/verify driver, suspend, driver passwords | ✅ Yes (2026-12-09) | API scripts and every page in the browser |
+| Admin payments, reviews, package edit | ❌ Not yet (no backend endpoints) | — |
 | Customer app | ✅ Yes (login, register, packages, cars, bookings, tracking) | Logins and the role check on a phone |
 | Driver app | ✅ Yes (login, jobs, job details, status steps) | Logins and the role check on a phone |
 
@@ -348,8 +395,8 @@ Found while connecting the admin (2026-12-07):
 3. **Before/after photos:** upload (driver) + list (`booking_photos`, `storage/uploads/`).
 4. **Reviews:** a customer rates a completed booking. Admin lists reviews.
 5. **Driver profile:** read and update `driver_profiles` (availability, rating, total jobs).
-6. **Account:** edit profile, change password, forgot password (request code → verify →
-   reset), phone/email verification.
+6. **Account:** edit profile, forgot password (request code → verify →
+   reset), phone/email verification. (Change password ✅ 2026-12-09: `POST /api/me/password`.)
 7. **Cars:** edit and delete (`PATCH/DELETE /api/vehicles/{id}`).
 8. **Packages:** create, edit, activate/deactivate (admin).
 9. **Contact form:** `POST /api/contact`.
@@ -358,7 +405,7 @@ Found while connecting the admin (2026-12-07):
     (WebSocket, server-sent events or FCM) can replace that later. Optional and cheap meanwhile:
     `history` in the `GET /api/bookings` list, or `?updated_since=` so a check returns nothing when
     nothing changed.
-11. **Staff management:** create admin users with a role.
+11. ✅ **Staff management** (2026-12-09): invites, roles with sections, suspend. See "Update 2026-12-09".
 
 ## How to run
 - **This Windows machine (since 2026-11-26):** XAMPP MariaDB, `root` with a **blank**

@@ -2,6 +2,7 @@
 /backend/config/config.local.php
 /backend/storage/uploads/*
 !/backend/storage/uploads/.gitkeep
+/backend/storage/mail/
 vendor/
 
 # --- Flutter / Dart ---

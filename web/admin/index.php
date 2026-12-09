@@ -32,16 +32,36 @@ if (!auth_is_admin()) {
     header('Location: ../sign-in.php', true, 303);
     exit;
 }
+// Fresh account details on every full page load: a suspended account is signed out at once, and a changed
+// role (its sections) applies straight away. Partial loads (admin.js) reuse the session copy.
+if (API_CONNECTED && !isset($_GET['partial'])) {
+    $res = admin_api('GET', '/me');
+    if ($res['status'] === 401) {
+        auth_sign_out();
+        header('Location: ../sign-in.php', true, 303);
+        exit;
+    }
+    if ($res['status'] === 200 && !empty($res['body']['data']['user'])) {
+        $_SESSION['ek_user'] = $res['body']['data']['user'];
+    }
+}
 $me = auth_user();
 
 $page = (string) ($_GET['page'] ?? 'overview');
 $nav = admin_nav();
+if (!$nav) {
+    http_response_code(403);
+    exit('Your role does not open any admin section yet. Ask an Admin to give it some.');
+}
 if ($page === 'login') {            // old link: there is one sign-in, on the website
     header('Location: ../sign-in.php');
     exit;
 }
+if ($page === 'booking' && !isset($nav['bookings'])) {
+    $page = '';
+}
 if ($page !== 'booking' && !isset($nav[$page])) {
-    $page = 'overview';
+    $page = array_key_first($nav);   // overview, or the first section their role opens
 }
 
 

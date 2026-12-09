@@ -95,6 +95,15 @@ class ApiClient {
     return ApiUser.fromJson((r['data'] as Map<String, dynamic>)['user'] as Map<String, dynamic>);
   }
 
+  /// POST /api/me/password. Field errors come back in ApiException.errors
+  /// (current_password, new_password). The user's other devices are signed out.
+  Future<void> changePassword(String currentPassword, String newPassword) async {
+    await _post('/api/me/password', {
+      'current_password': currentPassword,
+      'new_password': newPassword,
+    });
+  }
+
   Future<void> logout() async {
     try {
       await _post('/api/auth/logout', {});

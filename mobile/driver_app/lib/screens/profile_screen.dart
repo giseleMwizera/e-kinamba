@@ -4,10 +4,11 @@ import '../data/sample.dart' show kSupportPhone;
 import '../main.dart';
 import '../ui/reach_sheet.dart';
 import '../ui/theme.dart';
+import 'password_sheet.dart';
 import 'shell.dart';
 
-/// Profile (GET /api/me): details, jobs counts, help and log out.
-/// The API has no profile edit, password change, availability or earnings yet, so none is offered.
+/// Profile (GET /api/me): details, change password (POST /api/me/password), jobs counts, help and log out.
+/// The API has no profile edit, availability or earnings yet, so none is offered.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -82,6 +83,18 @@ class ProfileScreen extends StatelessWidget {
               const Padding(
                 padding: EdgeInsets.fromLTRB(4, 8, 4, 0),
                 child: Text('To change your details, call E-KINAMBA.', style: TextStyle(fontSize: 12.5, color: Ek.muted)),
+              ),
+              const SizedBox(height: 24),
+              const SectionHead('Security'),
+              _Group(
+                children: [
+                  _Row(
+                    icon: 'lock',
+                    label: 'Change password',
+                    sub: 'Keep the one from E-KINAMBA or set your own',
+                    onTap: () => showChangePassword(context),
+                  ),
+                ],
               ),
               const SizedBox(height: 24),
               const SectionHead('Jobs'),

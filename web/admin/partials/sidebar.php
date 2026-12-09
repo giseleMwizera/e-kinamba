@@ -40,7 +40,7 @@ foreach (admin_nav() as $key => $item) {
       <?php
         $meName = (string) ($me['full_name'] ?? 'E-KINAMBA Admin');
         $meInitials = implode('', array_map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)), array_slice(preg_split('/\s+/', trim($meName)) ?: [], 0, 2)));
-        $meRole = ucwords(str_replace('_', ' ', (string) ($me['role'] ?? 'admin')));
+        $meRole = (string) ($me['staff_role'] ?? ucwords(str_replace('_', ' ', (string) ($me['role'] ?? 'admin'))));   // the role's name: Admin, Finance…
       ?>
       <span class="adm-avatar"><?= h($meInitials) ?></span>
       <span class="adm-side__who"><b><?= h($meName) ?></b><small><?= h($meRole) ?></small></span>

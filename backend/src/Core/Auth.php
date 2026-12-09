@@ -40,9 +40,10 @@ final class Auth
         $hash = hash('sha256', $raw);
 
         $row = Database::selectOne(
-            'SELECT t.id AS token_id, u.*
+            'SELECT t.id AS token_id, u.*, sr.name AS staff_role_name, sr.sections AS staff_sections
              FROM auth_tokens t
              JOIN users u ON u.id = t.user_id
+             LEFT JOIN staff_roles sr ON sr.id = u.staff_role_id
              WHERE t.token_hash = ?
                AND (t.expires_at IS NULL OR t.expires_at > NOW())
                AND u.status = "active"',
@@ -83,9 +84,53 @@ final class Auth
         return in_array($user['role'], (array) ek_config('admin_roles', []), true);
     }
 
-    /** May the user do this? $permission is a config key under 'permissions', e.g. 'booking.cancel'. */
+    /**
+     * Admin sections the user may open (config 'staff.sections'), or null for all of them.
+     * Staff with a role made on Staff & roles (staff_role_id) get that role's sections; the built-in
+     * Admin (no staff_role_id) gets everything. Non-staff get [].
+     */
+    public static function sections(array $user): ?array
+    {
+        if (!self::isAdmin($user)) {
+            return [];
+        }
+        if (empty($user['staff_role_id'])) {
+            return null;
+        }
+        $raw = $user['staff_sections'] ?? Database::selectOne('SELECT sections FROM staff_roles WHERE id = ?',
+            [(int) $user['staff_role_id']])['sections'] ?? '[]';
+        $list = json_decode((string) $raw, true);
+        return array_values(array_intersect((array) ek_config('staff.sections', []), is_array($list) ? $list : []));
+    }
+
+    /** May this staff member open one of these admin sections? */
+    public static function canOpen(array $user, string ...$sections): bool
+    {
+        $mine = self::sections($user);
+        return $mine === null || (bool) array_intersect($sections, $mine);
+    }
+
+    /** Require a staff member who may open one of these sections; 403 otherwise. */
+    public static function requireSection(Request $request, string ...$sections): array
+    {
+        $user = self::require($request);
+        if (!self::isAdmin($user) || !self::canOpen($user, ...$sections)) {
+            Response::error('Forbidden', 403);
+        }
+        return $user;
+    }
+
+    /**
+     * May the user do this? $permission is a config key under 'permissions', e.g. 'booking.cancel'.
+     * Staff with a made role: allowed when the role opens the matching section (booking.* → bookings,
+     * car_wash.* → car-washes).
+     */
     public static function can(array $user, string $permission): bool
     {
+        if (self::isAdmin($user) && !empty($user['staff_role_id'])) {
+            $section = ['booking' => 'bookings', 'car_wash' => 'car-washes'][explode('.', $permission)[0]] ?? null;
+            return $section !== null && self::canOpen($user, $section);
+        }
         return in_array($user['role'], (array) ek_config('permissions.' . $permission, []), true);
     }
 

@@ -245,6 +245,10 @@
         var form = dlg.querySelector('form');
         if (form) form.reset();
         Object.keys(d).forEach(function (k) {
+          if (Array.isArray(d[k])) {   // a list ticks the checkboxes named key[] whose value is in it
+            if (form) form.querySelectorAll('[name="' + k + '[]"]').forEach(function (c) { c.checked = d[k].indexOf(c.value) !== -1; });
+            return;
+          }
           dlg.querySelectorAll('[data-f="' + k + '"]').forEach(function (el) { el.textContent = d[k]; });
           dlg.querySelectorAll('[data-f-show="' + k + '"]').forEach(function (el) { el.hidden = !d[k]; });
           var field = form && form.elements[k];
@@ -293,6 +297,8 @@
         warn.textContent = d.days <= 60 ? 'Expires soon' : 'Valid';
         warn.className = 'chip chip--' + (d.days <= 60 ? 'assigned' : 'done');
         warn.insertAdjacentHTML('afterbegin', '<i></i>');
+        var idField = dlg.querySelector('[name="driver_id"]');   // the real Verify form posts this driver's id
+        if (idField && 'id' in d) idField.value = d.id;
         var verify = dlg.querySelector('[data-doc-verify]');
         verify.hidden = !!d.verified;
         verify.setAttribute('data-done', d.name + ' is verified and can take jobs.');
