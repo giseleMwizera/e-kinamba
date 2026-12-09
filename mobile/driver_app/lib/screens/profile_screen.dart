@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../data/sample.dart' show kSupportPhone;
+import '../data/models.dart' show dayMonth;
 import '../main.dart';
+import '../ui/driver_avatar.dart';
 import '../ui/reach_sheet.dart';
 import '../ui/theme.dart';
 import 'password_sheet.dart';
 import 'shell.dart';
 
-/// Profile (GET /api/me): details, change password (POST /api/me/password), jobs counts, help and log out.
-/// The API has no profile edit, availability or earnings yet, so none is offered.
+/// Profile (GET /api/me): photo, details and documents as E-KINAMBA saved them, change password
+/// (POST /api/me/password), jobs counts, help and log out. Pull down to get the admin's latest changes.
+/// Drivers can't edit their details themselves (the admin checks them), and there are no earnings yet.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -19,32 +22,31 @@ class ProfileScreen extends StatelessWidget {
 
     final top = MediaQuery.paddingOf(context).top;
 
+    final p = state.profile;
+    final expiry = p?.licenseExpiry;
+    final daysLeft = expiry?.difference(DateTime(state.now.year, state.now.month, state.now.day)).inDays;
+    final nid = p?.nationalId ?? '';
+
     return WashPage(
-      child: ListView(
+      child: RefreshIndicator(
+        color: Ek.accentDark,
+        onRefresh: state.refresh,
+        child: ListView(
         padding: EdgeInsets.fromLTRB(18, top + 14, 18, 130),
+        physics: const AlwaysScrollableScrollPhysics(),
         children: [
           Row(
             children: [
-              Container(
-                width: 56,
-                height: 56,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Ek.accent,
-                  boxShadow: [BoxShadow(color: Colors.white.withValues(alpha: 0.7), spreadRadius: 3)],
-                ),
-                child: Text(
-                  initials(state.fullName),
-                  style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: Ek.ink),
-                ),
-              ),
+              const DriverAvatar(size: 64),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('E-KINAMBA driver', style: TextStyle(fontSize: 12, color: Ek.muted)),
+                    Text(
+                      p == null ? 'E-KINAMBA driver' : (p.isVerified ? 'Verified E-KINAMBA driver' : 'Waiting for E-KINAMBA to verify you'),
+                      style: TextStyle(fontSize: 12, color: p != null && !p.isVerified ? Ek.accentDark : Ek.muted, fontWeight: FontWeight.w600),
+                    ),
                     const SizedBox(height: 1),
                     Text(
                       state.fullName,
@@ -80,6 +82,32 @@ class ProfileScreen extends StatelessWidget {
                   if (state.email != null && state.email!.isNotEmpty) _Row(icon: 'mail', label: 'Email', value: state.email!),
                 ],
               ),
+              if (p != null) ...[
+                const SizedBox(height: 24),
+                const SectionHead('My documents'),
+                _Group(
+                  children: [
+                    _Row(
+                      icon: 'shield-check',
+                      label: 'Driving licence',
+                      value: p.licenseNumber.isEmpty ? 'Not given' : p.licenseNumber,
+                      sub: expiry == null
+                          ? null
+                          : (daysLeft! < 0
+                              ? 'Expired on ${dayMonth(expiry)} ${expiry.year}: tell E-KINAMBA'
+                              : 'Valid until ${dayMonth(expiry)} ${expiry.year}'),
+                      subColor: daysLeft != null && daysLeft <= 60 ? Ek.error : null,
+                    ),
+                    _Row(
+                      icon: 'user',
+                      label: 'National ID',
+                      value: nid.length == 16
+                          ? '${nid[0]} ${nid.substring(1, 5)} ${nid[5]} ${nid.substring(6, 13)} ${nid[13]} ${nid.substring(14)}'
+                          : (nid.isEmpty ? 'Not given' : nid),
+                    ),
+                  ],
+                ),
+              ],
               const Padding(
                 padding: EdgeInsets.fromLTRB(4, 8, 4, 0),
                 child: Text('To change your details, call E-KINAMBA.', style: TextStyle(fontSize: 12.5, color: Ek.muted)),
@@ -148,6 +176,7 @@ class ProfileScreen extends StatelessWidget {
             ],
           ),
         ],
+      ),
       ),
     );
   }
@@ -247,9 +276,10 @@ class _Group extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.icon, required this.label, this.value, this.sub, this.onTap});
+  const _Row({required this.icon, required this.label, this.value, this.sub, this.subColor, this.onTap});
   final String icon, label;
   final String? value, sub;
+  final Color? subColor;
   final VoidCallback? onTap;
 
   @override
@@ -267,6 +297,7 @@ class _Row extends StatelessWidget {
                     children: [
                       Text(label, style: const TextStyle(fontSize: 11.5, color: Ek.muted)),
                       Text(value!, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
+                      if (sub != null) Text(sub!, style: TextStyle(fontSize: 12, color: subColor ?? Ek.muted)),
                     ],
                   )
                 : Column(

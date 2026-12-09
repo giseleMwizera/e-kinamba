@@ -88,6 +88,7 @@ CREATE TABLE driver_profiles (
     license_number  VARCHAR(60) NOT NULL,
     license_expiry  DATE NULL,
     national_id     VARCHAR(40) NULL,
+    photo_path      VARCHAR(255) NULL,                 -- passport photo, under storage/uploads (drivers/…)
     availability    ENUM('available','busy','offline') NOT NULL DEFAULT 'offline',
     is_verified     TINYINT(1) NOT NULL DEFAULT 0,
     rating          DECIMAL(3,2) NOT NULL DEFAULT 0.00,

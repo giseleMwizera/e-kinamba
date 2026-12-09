@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../app_state.dart';
+
 import '../data/models.dart';
 import '../data/sample.dart' show kSupportPhone;
 import '../main.dart';
+import '../ui/driver_avatar.dart';
 import '../ui/reach_sheet.dart';
 import '../ui/theme.dart';
 import '../ui/trip_steps.dart';
@@ -56,17 +59,7 @@ class JobsScreen extends StatelessWidget {
                 padding: pad,
                 child: Row(
                   children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Ek.accent,
-                        boxShadow: [BoxShadow(color: Colors.white.withValues(alpha: 0.7), spreadRadius: 3)],
-                      ),
-                      child: Text(initials(state.fullName), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-                    ),
+                    Pressable(onTap: () => Shell.go(context, 2), child: const DriverAvatar(size: 44)),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -104,6 +97,12 @@ class JobsScreen extends StatelessWidget {
                   ],
                 ),
               ),
+            ),
+
+            // ---------- Available / Offline ----------
+            Padding(
+              padding: const EdgeInsets.fromLTRB(_side, 16, _side, 0),
+              child: _Rise(delay: 30, child: _AvailabilityCard(state: state)),
             ),
 
             // ---------- Banner ----------
@@ -591,6 +590,45 @@ class _RiseState extends State<_Rise> with SingleTickerProviderStateMixin {
         );
       },
       child: widget.child,
+    );
+  }
+}
+
+/// Whether E-KINAMBA can give this driver jobs. Signing in makes a driver available and logging out
+/// takes them offline, so there is no switch: this only says when something stops the jobs.
+class _AvailabilityCard extends StatelessWidget {
+  const _AvailabilityCard({required this.state});
+  final AppState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = state.profile;
+    final expired = p?.licenseExpired ?? false;
+    final checking = p != null && !p.isVerified;
+    final (title, line, colour) = expired
+        ? ('Licence expired', 'You get no jobs until E-KINAMBA has your new driving licence.', Ek.error)
+        : checking
+            ? ('Waiting for verification', 'E-KINAMBA is checking your details. Jobs come after that.', Ek.accentDark)
+            : ('Available for jobs', 'E-KINAMBA can give you new jobs. Log out to stop.', const Color(0xFF1C9A4E));
+
+    return EkCard(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      child: Row(
+        children: [
+          Container(width: 12, height: 12, decoration: BoxDecoration(shape: BoxShape.circle, color: colour)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: expired ? Ek.error : Ek.ink)),
+                const SizedBox(height: 2),
+                Text(line, style: const TextStyle(fontSize: 12.5, color: Ek.muted)),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -25,7 +25,7 @@ $order = array_keys(ADMIN_STATUSES);
 $canAssign = in_array($b['status'], ['requested', 'payment_confirmed'], true);
 if ($canAssign) {
     ['rows' => $drivers, 'error' => $driversError] = admin_drivers();
-    $drivers = array_filter($drivers, fn ($d) => $d['status'] === 'active' && $d['is_verified']);
+    $drivers = array_filter($drivers, fn ($d) => $d['status'] === 'active' && $d['is_verified'] && empty($d['license_expired']));   // never an expired licence
     $rank = ['available' => 0, 'busy' => 1, 'offline' => 2];
     usort($drivers, fn ($x, $y) => [$rank[$x['availability']] ?? 3, $x['full_name']] <=> [$rank[$y['availability']] ?? 3, $y['full_name']]);
     $washes = array_filter(admin_car_washes()['rows'], fn ($w) => $w['status'] === 'active');

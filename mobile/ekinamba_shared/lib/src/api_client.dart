@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 
 import 'models.dart';
@@ -102,6 +103,20 @@ class ApiClient {
       'current_password': currentPassword,
       'new_password': newPassword,
     });
+  }
+
+  /// PATCH /api/me/availability (drivers): true = available for jobs, false = offline.
+  Future<DriverProfile> setAvailability(bool available) async {
+    final r = await _patch('/api/me/availability', {'availability': available ? 'available' : 'offline'});
+    return DriverProfile.fromJson((r['data'] as Map<String, dynamic>)['driver'] as Map<String, dynamic>);
+  }
+
+  /// GET /api/me/photo (drivers): the passport photo's bytes, or null when there is none.
+  Future<Uint8List?> myPhoto() async {
+    final res = await http.get(_uri('/api/me/photo'), headers: {..._headers, 'Accept': 'image/*'});
+    if (res.statusCode == 404) return null;
+    if (res.statusCode != 200) await _handle(res);   // throws ApiException
+    return res.bodyBytes;
   }
 
   Future<void> logout() async {

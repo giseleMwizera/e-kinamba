@@ -80,6 +80,10 @@ $router->post('/api/bookings/{id}/assign', [$bookings, 'assign']);
 $drivers = new DriverController();
 $router->get('/api/drivers',                 [$drivers, 'index']);
 $router->post('/api/drivers',                [$drivers, 'store']);
+$router->patch('/api/me/availability',       [$drivers, 'myAvailability']);   // driver app: Available / Offline
+$router->get('/api/me/photo',               [$drivers, 'myPhoto']);          // driver app: their own passport photo
+$router->post('/api/drivers/{id}',           [$drivers, 'update']);      // POST (not PATCH) so a photo can be sent
+$router->get('/api/drivers/{id}/photo',      [$drivers, 'photo']);
 $router->patch('/api/drivers/{id}/verify',   [$drivers, 'verify']);
 $router->post('/api/drivers/{id}/password',  [$drivers, 'resetPassword']);
 

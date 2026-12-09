@@ -14,7 +14,8 @@
  *   action=staff_role      → PATCH  /api/staff/{staff_id} { staff_role_id }
  *   action=role_save       → POST   /api/staff/roles  or  PATCH /api/staff/roles/{role_id}
  *   action=role_delete     → DELETE /api/staff/roles/{role_id}
- *   action=driver_add      → POST   /api/drivers           (the temporary password is shown once)
+ *   action=driver_add      → POST   /api/drivers           (multipart, with the passport photo; the temporary password is shown once)
+ *   action=driver_edit     → POST   /api/drivers/{driver_id} (multipart; a new photo is optional)
  *   action=driver_verify   → PATCH  /api/drivers/{driver_id}/verify
  *   action=driver_password → POST   /api/drivers/{driver_id}/password  (new temporary password)
  */
@@ -38,7 +39,7 @@ $isWash = in_array($action, ['wash_save', 'wash_state'], true);
 $pageOf = [
     'user_status' => null, 'staff_invite' => 'staff', 'staff_resend' => 'staff', 'staff_role' => 'staff',
     'role_save' => 'staff', 'role_delete' => 'staff',
-    'driver_add' => 'drivers', 'driver_verify' => 'drivers', 'driver_password' => 'drivers',
+    'driver_add' => 'drivers', 'driver_edit' => 'drivers', 'driver_verify' => 'drivers', 'driver_password' => 'drivers',
 ];
 $isPeople = array_key_exists($action, $pageOf);
 $id = (int) ($_POST['id'] ?? 0);
@@ -194,17 +195,27 @@ if ($action === 'role_delete') {
     $res['status'] === 200 ? $go('ok', 'Role deleted.') : $go('error', admin_api_error($res));
 }
 
-if ($action === 'driver_add') {
+if ($action === 'driver_add' || $action === 'driver_edit') {
     $payload = [];
     foreach (['full_name', 'phone', 'email', 'national_id', 'license_number', 'license_expiry'] as $k) {
         $payload[$k] = $post($k);
     }
-    $res = admin_api('POST', '/drivers', $payload);
+    $photo = $_FILES['photo'] ?? null;
+    if ($photo && in_array($photo['error'] ?? 0, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+        $go('error', 'The photo is too big: at most 5 MB.');
+    }
+    if ($action === 'driver_edit') {
+        $res = admin_api_upload('/drivers/' . (int) ($_POST['driver_id'] ?? 0), $payload, $photo);
+        $res['status'] === 200
+            ? $go('ok', (string) ($res['body']['message'] ?? 'Saved') . '.')
+            : $go('error', admin_api_error($res));
+    }
+    $res = admin_api_upload('/drivers', $payload, $photo);
     if ($res['status'] === 201) {
         $d = $res['body']['data'] ?? [];
         $go('ok', ($d['full_name'] ?? 'The driver') . ' was added. They sign in to the driver app with ' . ($d['phone'] ?? 'their phone')
             . ' and this temporary password' . (!empty($d['emailed']) ? ' (also sent to their email)' : '')
-            . '. Verify their documents before giving them jobs.',
+            . '. Check their details and verify them before giving them jobs.',
             ['secret' => (string) ($d['temp_password'] ?? ''), 'secret_label' => 'Temporary password: shown only now']);
     }
     $go('error', admin_api_error($res));

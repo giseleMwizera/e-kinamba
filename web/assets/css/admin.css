@@ -899,14 +899,38 @@ button.cal__d:hover { background: var(--bg); }
 @media (max-width: 640px) { .adm-toast { left: 16px; right: 16px; bottom: 96px; max-width: none; } }
 
 /* ---------- Driver documents dialog ---------- */
-.docs { display: grid; gap: 14px; }
-@media (min-width: 560px) { .docs { grid-template-columns: 1fr 1fr; } }
-.docs__card { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
-.docs__pic { display: grid; place-items: center; gap: 6px; height: 120px; background: linear-gradient(135deg, #e6f8fc, #d4f2f9); color: #007d93; font-size: 12.5px; font-weight: 600; }
-.docs__pic svg { width: 40px; height: 40px; color: var(--accent); }
-.docs__facts { display: grid; gap: 10px; padding: 14px; }
-.docs__facts dt { font-size: 12px; color: var(--muted); }
-.docs__facts dd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.adm-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+
+/* Driver details (View) */
+.dv { display: grid; gap: 16px; }
+.dv__who { display: flex; align-items: center; gap: 16px; }
+.dv__photo { display: grid; place-items: center; width: 96px; height: 120px; flex-shrink: 0; overflow: hidden; border-radius: 14px; background: linear-gradient(135deg, #e6f8fc, #d4f2f9); }
+.dv__photo img { width: 100%; height: 100%; object-fit: cover; }
+.dv__nophoto { display: grid; justify-items: center; gap: 4px; color: #007d93; font-size: 11.5px; font-weight: 600; text-align: center; }
+.dv__nophoto svg { width: 30px; height: 30px; color: var(--accent); }
+.dv__id { display: grid; justify-items: start; gap: 4px; min-width: 0; }
+.dv__name { font-size: 18px; font-weight: 700; color: var(--ink); }
+.dv__sub { font-size: 13.5px; color: var(--muted); }
+.dv__facts { display: grid; gap: 12px 18px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; }
+@media (min-width: 560px) { .dv__facts { grid-template-columns: 1fr 1fr; } }
+.dv__facts dt { font-size: 12px; color: var(--muted); }
+.dv__facts dd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; font-size: 14px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.dv__warn { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: #fff4e0; color: #8a5a00; font-size: 13px; font-weight: 600; }
+.dv__warn svg { width: 18px; height: 18px; flex-shrink: 0; }
+.dv__warn--bad { background: #fdeaea; color: #a32020; }
+.tbl__bad { color: #c62828; font-weight: 600; }
+
+/* Photo field (Add / Edit driver) */
+.photo-pick { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; padding: 12px; border: 1px dashed var(--line); border-radius: 16px; }
+.photo-pick__frame { position: relative; display: grid; place-items: center; width: 72px; height: 90px; flex-shrink: 0; overflow: hidden; border-radius: 12px; background: linear-gradient(135deg, #e6f8fc, #d4f2f9); }
+.photo-pick__frame svg { width: 28px; height: 28px; color: var(--accent); }
+.photo-pick__frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.photo-pick__text { display: grid; justify-items: start; gap: 6px; min-width: 0; }
+.photo-pick__text strong { font-size: 14px; color: var(--ink); }
+.photo-pick__text small { font-size: 12px; color: var(--muted); }
+.photo-pick__btn { cursor: pointer; }
+.photo-pick__btn:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.photo-pick__name:empty { display: none; }
 
 /* ---------- Add a role: card button + section checkboxes ---------- */
 button.roles__card--new { text-align: left; cursor: pointer; transition: border-color 150ms var(--ease), background-color 150ms var(--ease); }

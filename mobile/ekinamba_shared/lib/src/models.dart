@@ -9,6 +9,9 @@ class ApiUser {
   final String phone;
   final String status;
 
+  /// Only for drivers: their documents, availability and photo info (GET /api/me "driver").
+  final DriverProfile? driver;
+
   ApiUser({
     required this.id,
     required this.role,
@@ -16,6 +19,7 @@ class ApiUser {
     this.email,
     required this.phone,
     required this.status,
+    this.driver,
   });
 
   factory ApiUser.fromJson(Map<String, dynamic> j) => ApiUser(
@@ -25,6 +29,44 @@ class ApiUser {
         email: j['email'] as String?,
         phone: j['phone'] as String,
         status: j['status'] as String? ?? 'active',
+        driver: j['driver'] is Map<String, dynamic> ? DriverProfile.fromJson(j['driver'] as Map<String, dynamic>) : null,
+      );
+}
+
+/// A driver's own profile, as the admin saved it. The photo itself comes from GET /api/me/photo.
+class DriverProfile {
+  final String licenseNumber;
+  final DateTime? licenseExpiry;
+  final String? nationalId;
+  final String availability; // available | offline
+  final bool isVerified;
+  final bool licenseExpired; // no valid licence: no jobs, can't switch to available
+  final double rating;
+  final bool hasPhoto;
+  final String? photoVersion; // changes when the admin sets a new photo
+
+  DriverProfile({
+    required this.licenseNumber,
+    this.licenseExpiry,
+    this.nationalId,
+    required this.availability,
+    required this.isVerified,
+    this.licenseExpired = false,
+    required this.rating,
+    required this.hasPhoto,
+    this.photoVersion,
+  });
+
+  factory DriverProfile.fromJson(Map<String, dynamic> j) => DriverProfile(
+        licenseNumber: j['license_number'] as String? ?? '',
+        licenseExpiry: j['license_expiry'] == null ? null : DateTime.tryParse(j['license_expiry'] as String),
+        nationalId: j['national_id'] as String?,
+        availability: j['availability'] as String? ?? 'offline',
+        isVerified: j['is_verified'] == true,
+        licenseExpired: j['license_expired'] == true,
+        rating: (j['rating'] as num?)?.toDouble() ?? 0,
+        hasPhoto: j['has_photo'] == true,
+        photoVersion: j['photo_version'] as String?,
       );
 }
 

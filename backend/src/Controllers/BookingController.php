@@ -279,7 +279,7 @@ final class BookingController
         }
 
         $driver = Database::selectOne(
-            'SELECT u.id, dp.is_verified FROM users u LEFT JOIN driver_profiles dp ON dp.user_id = u.id
+            'SELECT u.id, dp.is_verified, dp.license_expiry FROM users u LEFT JOIN driver_profiles dp ON dp.user_id = u.id
              WHERE u.id = ? AND u.role = "driver" AND u.status = "active"',
             [$driverId]
         );
@@ -288,6 +288,9 @@ final class BookingController
         }
         if ((int) ($driver['is_verified'] ?? 0) !== 1) {
             Response::error('This driver is not verified yet.', 422);
+        }
+        if (DriverController::expired($driver['license_expiry'] ?? null)) {
+            Response::error("This driver's licence has expired. Choose another driver.", 422);
         }
         if ($carWashId !== null) {
             $wash = Database::selectOne('SELECT id FROM car_washes WHERE id = ? AND status = "active"', [$carWashId]);

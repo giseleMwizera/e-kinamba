@@ -251,6 +251,11 @@
           }
           dlg.querySelectorAll('[data-f="' + k + '"]').forEach(function (el) { el.textContent = d[k]; });
           dlg.querySelectorAll('[data-f-show="' + k + '"]').forEach(function (el) { el.hidden = !d[k]; });
+          dlg.querySelectorAll('[data-f-src="' + k + '"]').forEach(function (el) {   // a picture (hidden when empty)
+            if (d[k]) el.src = d[k]; else el.removeAttribute('src');
+            el.hidden = !d[k];
+          });
+          dlg.querySelectorAll('[data-f-class="' + k + '"]').forEach(function (el) { el.className = d[k]; });
           var field = form && form.elements[k];
           if (field && field.type === 'checkbox') field.checked = !!d[k];
           else if (field && 'value' in field) field.value = d[k];
@@ -283,27 +288,38 @@
       });
     });
 
-    /* Driver documents: fill the dialog from the row's data. */
-    scope.querySelectorAll('[data-docs]').forEach(function (btn) {
+    /* Driver details: "Edit" opens the Edit form of the same driver (its button in the table row). */
+    scope.querySelectorAll('[data-view-edit]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var d = JSON.parse(btn.getAttribute('data-docs'));
-        var dlg = document.getElementById('driver-docs');
-        if (!dlg) return;
-        dlg.querySelectorAll('[data-doc]').forEach(function (el) {
-          var k = el.getAttribute('data-doc');
-          if (k in d) el.textContent = d[k];
-        });
-        var warn = dlg.querySelector('[data-doc-warn]');
-        warn.textContent = d.days <= 60 ? 'Expires soon' : 'Valid';
-        warn.className = 'chip chip--' + (d.days <= 60 ? 'assigned' : 'done');
-        warn.insertAdjacentHTML('afterbegin', '<i></i>');
-        var idField = dlg.querySelector('[name="driver_id"]');   // the real Verify form posts this driver's id
-        if (idField && 'id' in d) idField.value = d.id;
-        var verify = dlg.querySelector('[data-doc-verify]');
-        verify.hidden = !!d.verified;
-        verify.setAttribute('data-done', d.name + ' is verified and can take jobs.');
-        dlg.showModal();
+        var dlg = btn.closest('dialog');
+        var id = dlg.querySelector('[name="driver_id"]').value;
+        var edit = document.querySelector('[data-edit-driver="' + id + '"]');
+        dlg.close();
+        if (edit) edit.click();
       });
+    });
+
+    /* Photo fields: show the chosen picture straight away. */
+    scope.querySelectorAll('[data-photo-input]').forEach(function (input) {
+      var box = input.closest('.photo-pick');
+      var img = box && box.querySelector('img');
+      input.addEventListener('change', function () {
+        var file = input.files && input.files[0];
+        if (!img || !file) return;
+        img.src = URL.createObjectURL(file);
+        img.hidden = false;
+        var name = box.querySelector('[data-photo-name]');
+        if (name) name.textContent = file.name;
+      });
+      var dlg = input.closest('dialog');
+      if (dlg && img && !img.hasAttribute('data-f-src')) {   // Add driver: start empty next time
+        dlg.addEventListener('close', function () {
+          img.removeAttribute('src');
+          img.hidden = true;
+          var name = box.querySelector('[data-photo-name]');
+          if (name) name.textContent = '';
+        });
+      }
     });
   }
 
@@ -903,6 +919,14 @@
     return (long ? day + ', ' : '') + p[2] + ' ' + MONTHS[p[1] - 1].slice(0, 3) + ' ' + p[0];
   };
 
+  /* A filled-in dialog (data-fill-dialog → ek:open) or a reset form changes field values without an event:
+     show the new value on the custom date / select button too. */
+  function resync(field, sync) {
+    var dlg = field.closest('dialog');
+    if (dlg) dlg.addEventListener('ek:open', sync);
+    if (field.form) field.form.addEventListener('reset', function () { setTimeout(sync, 0); });
+  }
+
   function enhanceDates(scope) {
     scope.querySelectorAll('input[type="date"].input:not([data-cal])').forEach(function (inp) {
       inp.setAttribute('data-cal', '');
@@ -937,6 +961,7 @@
         btn.querySelector('.dd__value').textContent = inp.value ? fmt(inp.value, chip) : 'Choose a date';
         btn.classList.toggle('is-placeholder', !inp.value);
       };
+      resync(inp, sync);
       var draw = function () {
         var y = view[0], m = view[1];
         var first = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate(), prevDays = new Date(y, m - 1, 0).getDate();
@@ -1073,6 +1098,7 @@
         panel.querySelectorAll('.dd__opt').forEach(function (li, i) { li.setAttribute('aria-selected', String(i === sel.selectedIndex)); });
       };
       sync();
+      resync(sel, sync);
 
       var openIt = function () {
         closeDd();

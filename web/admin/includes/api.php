@@ -28,6 +28,36 @@ function admin_api(string $method, string $path, array $data = []): array
     return api_request($method, $path, $data, auth_token());
 }
 
+/**
+ * Like admin_api, but sends a form (multipart) with an optional uploaded file, e.g. a driver's passport photo:
+ * $file is the $_FILES entry from the admin's form; it is passed on as the field $fileField.
+ */
+function admin_api_upload(string $path, array $fields, ?array $file = null, string $fileField = 'photo'): array
+{
+    $headers = ['Accept: application/json'];
+    if ($token = auth_token()) {
+        $headers[] = 'Authorization: Bearer ' . $token;
+    }
+    $fields = array_map('strval', $fields);
+    if ($file && ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK && is_uploaded_file($file['tmp_name'])) {
+        $fields[$fileField] = new CURLFile($file['tmp_name'], (string) ($file['type'] ?? ''), (string) ($file['name'] ?? $fileField));
+    }
+    $ch = curl_init(rtrim(API_URL, '/') . $path);
+    curl_setopt_array($ch, [
+        CURLOPT_POST           => true,
+        CURLOPT_POSTFIELDS     => $fields,      // an array: curl sends it as multipart/form-data
+        CURLOPT_HTTPHEADER     => $headers,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_TIMEOUT        => 30,
+    ]);
+    $raw = curl_exec($ch);
+    $status = $raw === false ? 0 : (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    curl_close($ch);
+    $body = is_string($raw) ? json_decode($raw, true) : null;
+    return ['status' => $status, 'body' => is_array($body) ? $body : []];
+}
+
 /** A short message for a failed API call, for the page. */
 function admin_api_error(array $res): string
 {
@@ -222,6 +252,10 @@ function admin_drivers(): array
         'license_number' => (string) ($d['license_number'] ?? ''),
         'license_expiry' => $d['license_expiry'] ?? null,
         'national_id'    => (string) ($d['national_id'] ?? ''),
+        'has_photo'      => !empty($d['has_photo']),
+        'license_expired' => !empty($d['license_expired']),
+        'photo_version'  => (string) ($d['photo_version'] ?? ''),
+        'last_login_at'  => $d['last_login_at'] ?? null,
         'area'           => '',
         'job'            => $d['current_job'] ? [
             'id' => (int) $d['current_job']['id'], 'reference' => (string) $d['current_job']['reference'],

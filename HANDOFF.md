@@ -75,6 +75,22 @@ check under `php -S`).
   The same limit guards "current password" in Change password.
 - Sign-in also accepts a phone typed with spaces. "Last sign in" is stored in `users.last_login_at`.
 
+- **Drivers: passport photo, details and Edit** (migration `backend/database/2026-12-09-driver-photo.sql`, column
+  `driver_profiles.photo_path`). Add driver needs a passport photo (JPG/PNG/WebP, max 5 MB) and the 16-digit national ID.
+  Photos are saved in `backend/storage/uploads/drivers/` (not public, not in Git) and shown only to admins through
+  `GET /api/drivers/{id}/photo` → `web/admin/driver-photo.php`. The eye button opens **Driver details** (photo, licence,
+  expiry, national ID, email, rating, jobs, current job, joined, last sign in) with **Edit** and **Verify**.
+  **Edit** = `POST /api/drivers/{id}` (multipart; a new photo is optional). **Verify needs a photo** (409 without one).
+
+- **Driver availability and own profile (driver app):** signing in sets the driver **available**, logging out
+  **offline** (no switch in the app: the Jobs screen only says Available / Waiting for verification / Licence expired;
+  `PATCH /api/me/availability` exists but the app doesn't use it). `GET /api/me` now has a `driver`
+  object (licence, expiry, national ID, verified, availability, photo version) and `GET /api/me/photo` gives the
+  driver their own photo. The app shows the photo (Jobs + Profile) and "My documents"; pull down to refresh.
+- **Expired licences are blocked:** Add/Edit need a future expiry date; Verify, Assign and "available" are refused
+  while the licence has expired (or has no date). Admin Drivers: red "Licence expired" chip and tab; the Assign list
+  leaves them out. The app locks the switch and says so.
+
 **Still not built:** forgot password on the website/customer app (the email system can now send the code or link),
 Packages admin (create/edit), Payments, Reviews, notifications bell, header search.
 

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:ekinamba_shared/ekinamba_shared.dart' as api;
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,6 +22,16 @@ class AppState extends ChangeNotifier {
   String fullName = '', phone = '';
   String? email;
   List<Job> jobs = [];
+
+  /// Documents and status the admin saved (GET /api/me "driver"); null in design mode before sign in.
+  api.DriverProfile? profile;
+
+  /// Passport photo from E-KINAMBA (GET /api/me/photo), or null: the app then shows initials.
+  Uint8List? photo;
+  String? _photoVersion;
+
+  /// Available for new jobs: signing in turns it on, logging out off (set by the API).
+  bool available = true;
 
   static const _tokenKey = 'ek_driver_token', _designKey = 'ek_driver_design';
 
@@ -109,6 +121,9 @@ class AppState extends ChangeNotifier {
     }
     signedIn = false;
     jobs = [];
+    profile = null;
+    photo = null;
+    _photoVersion = null;
     notifyListeners();
   }
 
@@ -126,6 +141,16 @@ class AppState extends ChangeNotifier {
     phone = SampleData.me.phone;
     email = SampleData.me.email;
     jobs = SampleData.jobs();
+    profile = api.DriverProfile(
+      licenseNumber: 'RW-DL-004521',
+      licenseExpiry: DateTime(2028, 5, 1),
+      nationalId: '1199080012345122',
+      availability: 'available',
+      isVerified: true,
+      rating: 4.8,
+      hasPhoto: false,
+    );
+    available = true;
     signedIn = true;
   }
 
@@ -133,6 +158,28 @@ class AppState extends ChangeNotifier {
     fullName = u.fullName;
     phone = u.phone;
     email = u.email;
+    profile = u.driver;
+    available = u.driver?.availability == 'available';
+    _loadPhoto();
+  }
+
+  /// Fetch the photo when the admin added or changed it (its version changed).
+  Future<void> _loadPhoto() async {
+    final p = profile;
+    final version = (p != null && p.hasPhoto) ? p.photoVersion : null;
+    if (version == _photoVersion) return;
+    _photoVersion = version;
+    if (version == null) {
+      photo = null;
+      notifyListeners();
+      return;
+    }
+    try {
+      photo = await client.myPhoto();
+      notifyListeners();
+    } catch (_) {
+      _photoVersion = null;   // try again on the next refresh
+    }
   }
 
   /// GET /api/bookings (the driver's own jobs).
@@ -142,6 +189,9 @@ class AppState extends ChangeNotifier {
       notifyListeners();
       return;
     }
+    try {
+      _setUser(await client.me());   // picks up changes the admin made (details, photo, verified)
+    } catch (_) {}
     final list = await client.bookings();
     final old = {for (final j in jobs) j.id: j};
     jobs = [

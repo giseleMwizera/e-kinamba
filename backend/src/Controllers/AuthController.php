@@ -86,6 +86,11 @@ final class AuthController
         }
 
         Database::execute('UPDATE users SET last_login_at = NOW() WHERE id = ?', [(int) $user['id']]);
+        $licence = $user['role'] === 'driver'
+            ? Database::selectOne('SELECT license_expiry FROM driver_profiles WHERE user_id = ?', [(int) $user['id']]) : null;
+        if ($licence) {   // signing in = ready for jobs, but never with an expired licence
+            DriverController::setAvailability((int) $user['id'], DriverController::expired($licence['license_expiry']) ? 'offline' : 'available');   // signing in = ready for jobs (they can switch off in the app)
+        }
         $token = Auth::issueToken((int) $user['id'], $r->input('device_name'));
         Response::ok([
             'token' => $token,
@@ -171,11 +176,14 @@ final class AuthController
         Response::ok(['email' => $inv['email']], 'Password set');
     }
 
-    /** POST /api/auth/logout — revoke current token. */
+    /** POST /api/auth/logout — revoke current token. A driver who logs out goes offline (no new jobs). */
     public function logout(Request $r): void
     {
-        Auth::require($r);
+        $user = Auth::require($r);
         Auth::revokeToken($r);
+        if ($user['role'] === 'driver') {
+            DriverController::setAvailability((int) $user['id'], 'offline');
+        }
         Response::ok([], 'Logged out');
     }
 
@@ -196,6 +204,9 @@ final class AuthController
             $u['sections'] = Auth::sections($u);
         }
         unset($u['staff_sections'], $u['staff_role_name']);
+        if ($u['role'] === 'driver') {
+            $u['driver'] = DriverController::profileFor((int) $u['id']);
+        }
         return $u;
     }
 }
